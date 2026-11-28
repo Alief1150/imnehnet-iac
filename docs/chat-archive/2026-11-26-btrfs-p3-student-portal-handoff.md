@@ -91,3 +91,16 @@ Operator ran `scripts/audit-btrfs-p3-production-preflight.sh` from DEV commit `a
 - Important compatibility fix discovered: feature `LabSessionManager` changed config() fallback for legacy image selection even when flag OFF. Fixed in feature branch commit `f2540bad56a97779aa4f4ff4988cb9eb6ea68163` to retain `images:ubuntu/24.04` and `images:kali` fallback while OFF. After that fix targeted suite needs rerun.
 - Assistant assembled a **private download artifact** `imnehnet-p3-selective-candidate.zip` with five-file unified diff patch (86 insertions, 17 deletions), additive migration and README. This was built from the operator's private diff and is NOT in public repo. Do NOT assume it applies to any modified production files without `git apply --check` against live; no deploy or migrate has been executed.
 - Next: operator transfer candidate zip to IAAS-MGMT and run **read-only** `git apply --check` in live Laravel tree; verify PHP syntax and DB backups/migration process and queue drain plan. Apply only after explicit approval and safe rollback path. Existing production has 72 dirty tracked files and active IaC 2 dirty tracked files. Web acceptance and rollout flag ON still pending.
+
+## Update 2026-11-28 — production selective patch + migration SUCCESS (operator evidence)
+
+Operator executed `imnehnet-p3-deploy-selective-v2.sh --deploy` on IAAS-MGMT after graceful queue supervisor and worker shutdown. Output:
+- Isolated regression **13 tests PASS, 65 assertions**.
+- Guard gates: production file fingerprints passed; Btrfs feature flag verified **OFF**.
+- Two DB connection backups written under private `/home/iaas/imnehnet-backups/p3-20261128T142923Z` (no dump data shared or committed).
+- Hunk-only five-file Laravel patch applied; migration `2026_11_26_000001_add_storage_pool_to_lab_environments` returned **DONE (45s)**.
+- `storage_pool` schema verified present; flag OFF; Laravel `config:cache` succeeded.
+- No Incus, OpenTofu, firewall, container or live student lab operation executed as part of deployment.
+- **Milestone 6 COMPLETE for production code and DB schema.** Queue supervisor restart and authenticated Student Portal acceptance NOT yet verified; old Student DIR workflows and new Btrfs P3 E2E NOT yet validated. Do not claim rollout done.
+- Next: verify queue supervisor and no jobs; resume worker via existing supervised mechanism under operator maintenance control, check public portal smoke and run authorized test user lab pair. To verify Btrfs specifically, use a **single-account gating approach** or exclusive maintenance window with approval before turning global Btrfs flag ON; do not broadly enable it for all students without E2E and capacity checks.
+- High IAAS-MGMT disk pressure remained (I/O PSI ~70-80% some) prior to deployment; monitor during testing. Avoid destroying real student assets or applying unchecked IaC changes.
