@@ -112,58 +112,68 @@ class MyLabs extends Page
 
         if (! $user || ! $course) {
             Notification::make()
-                ->title('Course tidak tersedia')
+                ->title('Course unavailable')
                 ->danger()
                 ->send();
-
             return;
         }
 
-        // Reopen an existing session. Never enqueue a duplicate job.
         if ($this->currentSession()) {
             Notification::make()
-                ->title('Limit lab tercapai')
-                ->body('Kamu sudah memiliki 1 paired lab. Selesaikan atau hapus lab sebelumnya sebelum membuat lab baru.')
+                ->title('Lab limit reached')
+                ->body('You already have a lab. Complete or delete it before creating another.')
                 ->warning()
                 ->send();
-
             return;
         }
 
         try {
-            $session = app(LabSessionManager::class)->start($user, $course);
+            // IMNEHNET_QUEUE_WAITING_ROOM_SERIAL_V1
+            // Serialize creation AND job enqueue, preserving FIFO order by session ID.
+            // This is a short lock: it is NOT held during provisioning.
+            $session = Cache::lock('imnehnet:ctf:enqueue', 90)->block(45, function () use ($user, $course): LabSession {
+                $session = app(LabSessionManager::class)->start($user, $course);
+                if ($session->wasRecentlyCreated) {
+                    try {
+                        ProvisioningTimeline::record((int) $session->id, 'queued',
+                            'Lab request queued. User #'.$session->user_id.'; session #'.$session->id.
+                            '; victim environment #'.$session->victim_environment_id.
+                            '; attacker environment #'.$session->attacker_environment_id.'.');
+                        Queue::push(new ProvisionLabSession($session->getKey()));
+                    } catch (Throwable $enqueueError) {
+                        // Never strand a freshly-created lab in CREATING if enqueue fails.
+                        try {
+                            app(LabSessionManager::class)->markFailed($session->refresh(), 'Provisioning queue dispatch failed.');
+                        } catch (Throwable $reportError) {
+                            report($reportError);
+                        }
+                        throw $enqueueError;
+                    }
+                }
+                return $session;
+            });
 
             if (! $session->wasRecentlyCreated) {
                 Notification::make()
-                    ->title('Lab sudah tersedia')
-                    ->body('Sesi lab yang sudah ada akan dibuka.')
+                    ->title('Lab already exists')
+                    ->body('Your existing lab session will be reopened.')
                     ->warning()
                     ->send();
-
-                $this->redirect(GuidedCtf::getUrl(panel: 'student'));
-
+                $this->redirect(static::getUrl(panel: 'student'));
                 return;
             }
 
-            ProvisioningTimeline::record((int) $session->id, 'queued',
-                'Create diterima. User #'.$session->user_id.'; session #'.$session->id.
-                '; victim environment #'.$session->victim_environment_id.
-                '; attacker environment #'.$session->attacker_environment_id.'.');
-            Queue::push(new ProvisionLabSession($session->getKey()));
-
             Notification::make()
-                ->title('Provisioning dimulai')
-                ->body('LAB-ATK dan LAB-ENV sedang disiapkan.')
+                ->title('Lab request queued')
+                ->body('Your lab will start provisioning automatically when a slot is available.')
                 ->success()
                 ->send();
-
             $this->redirect(static::getUrl(panel: 'student'));
         } catch (Throwable $exception) {
             report($exception);
-
             Notification::make()
-                ->title('Gagal memulai lab')
-                ->body('Periksa ketersediaan infrastruktur atau hubungi administrator.')
+                ->title('Unable to queue lab')
+                ->body('Please contact an administrator if the issue persists.')
                 ->danger()
                 ->send();
         }

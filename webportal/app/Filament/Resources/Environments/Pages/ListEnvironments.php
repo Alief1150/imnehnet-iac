@@ -7,9 +7,13 @@ use App\Filament\Resources\Environments\EnvironmentResource;
 use App\Models\LabEnvironment;
 use App\Models\User;
 use App\Services\AdminEnvironmentPairCreator;
+use App\Services\GuidedCtf\AdminStudentLabProvisioner;
 use Filament\Notifications\Notification;
 use App\Support\Lucide;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Select;
+use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Components\Utilities\Get;
 
 use Filament\Actions\Action;
 use Filament\Resources\Pages\ListRecords;
@@ -26,63 +30,171 @@ class ListEnvironments extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
-            Action::make('createAdminPair')
-                ->label('Create Pair')
+            Action::make('createLab')
+                ->label('Create Lab')
                 ->icon(Lucide::icon('plus'))
                 ->color('primary')
-                ->modalHeading('Create Environment Pair')
+                ->modalHeading('Create Lab')
                 ->modalDescription(
-                    'Preview konfigurasi Admin Pair. '
-                    .'Admin Pair dibuat terpisah dari Guided CTF.'
+                    'Create an Admin Pair or assign a Guided CTF lab '
+                    .'to an eligible Student.'
                 )
+                ->modalWidth('3xl')
                 ->form([
-                    TextInput::make('pair_name')
-                        ->label('Pair Name')
-                        ->placeholder('admin-001')
-                        ->required()
-                        ->regex('/^[a-z][a-z0-9-]{2,38}$/'),
+                    Grid::make(['default' => 1, 'md' => 2])
+                        ->schema([
+                            Select::make('target_type')
+                                ->label('Lab Type')
+                                ->options([
+                                    'admin' => 'For Admin',
+                                    'student' => 'For Student',
+                                ])
+                                ->default('admin')
+                                ->required()
+                                ->native(false)
+                                ->live(),
 
-                    TextInput::make('attacker_resources')
-                        ->label('Attacker · LAB-ATK')
-                        ->default(fn (): string =>
-                            config('infrastructure.default_cpu_limit', 2).' vCPU · '.
-                            config('infrastructure.ctf_attacker_memory_limit_mb', 1024).' MiB · '.
-                            config('infrastructure.attacker_image', 'images:kali'))
-                        ->disabled()->dehydrated(false),
+                            TextInput::make('pair_name')
+                                ->label('Pair Name')
+                                ->placeholder('admin-001')
+                                ->required(fn (Get $get): bool =>
+                                    $get('target_type') === 'admin'
+                                )
+                                ->regex('/^[a-z][a-z0-9-]{2,38}$/')
+                                ->visible(fn (Get $get): bool =>
+                                    $get('target_type') === 'admin'
+                                ),
 
-                    TextInput::make('victim_resources')
-                        ->label('Victim · LAB-ENV')
-                        ->default(fn (): string =>
-                            config('infrastructure.default_cpu_limit', 2).' vCPU · '.
-                            config('infrastructure.default_memory_limit_mb', 2048).' MiB · '.
-                            config('infrastructure.lab_image', 'images:ubuntu/24.04'))
-                        ->disabled()->dehydrated(false),
+                            Select::make('student_id')
+                                ->label('Student Account')
+                                ->placeholder('Select Student')
+                                ->options(fn (): array =>
+                                    app(AdminStudentLabProvisioner::class)
+                                        ->eligibleStudents()
+                                )
+                                ->searchable()
+                                ->native(false)
+                                ->required(fn (Get $get): bool =>
+                                    $get('target_type') === 'student'
+                                )
+                                ->visible(fn (Get $get): bool =>
+                                    $get('target_type') === 'student'
+                                )
+                                ->helperText(
+                                    'Only active students without an assigned lab.'
+                                ),
+                        ]),
+                    Grid::make(['default' => 1, 'md' => 2])
+                        ->schema([
+                            TextInput::make('attacker_resources')
+                                ->label('Attacker - LAB-ATK')
+                                ->default(fn (): string =>
+                                    config('infrastructure.default_cpu_limit', 2)
+                                    .' vCPU | '
+                                    .config(
+                                        'infrastructure.ctf_attacker_memory_limit_mb',
+                                        1024
+                                    )
+                                    .' MiB | '
+                                    .config('infrastructure.attacker_image', 'images:kali')
+                                )
+                                ->disabled()
+                                ->dehydrated(false),
+
+                            TextInput::make('victim_resources')
+                                ->label('Victim - LAB-ENV')
+                                ->default(fn (): string =>
+                                    config('infrastructure.default_cpu_limit', 2)
+                                    .' vCPU | '
+                                    .config(
+                                        'infrastructure.default_memory_limit_mb',
+                                        2048
+                                    )
+                                    .' MiB | '
+                                    .config('infrastructure.lab_image', 'images:ubuntu/24.04')
+                                )
+                                ->disabled()
+                                ->dehydrated(false),
+                        ]),
                 ])
-                ->visible(fn (): bool => auth()->user()?->isAdmin() === true)
-                ->modalSubmitActionLabel('Create Pair')
+                ->visible(fn (): bool =>
+                    auth()->user()?->isAdmin() === true
+                )
+                ->modalSubmitActionLabel('Create Lab')
                 ->modalCancelActionLabel('Cancel')
                 ->action(function (array $data): void {
-                    $actor = auth()->user();
-                    if (! $actor instanceof User || ! $actor->isAdmin() || ! $actor->isActive()) {
-                        Notification::make()->title('Not authorized')->danger()->send();
+                    $admin = auth()->user();
+
+                    if (
+                        ! $admin instanceof User ||
+                        ! $admin->isAdmin() ||
+                        ! $admin->isActive()
+                    ) {
+                        Notification::make()
+                            ->title('Not authorized')
+                            ->danger()
+                            ->send();
                         return;
                     }
-                    try {
-                        $pair = app(AdminEnvironmentPairCreator::class)->create(
-                            $actor,
-                            (string) ($data['pair_name'] ?? '')
-                        );
+
+                    $type = $data['target_type'] ?? null;
+
+                    if (! in_array($type, ['admin', 'student'], true)) {
                         Notification::make()
-                            ->title('Admin Pair queued')
-                            ->body('Pair #'.$pair->getKey().' is provisioning. Two rows will appear in Environments.')
-                            ->warning()
+                            ->title('Invalid lab type')
+                            ->danger()
                             ->send();
+                        return;
+                    }
+
+                    try {
+                        if ($type === 'admin') {
+                            $pair = app(AdminEnvironmentPairCreator::class)
+                                ->create(
+                                    $admin,
+                                    (string) ($data['pair_name'] ?? '')
+                                );
+
+                            Notification::make()
+                                ->title('Admin Lab Queued')
+                                ->body(
+                                    'Admin Pair #'.$pair->getKey()
+                                    .' is provisioning.'
+                                )
+                                ->success()
+                                ->send();
+
+                            return;
+                        }
+
+                        $session = app(AdminStudentLabProvisioner::class)
+                            ->create(
+                                $admin,
+                                (int) ($data['student_id'] ?? 0)
+                            );
+
+                        Notification::make()
+                            ->title('Student Lab Queued')
+                            ->body(
+                                'Session #'.$session->getKey()
+                                .' is provisioning. '
+                                .'Student can access it from My Labs '
+                                .'when READY.'
+                            )
+                            ->success()
+                            ->send();
+
                     } catch (\Throwable $error) {
                         report($error);
+
                         Notification::make()
-                            ->title('Could not create Admin Pair')
-                            ->body('No success was reported. See Laravel logs for details.')
-                            ->danger()->send();
+                            ->title('Could not create lab')
+                            ->body(
+                                'Creation could not be confirmed. '
+                                .'Check the logs and lab state before retrying.'
+                            )
+                            ->danger()
+                            ->send();
                     }
                 }),
         ];

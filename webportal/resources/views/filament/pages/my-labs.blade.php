@@ -157,7 +157,10 @@
         @include('filament.pages.partials.student-shell-header')
         <main class="im-v4-content im-v5-content" id="im-v4-main" wire:poll.5s>
             {{-- IMNEHNET CREATE LAB V1.1 --}}
-            @if ($session && in_array($session->status, [\App\Enums\LabSessionStatus::Creating, \App\Enums\LabSessionStatus::Provisioning, \App\Enums\LabSessionStatus::Configuring, \App\Enums\LabSessionStatus::Failed], true))
+            {{-- IMNEHNET_QUEUE_WAITING_ROOM_SERIAL_V1 --}}
+            @if ($session && $session->status === \App\Enums\LabSessionStatus::Creating)
+                @include('filament.pages.partials.imnehnet-queue-waiting-room')
+            @elseif ($session && in_array($session->status, [\App\Enums\LabSessionStatus::Provisioning, \App\Enums\LabSessionStatus::Configuring, \App\Enums\LabSessionStatus::Failed], true))
                 @include('filament.pages.partials.create-lab-progress')
             @elseif ($session && in_array($session->status, [\App\Enums\LabSessionStatus::Ready, \App\Enums\LabSessionStatus::Running, \App\Enums\LabSessionStatus::Stopped, \App\Enums\LabSessionStatus::Completed], true))
                 @include('filament.pages.partials.my-labs-active')

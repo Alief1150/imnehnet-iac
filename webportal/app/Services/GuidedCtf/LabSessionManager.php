@@ -160,7 +160,8 @@ class LabSessionManager
                                 'victim_container' => $victim->container_name,
                                 'victim_remote' => $victim->incus_remote,
                                 'victim_ip' => $pair['victim_ip'],
-                                'status' => LabSessionStatus::Provisioning,
+                                // IMNEHNET_QUEUE_WAITING_ROOM_SERIAL_V1
+                                'status' => LabSessionStatus::Creating,
                                 'current_objective' => 1,
                                 'started_at' => now(),
                             ]);
