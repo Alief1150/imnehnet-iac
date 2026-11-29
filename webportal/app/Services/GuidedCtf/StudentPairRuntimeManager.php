@@ -54,9 +54,11 @@ final class StudentPairRuntimeManager
                     ->lockForUpdate()
                     ->findOrFail($sessionId);
 
+                // IMNEHNET_COMPLETED_PAIR_RUNTIME_V1
+                // Preserve CTF completion while allowing power control.
                 if (!in_array(
                     $this->status($session->status),
-                    ['READY', 'RUNNING', 'STOPPED'],
+                    ['READY', 'RUNNING', 'STOPPED', 'COMPLETED'],
                     true
                 )) {
                     throw new DomainException(

@@ -642,22 +642,88 @@
             donut.render();
             let vmBusy = false;
             let incusBusy = false;
+            // IMNEHNET_MONITORING_STABILITY_V1
+            // Preserve verified data when a refresh is unavailable.
             const refreshVm = async () => {
                 if (vmBusy || document.hidden) return;
                 vmBusy = true;
-                try { seriesData = await $wire.vmSeries(); updateChart(); }
-                catch (error) { /* retain the last verified samples */ }
-                finally { vmBusy = false; }
+                try {
+                    const incoming = await $wire.vmSeries();
+
+                    if (!incoming || typeof incoming !== 'object') {
+                        return;
+                    }
+
+                    let changed = false;
+
+                    for (const key of ['cpu', 'memory', 'storage']) {
+                        const group = incoming[key];
+
+                        if (!group || typeof group !== 'object') {
+                            continue;
+                        }
+
+                        const validHosts = hosts.filter(host =>
+                            Array.isArray(group[host]) &&
+                            group[host].length > 0
+                        );
+
+                        if (validHosts.length === 0) {
+                            continue;
+                        }
+
+                        const previous = seriesData[key] ?? {};
+                        const merged = { ...previous };
+
+                        for (const host of validHosts) {
+                            merged[host] = group[host];
+                        }
+
+                        seriesData[key] = merged;
+                        changed = true;
+                    }
+
+                    if (changed) {
+                        updateChart();
+                    }
+                } catch (error) {
+                    // Preserve the last valid chart.
+                } finally {
+                    vmBusy = false;
+                }
             };
             const refreshIncus = async () => {
                 if (incusBusy || document.hidden) return;
                 incusBusy = true;
                 try {
                     const inventory = await $wire.containerInventory();
-                    const counts = [inventory.running ?? 0, inventory.stopped ?? 0, inventory.other ?? 0];
-                    donut.updateSeries(inventory.freshness === 'fresh' && inventory.available === 2 && counts.some(n => n > 0) ? counts : []);
-                } catch (error) { donut.updateSeries([]); }
-                finally { incusBusy = false; }
+
+                    if (
+                        !inventory ||
+                        inventory.freshness !== 'fresh' ||
+                        Number(inventory.available) !== 2
+                    ) {
+                        return;
+                    }
+
+                    const counts = [
+                        inventory.running,
+                        inventory.stopped,
+                        inventory.other,
+                    ].map(Number);
+
+                    const valid = counts.every(
+                        value => Number.isFinite(value) && value >= 0
+                    );
+
+                    if (valid && counts.some(value => value > 0)) {
+                        donut.updateSeries(counts);
+                    }
+                } catch (error) {
+                    // Keep the previous verified inventory chart.
+                } finally {
+                    incusBusy = false;
+                }
             };
             const tickClock = () => {
                 const clock = root.querySelector('[data-monitor-clock]');

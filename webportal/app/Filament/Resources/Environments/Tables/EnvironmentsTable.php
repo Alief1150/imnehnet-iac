@@ -196,12 +196,35 @@ CSS;
                     ->badge()
                     ->color('gray'),
 
+                // IMNEHNET_LAB_STATUS_DISPLAY_V1
+                // Display-only normalization; preserve actual lifecycle state.
                 TextColumn::make('status')
                     ->label('Provisioning')
                     ->badge()
-                    ->formatStateUsing(fn (EnvironmentStatus $state): string => $state->label())
-                    ->color(fn (EnvironmentStatus $state): string => $state->color())
-                    ->icon(fn (EnvironmentStatus $state): ?Htmlable => $state->icon()),
+                    ->formatStateUsing(
+                        fn (EnvironmentStatus $state): string =>
+                            $state === EnvironmentStatus::Stopped
+                                ? EnvironmentStatus::Ready->label()
+                                : $state->label()
+                    )
+                    ->color(
+                        fn (EnvironmentStatus $state): string =>
+                            $state === EnvironmentStatus::Stopped
+                                ? EnvironmentStatus::Ready->color()
+                                : $state->color()
+                    )
+                    ->icon(
+                        fn (EnvironmentStatus $state): ?Htmlable =>
+                            $state === EnvironmentStatus::Stopped
+                                ? EnvironmentStatus::Ready->icon()
+                                : $state->icon()
+                    )
+                    ->extraAttributes(
+                        fn (LabEnvironment $record): array =>
+                            $record->status === EnvironmentStatus::Stopped
+                                ? ['title' => 'Lifecycle: STOPPED. Displayed as Ready; runtime is shown separately.']
+                                : []
+                    ),
 
                 TextColumn::make('runtime_status')
                     ->label('Runtime')
@@ -227,9 +250,50 @@ CSS;
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
-            // IMNEHNET_PAIR_SORT_V3
-            // Group by normalized pair identity, attacker before victim.
+            // IMNEHNET_PAIR_SORT_V5_BASED_ON_V4
+            // Newest pair first; preserve attacker/victim grouping.
             ->defaultSort(fn (Builder $query): Builder => $query
+                // IMNEHNET_PAIR_SORT_V5
+                // 0: Admin Pair, 1: provisioning Student Pair, 2: other labs.
+                ->orderByRaw(
+                    "CASE
+                        WHEN EXISTS (
+                            SELECT 1
+                            FROM admin_environment_pairs AS admin_pair
+                            WHERE admin_pair.attacker_environment_id = lab_environments.id
+                               OR admin_pair.victim_environment_id = lab_environments.id
+                        ) THEN 0
+
+                        WHEN EXISTS (
+                            SELECT 1
+                            FROM lab_sessions AS student_pair
+                            WHERE (
+                                student_pair.attacker_environment_id = lab_environments.id
+                                OR student_pair.victim_environment_id = lab_environments.id
+                            )
+                            AND student_pair.status IN (
+                                'CREATING',
+                                'PROVISIONING',
+                                'CONFIGURING'
+                            )
+                        ) THEN 1
+
+                        ELSE 2
+                    END ASC"
+                )
+                ->orderByRaw(
+                    "(SELECT MAX(pair_sort.id)
+                      FROM lab_environments AS pair_sort
+                      WHERE REPLACE(REPLACE(
+                          pair_sort.container_name,
+                          'attacker-', ''
+                      ), 'victim-', '')
+                      = REPLACE(REPLACE(
+                          lab_environments.container_name,
+                          'attacker-', ''
+                      ), 'victim-', '')
+                    ) DESC"
+                )
                 ->orderByRaw(
                     "REPLACE(REPLACE(container_name, 'attacker-', ''), 'victim-', '') ASC"
                 )
@@ -241,6 +305,7 @@ CSS;
                     END ASC"
                 )
                 ->orderBy('container_name')
+                ->orderByDesc('id')
             )
             ->filters([
                 SelectFilter::make('status')

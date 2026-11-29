@@ -104,9 +104,11 @@ final class EnvironmentActions
                 ? $session->status->value
                 : (string) $session->status;
 
+            // IMNEHNET_COMPLETED_PAIR_RUNTIME_V1
+            // Completed CTF labs may still be powered on/off.
             if (!in_array(
                 $status,
-                ['READY', 'RUNNING', 'STOPPED'],
+                ['READY', 'RUNNING', 'STOPPED', 'COMPLETED'],
                 true
             )) {
                 return false;
