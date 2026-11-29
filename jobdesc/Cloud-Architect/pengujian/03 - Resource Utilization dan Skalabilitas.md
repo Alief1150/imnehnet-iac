@@ -64,15 +64,15 @@ Hasil pengujian menunjukkan bahwa physical host dan `IAAS-MGMT` sudah memiliki a
 
 **Bukti Pengujian:**
 
-![](../images/namagambar.png)
+![](../images/Grafana-Imnehnet.png)
 
-![](../images/namagambar.png)
+![](../images/Grafana-IAASMGMT.png)
 
-![](../images/namagambar.png)
+![](../images/Grafana-LABENV.png)
 
-![](../images/namagambar.png)
+![](../images/Grafana-LABATK.png)
 
-![](../images/namagambar.png)
+![](../images/Monitoring-4Mesin-Idle.png)
 
 ---
 
@@ -90,6 +90,7 @@ Pengujian dilakukan dengan melibatkan empat mahasiswa yang mengakses portal dan 
 ```bash
 vmstat 1 | tee /tmp/p6-4mahasiswa.log
 ```
+Perintah tersebut merekam hasil vmstat setiap 1 detik sekaligus menyimpannya ke file log.
 
 # Melihat hasil monitoring
 ```bash
@@ -117,10 +118,10 @@ Penggunaan empat mahasiswa mulai memberikan tekanan pada physical host dan `IAAS
 
 Data `vmstat`:
 
-![](../Data/namagambar.png)
-![](../Data/namagambar.png)
-![](../Data/namagambar.png)
-![](../Data/namagambar.png)
+[](../Data/Monitoring-Imnehnet-4mhs.txt)
+[](../Data/Monitoring-IAASMGMT-4mhs.txt)
+[](../Data/Monitoring-LABENV-4mhs.txt)
+[](../Data/Monitoring-LABATK-4mhs.txt)
 
 ---
 
@@ -164,14 +165,14 @@ Dibandingkan pengujian dengan empat mahasiswa, peningkatan jumlah pengguna menja
 
 Grafana:
 
-![Grafana LAB-ATK 8 mahasiswa](./dokumentasi/8-mahasiswa/grafana-lab-atk.png)
+![](../images/Grafana-saat-Beban-Penuh.jpeg)
 
 Data `vmstat`:
 
-![](../Data/namagambar.png)
-![](../Data/namagambar.png)
-![](../Data/namagambar.png)
-![](../Data/namagambar.png)
+![](../Data/Monitoring-Imnehnet-4mhs.txt)
+![](../Data/Monitoring-IAASMGMT-4mhs.txt)
+![](../Data/Monitoring-LABENV-4mhs.txt)
+![](../Data/Monitoring-LABATK-4mhs.txt)
 
 ---
 
@@ -198,9 +199,9 @@ Pada pengujian dengan empat dan delapan mahasiswa, ditemukan bahwa proses provis
 
 **Bukti Pengujian:**
 
-![](../images/namagambar.png)
+![](../images/Waktu-Provisioning-2m.png)
 
-![](../images/namagambar.png)
+![](../images/Waktu-Provisioning-3m.png)
 
 ---
 
