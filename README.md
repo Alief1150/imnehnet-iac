@@ -16,11 +16,11 @@
 
 [![Project](https://img.shields.io/badge/Project-Semester_5_PBL-4158D0)](#project-background)
 [![Deployment](https://img.shields.io/badge/Deployment-Operator--Verified_Stages-2E8B57)](#implementation-status)
-[![Access](https://img.shields.io/badge/Access-Private_Repository-6B7280)](#security--access-policy)
+[![Access](https://img.shields.io/badge/Access-Public_Repository-2563EB)](#security-copyright--usage-policy)
 
-**Private PBL Infrastructure Repository · Academic Research & Engineering Documentation**
+**Public PBL Project Repository · Academic Research & Engineering Showcase**
 
-[Overview](#overview) · [Architecture](#system-architecture) · [Features](#core-capabilities) · [Quick Start](#quick-start) · [Documentation](#documentation) · [Roadmap](#roadmap)
+[Overview](#overview) · [Architecture](#system-architecture) · [Features](#core-capabilities) · [Quick Start](#quick-start) · [Documentation](#documentation) · [Showcase](#showcase)
 
 </div>
 
@@ -147,6 +147,7 @@ imnehnet-iac/
 │   ├── status.md
 │   ├── decisions.md
 │   ├── runbook.md
+│   ├── Showcase/           # Student Portal screenshots
 │   ├── chat-archive/       # Dated project checkpoints
 │   └── logo_imnehnet_banner_1.png
 ├── documents/              # Curated project documents and evidence
@@ -160,7 +161,7 @@ This diagram is an overview, not a complete directory listing.
 ## Quick Start
 
 > [!CAUTION]
-> This is a **private infrastructure project**, not a turnkey public deployment template. Do not execute provisioning, firewall changes, or destructive IaC commands without a reviewed plan and the operator's approval.
+> This is a publicly documented infrastructure project, not a turnkey public deployment template. Do not execute provisioning, firewall changes, or destructive IaC commands without a reviewed plan and the operator's approval.
 
 On an already authorized IMNEHNET host with the repository checked out:
 
@@ -239,34 +240,109 @@ Checkpoint / Runbook / Git Commit
 
 GitHub Actions provide **validation only**. They must not silently run `tofu apply`, `tofu destroy`, deploy to the physical host, or modify production routing/firewalls.
 
-## Roadmap
+## Showcase
 
-- [x] Establish infrastructure repository, project rules and runbooks.
-- [x] Implement the Student Portal and paired attacker/victim lab workflow.
-- [x] Complete operator-reported Guided CTF and legacy lifecycle acceptance.
-- [x] Validate Golden Image/Btrfs P3 pilot and non-pilot rollout.
-- [ ] Complete production acceptance of the English-only lab interface and usage counters.
-- [ ] Add a durable provisioning waiting room with queue position.
-- [ ] Safely enable **two concurrently provisioned labs** with isolated OpenTofu working state.
-- [ ] Benchmark simultaneous students, storage pressure, and queue recovery.
-- [ ] Extend independent micro-segmentation and security assessments.
-- [ ] Reconcile protected production changes with reviewed source-control history.
+Explore the IMNEHNET student experience, from requesting a lab to completing the guided cybersecurity exercise. Click any screenshot to view it at full resolution.
 
-## Security & Access Policy
+> [!NOTE]
+> These screenshots illustrate the interface at the time of capture; they do not independently establish current deployment status or concurrent provisioning capacity.
 
-> [!WARNING]
-> **PRIVATE PROJECT — AUTHORIZED ACCESS ONLY**
+### Lab Access & Provisioning
+
+<table>
+<tr>
+<td width="50%" valign="top" align="center">
+<a href="docs/Showcase/01_start_lab.png"><img src="docs/Showcase/01_start_lab.png" alt="01 · Start Lab" width="100%"></a><br>
+<strong>01 · Start Lab</strong><br>
+<sub>Choose Web Server Breach from My Labs and request a dedicated lab environment.</sub>
+</td>
+<td width="50%" valign="top" align="center">
+<a href="docs/Showcase/02_lab_queue.png"><img src="docs/Showcase/02_lab_queue.png" alt="02 · Provisioning Queue" width="100%"></a><br>
+<strong>02 · Provisioning Queue</strong><br>
+<sub>View the waiting-room interface while a lab request awaits provisioning. Parallel capacity is tracked separately in the implementation status.</sub>
+</td>
+</tr>
+</table>
+
+### Student Workspace
+
+<table>
+<tr>
+<td width="50%" valign="top" align="center">
+<a href="docs/Showcase/03_dashboard.png"><img src="docs/Showcase/03_dashboard.png" alt="03 · Student Dashboard" width="100%"></a><br>
+<strong>03 · Student Dashboard</strong><br>
+<sub>Access the student portal overview and navigate to the available learning tools.</sub>
+</td>
+<td width="50%" valign="top" align="center">
+<a href="docs/Showcase/04_my_lab.png"><img src="docs/Showcase/04_my_lab.png" alt="04 · My Lab" width="100%"></a><br>
+<strong>04 · My Lab</strong><br>
+<sub>Review the assigned lab, its operational status, and container information.</sub>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top" align="center">
+<a href="docs/Showcase/05_containers.png"><img src="docs/Showcase/05_containers.png" alt="05 · Container Terminals" width="100%"></a><br>
+<strong>05 · Container Terminals</strong><br>
+<sub>Access the paired LAB-ATK and LAB-ENV environments through the embedded terminal interface.</sub>
+</td>
+<td width="50%" valign="top" align="center">
+<a href="docs/Showcase/06_progress.png"><img src="docs/Showcase/06_progress.png" alt="06 · Objective Progress" width="100%"></a><br>
+<strong>06 · Objective Progress</strong><br>
+<sub>Follow the guided exercise and track completion of its objectives.</sub>
+</td>
+</tr>
+</table>
+
+### Guided Exercise & Student Resources
+
+<table>
+<tr>
+<td width="50%" valign="top" align="center">
+<a href="docs/Showcase/07_pentesst.png"><img src="docs/Showcase/07_pentesst.png" alt="07 · Pentest Workspace" width="100%"></a><br>
+<strong>07 · Pentest Workspace</strong><br>
+<sub>Work through the guided Web Server Breach exercise using the objective panel and attacker terminal.</sub>
+</td>
+<td width="50%" valign="top" align="center">
+<a href="docs/Showcase/08_history.png"><img src="docs/Showcase/08_history.png" alt="08 · Lab History" width="100%"></a><br>
+<strong>08 · Lab History</strong><br>
+<sub>Review previous lab sessions and recorded activity.</sub>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top" align="center">
+<a href="docs/Showcase/09_documentation.png"><img src="docs/Showcase/09_documentation.png" alt="09 · Documentation" width="100%"></a><br>
+<strong>09 · Documentation</strong><br>
+<sub>Consult the platform's built-in usage guides and learning resources.</sub>
+</td>
+<td width="50%" valign="top" align="center">
+<a href="docs/Showcase/10_profile.png"><img src="docs/Showcase/10_profile.png" alt="10 · Student Profile" width="100%"></a><br>
+<strong>10 · Student Profile</strong><br>
+<sub>View and manage the student account information provided by the portal.</sub>
+</td>
+</tr>
+</table>
+
+### Course Completion
+
+<p align="center"><a href="docs/Showcase/11_completed_pentest.png"><img src="docs/Showcase/11_completed_pentest.png" alt="11 · Course Completion" width="100%"></a><br><strong>11 · Course Completion</strong><br><sub>Review the final completion screen after all six guided objectives have been completed.</sub></p>
+
+[Browse all showcase screenshots](docs/Showcase/)
+
+## Security, Copyright & Usage Policy
+
+> [!IMPORTANT]
+> **PUBLIC REPOSITORY — COPYRIGHT PROTECTED**
 >
-> This repository is an academic engineering knowledge base for the IMNEHNET project. Access does not grant permission to administer, deploy, redistribute, or modify its infrastructure.
+> This repository is publicly viewable for academic reference, learning, and project showcase purposes. Public visibility does not constitute an open-source license or unrestricted permission to reuse the project.
 
-Never commit or share:
+**Copyright © 2026 IMNEHNET Project Team. All rights reserved.**
 
-- API keys, passwords, authentication tokens, or private SSH keys.
-- `.env` files or configuration containing secrets.
-- OpenTofu state and lock files containing sensitive infrastructure information.
-- Private student data, raw credentials, or unredacted logs and screenshots.
+Prior permission from the copyright holder is required to reuse, modify, redistribute, or deploy IMNEHNET materials, including original source code, branding, interface designs, documentation, and screenshots, except where permitted by applicable law, GitHub's Terms of Service, or a separate applicable license. Third-party components remain subject to their respective licenses.
 
-Use least privilege, explicit approvals, and verified backups for production operations. Source-control documentation is **not a substitute for an off-host backup**.
+Public repository access does not authorize access to or administration of the live infrastructure. Never commit credentials, API keys, private keys, secret configuration, OpenTofu state, or confidential student data.
+
+To request permission to use or adapt the project, contact the IMNEHNET Project Team.
+
 
 ---
 
