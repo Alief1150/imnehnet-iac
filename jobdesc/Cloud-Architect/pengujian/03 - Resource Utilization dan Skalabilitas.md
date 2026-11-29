@@ -86,13 +86,13 @@ Pengujian dilakukan dengan melibatkan empat mahasiswa yang mengakses portal dan 
 
 **Sintaks Pengujian**
 
-# Menjalankan monitoring dan menyimpan hasilnya
+**Menjalankan monitoring dan menyimpan hasilnya**
 ```bash
 vmstat 1 | tee /tmp/p6-4mahasiswa.log
 ```
 Perintah tersebut merekam hasil vmstat setiap 1 detik sekaligus menyimpannya ke file log.
 
-# Melihat hasil monitoring
+**Melihat hasil monitoring**
 ```bash
 cat /tmp/p6-4mahasiswa.log
 ```
@@ -118,10 +118,13 @@ Penggunaan empat mahasiswa mulai memberikan tekanan pada physical host dan `IAAS
 
 Data `vmstat`:
 
-[](../Data/Monitoring-Imnehnet-4mhs.txt)
-[](../Data/Monitoring-IAASMGMT-4mhs.txt)
-[](../Data/Monitoring-LABENV-4mhs.txt)
-[](../Data/Monitoring-LABATK-4mhs.txt)
+[Monitoring-Imnehnet-4mhs.txt](../Data/Monitoring-Imnehnet-4mhs.txt)
+
+[Monitoring-IAASMGMT-4mhs.txt](../Data/Monitoring-IAASMGMT-4mhs.txt)
+
+[Monitoring-LABENV-4mhs.txt](../Data/Monitoring-LABENV-4mhs.txt)
+
+[Monitoring-LABATK-4mhs.txt](../Data/Monitoring-LABATK-4mhs.txt)
 
 ---
 
@@ -135,12 +138,12 @@ Pengujian dilakukan dengan melibatkan delapan mahasiswa yang mengakses portal da
 
 **Sintaks Pengujian**
 
-# Menjalankan monitoring dan menyimpan hasilnya
+**Menjalankan monitoring dan menyimpan hasilnya**
 ```bash
 vmstat 1 | tee /tmp/p6-8mahasiswa.log
 ```
 
-# Melihat hasil monitoring
+**Melihat hasil monitoring**
 ```bash
 cat /tmp/p6-8mahasiswa.log
 ```
@@ -169,10 +172,13 @@ Grafana:
 
 Data `vmstat`:
 
-![](../Data/Monitoring-Imnehnet-4mhs.txt)
-![](../Data/Monitoring-IAASMGMT-4mhs.txt)
-![](../Data/Monitoring-LABENV-4mhs.txt)
-![](../Data/Monitoring-LABATK-4mhs.txt)
+[Monitoring-Imnehnet-4mhs.txt](../Data/Monitoring-Imnehnet-8mhs.txt)
+
+[Monitoring-IAASMGMT-4mhs.txt](../Data/Monitoring-IAASMGMT-8mhs.txt)
+
+[Monitoring-LABENV-4mhs.txt](../Data/Monitoring-LABENV-8mhs.txt)
+
+[Monitoring-LABATK-4mhs.txt](../Data/Monitoring-LABATK-8mhs.txt)
 
 ---
 
