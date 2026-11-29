@@ -199,7 +199,7 @@ The following is a **dated operator-reported acceptance snapshot**, not live tel
 | Parallel Lab Provisioning | **Not yet implemented / accepted**; current observed worker configuration was serial |
 | Scale and Full Tenant-Isolation Audit | **Further measurement and review required** |
 
-See the [Btrfs global-rollout checkpoint](docs/chat-archive/2026-11-28-btrfs-p3-global-rollout-complete.md) on the feature branch, and consult the live deployment before making operational changes. The `main` branch may lag behind production-specific patches.
+See the [Btrfs global-rollout checkpoint](https://github.com/Alief1150/imnehnet-iac/blob/feature/ctf-btrfs-p3-staged-rollout/docs/chat-archive/2026-11-28-btrfs-p3-global-rollout-complete.md) on the feature branch, and consult the live deployment before making operational changes. The `main` branch may lag behind production-specific patches.
 
 ## Documentation
 
