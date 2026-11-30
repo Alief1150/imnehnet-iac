@@ -268,3 +268,67 @@ Simpan pada `jobdesc/Portal-Developer/images/03-admin/07-users/`. Nama di bawah 
 ![ Konfirmasi Delete jika tersedia ](../../images/03-admin/07-users/07-users-delete-confirmation.png)
 
 **Batasan:** Screenshot wajib berasal dari UI asli yang sesuai, bukan rekayasa; sensor data sensitif. Ketersediaan handler/source tidak otomatis membuktikan eksekusi end-to-end.
+
+
+---
+
+## Lampiran teknis: pembacaan kode PHP asli dan hubungan UI (30 November 2026)
+
+Cuplikan berasal dari sumber `main`, menunjukkan awal method dan dipakai untuk menjelaskan variabel serta dependency. **Bukan pengganti file lengkap**: tautan ke source asli ditempatkan setelah setiap cuplikan. Status server yang hanya dipatch lokal belum otomatis ada pada GitHub.
+
+### 1. `configure()` — penjelasan source
+
+`configure()` mengatur kolom nama, email, role, status, ringkasan environment, presence, last_login, filter role/status serta action View, Edit, Delete. Role/status merupakan data model yang diformat badge, bukan hasil prediksi UI.
+
+```php
+{
+    public static function configure(Table $table): Table
+    {
+        return $table
+            ->columns([
+                ImageColumn::make('avatar')
+
+                    ->label('Avatar')
+
+                    ->state(fn (User $record): string => \Filament\Facades\Filament::getUserAvatarUrl($record))
+
+                    ->circular()
+
+```
+
+**[Baca method dalam file kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Users/Tables/UsersTable.php#L20)** — lanjutkan hingga penutupan method untuk seluruh cabang kondisi, error handling dan penulisan data.
+
+### 2. `asString()` — penjelasan source
+
+`asString()` mengubah nilai enum/string untuk penampilan, tanpa mengubah field role/status pada database.
+
+```php
+     */
+    private static function asString(mixed $state): string
+    {
+        $value = $state instanceof \BackedEnum ? (string) $state->value : (is_scalar($state) ? (string) $state : '');
+
+        return strtoupper($value);
+    }
+}
+
+```
+
+**[Baca method dalam file kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Users/Tables/UsersTable.php#L191)** — lanjutkan hingga penutupan method untuk seluruh cabang kondisi, error handling dan penulisan data.
+
+### Hubungan UI, backend dan verifikasi
+
+1. **PHP Filament** menentukan query, action, validasi dan otorisasi berdasarkan aktor yang masuk.
+2. **Table/Form atau Blade** mengikat state, event, dan tampilan, tetapi tidak boleh dipakai sebagai satu-satunya guard keamanan.
+3. **Model, service, job dan queue** menyimpan perubahan/menjalankan tugas; status backend dan hasil kerja tidak selalu sinkron dalam satu request.
+4. **Pengujian end-to-end** memerlukan data uji, hasil job, serta screenshot yang sesuai. Method yang tersedia tidak otomatis berarti operasi sukses.
+
+### Link kode asli lengkap semua komponen
+
+- **[Kode utama: `webportal/app/Filament/Resources/Users/Tables/UsersTable.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Users/Tables/UsersTable.php)**
+- **[Buka file asli lengkap: `webportal/app/Filament/Resources/Users/Pages/CreateUser.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Users/Pages/CreateUser.php)**
+- **[Buka file asli lengkap: `webportal/app/Filament/Resources/Users/Pages/EditUser.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Users/Pages/EditUser.php)**
+- **[Buka file asli lengkap: `webportal/app/Filament/Resources/Users/Pages/ViewUser.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Users/Pages/ViewUser.php)**
+- **[Buka file asli lengkap: `webportal/app/Filament/Resources/Users/Schemas/UserForm.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Users/Schemas/UserForm.php)**
+- **[Buka file asli lengkap: `webportal/app/Filament/Resources/Users/Schemas/UserInfolist.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Users/Schemas/UserInfolist.php)**
+

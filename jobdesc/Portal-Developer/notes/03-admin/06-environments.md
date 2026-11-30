@@ -333,3 +333,71 @@ Simpan pada `jobdesc/Portal-Developer/images/03-admin/06-environments/`. Nama di
 ![ Konfirmasi delete pair bila tersedia ](../../images/03-admin/06-environments/12-delete-pair-confirmation.png)
 
 **Batasan:** Screenshot wajib berasal dari UI asli yang sesuai, bukan rekayasa; sensor data sensitif. Ketersediaan handler/source tidak otomatis membuktikan eksekusi end-to-end.
+
+
+---
+
+## Lampiran teknis: pembacaan kode PHP asli dan hubungan UI (30 November 2026)
+
+Cuplikan berasal dari sumber `main`, menunjukkan awal method dan dipakai untuk menjelaskan variabel serta dependency. **Bukan pengganti file lengkap**: tautan ke source asli ditempatkan setelah setiap cuplikan. Status server yang hanya dipatch lokal belum otomatis ada pada GitHub.
+
+### 1. `getHeaderActions()` — penjelasan source
+
+`getHeaderActions()` mendeklarasikan modal Create Lab untuk For Admin dan For Student. State `target_type` mengatur field `pair_name` versus `student_id`; opsi mahasiswa datang dari eligibleStudents(), input resource Attacker dan Victim bersifat read-only.
+
+```php
+
+    protected function getHeaderActions(): array
+    {
+        return [
+            Action::make('createLab')
+                ->label('Create Lab')
+                ->icon(Lucide::icon('plus'))
+                ->color('primary')
+                ->modalHeading('Create Lab')
+                ->modalDescription(
+                    'Create an Admin Pair or assign a Guided CTF lab '
+                    .'to an eligible Student.'
+                )
+```
+
+**[Baca method dalam file kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Environments/Pages/ListEnvironments.php#L30)** — lanjutkan hingga penutupan method untuk seluruh cabang kondisi, error handling dan penulisan data.
+
+### 2. `getPollingInterval()` — penjelasan source
+
+`getPollingInterval()` mengaktifkan polling saat environment masih Provisioning, Configuring, Resetting atau Deleting; polling bukan sinyal bahwa operasi benar-benar berhasil.
+
+```php
+     */
+    protected function getPollingInterval(): ?string
+    {
+        // Read the flag from the query string the table already sends, so the
+        // page does not need its own query.
+        $busy = LabEnvironment::query()
+            ->whereIn('status', [
+                EnvironmentStatus::Provisioning->value,
+                EnvironmentStatus::Configuring->value,
+                EnvironmentStatus::Resetting->value,
+                EnvironmentStatus::Deleting->value,
+            ])
+            ->exists();
+```
+
+**[Baca method dalam file kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Environments/Pages/ListEnvironments.php#L215)** — lanjutkan hingga penutupan method untuk seluruh cabang kondisi, error handling dan penulisan data.
+
+### Hubungan UI, backend dan verifikasi
+
+1. **PHP Filament** menentukan query, action, validasi dan otorisasi berdasarkan aktor yang masuk.
+2. **Table/Form atau Blade** mengikat state, event, dan tampilan, tetapi tidak boleh dipakai sebagai satu-satunya guard keamanan.
+3. **Model, service, job dan queue** menyimpan perubahan/menjalankan tugas; status backend dan hasil kerja tidak selalu sinkron dalam satu request.
+4. **Pengujian end-to-end** memerlukan data uji, hasil job, serta screenshot yang sesuai. Method yang tersedia tidak otomatis berarti operasi sukses.
+
+### Link kode asli lengkap semua komponen
+
+- **[Kode utama: `webportal/app/Filament/Resources/Environments/Pages/ListEnvironments.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Environments/Pages/ListEnvironments.php)**
+- **[Buka file asli lengkap: `webportal/app/Filament/Resources/Environments/Tables/EnvironmentsTable.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Environments/Tables/EnvironmentsTable.php)**
+- **[Buka file asli lengkap: `webportal/app/Filament/Resources/Environments/Tables/EnvironmentActions.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Environments/Tables/EnvironmentActions.php)**
+- **[Buka file asli lengkap: `webportal/app/Services/AdminEnvironmentPairCreator.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Services/AdminEnvironmentPairCreator.php)**
+- **[Buka file asli lengkap: `webportal/app/Services/GuidedCtf/AdminStudentLabProvisioner.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Services/GuidedCtf/AdminStudentLabProvisioner.php)**
+- **[Buka file asli lengkap: `webportal/app/Jobs/ResetLabSession.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Jobs/ResetLabSession.php)**
+

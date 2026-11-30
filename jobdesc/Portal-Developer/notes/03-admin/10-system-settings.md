@@ -286,3 +286,200 @@ Simpan pada `jobdesc/Portal-Developer/images/03-admin/10-system-settings/`. Nama
 ![ Tujuan proyek dan fitur utama ](../../images/03-admin/10-system-settings/08-project-objectives.png)
 
 **Batasan:** Screenshot wajib berasal dari UI asli yang sesuai, bukan rekayasa; sensor data sensitif. Ketersediaan handler/source tidak otomatis membuktikan eksekusi end-to-end.
+
+
+---
+
+## Lampiran teknis: pembacaan kode PHP asli dan hubungan UI (30 November 2026)
+
+Cuplikan berasal dari sumber `main`, menunjukkan awal method dan dipakai untuk menjelaskan variabel serta dependency. **Bukan pengganti file lengkap**: tautan ke source asli ditempatkan setelah setiap cuplikan. Status server yang hanya dipatch lokal belum otomatis ada pada GitHub.
+
+### 1. `selectTab()` — penjelasan source
+
+`selectTab()` mengatur tab aktif UI; tidak otomatis menulis pengaturan.
+
+```php
+
+    public function selectTab(string $tab): void
+    {
+        $this->account();
+        $this->tab = match ($tab) {
+            'account-security', 'akun-keamanan' => 'account-security',
+            default => 'overview',
+        };
+        $this->cancelPasswordChanges();
+        $this->resetValidation();
+    }
+
+    public function getViewData(): array
+```
+
+**[Baca method dalam file kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/SystemSettings.php#L70)** — lanjutkan hingga penutupan method untuk seluruh cabang kondisi, error handling dan penulisan data.
+
+### 2. `getTechnologyGroups()` — penjelasan source
+
+`getTechnologyGroups()` membentuk grup technology/software yang ditampilkan dalam overview.
+
+```php
+
+    public function getTechnologyGroups(): array
+    {
+        $groups = [];
+        foreach (ProjectOverview::read()['software'] as $item) {
+            $groups[$item['group']] ??= ['items' => []];
+            $groups[$item['group']]['items'][] = [
+                'name' => $item['name'],
+                'purpose' => $item['purpose'],
+                'version' => trim($item['version'] ?? '') ?: 'Belum dicatat',
+            ];
+        }
+
+```
+
+**[Baca method dalam file kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/SystemSettings.php#L93)** — lanjutkan hingga penutupan method untuk seluruh cabang kondisi, error handling dan penulisan data.
+
+### 3. `editOverview()` — penjelasan source
+
+`editOverview()` membuka mode edit data proyek; perubahan belum persisten sampai save.
+
+```php
+
+    public function editOverview(): void
+    {
+        $this->requireAdmin();
+        $this->overviewDraft = ProjectOverview::read();
+        $this->editingOverview = true;
+        $this->resetValidation();
+    }
+
+    public function cancelOverviewChanges(): void
+    {
+        $this->editingOverview = false;
+        $this->overviewDraft = [];
+```
+
+**[Baca method dalam file kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/SystemSettings.php#L108)** — lanjutkan hingga penutupan method untuk seluruh cabang kondisi, error handling dan penulisan data.
+
+### 4. `saveOverview()` — penjelasan source
+
+`saveOverview()` melakukan validasi dan merekam pembaruan pengaturan serta activity log.
+
+```php
+
+    public function saveOverview(): void
+    {
+        $user = $this->requireAdmin();
+        $validated = $this->validate([
+            'overviewDraft' => ['required', 'array:name,release,summary,objectives,architecture,features,team,institution,software'],
+            'overviewDraft.name' => ['required', 'string', 'max:120'],
+            'overviewDraft.release' => ['nullable', 'string', 'max:60'],
+            'overviewDraft.summary' => ['required', 'string', 'max:4000'],
+            'overviewDraft.objectives' => ['required', 'string', 'max:4000'],
+            'overviewDraft.architecture' => ['required', 'string', 'max:6000'],
+            'overviewDraft.features' => ['required', 'string', 'max:4000'],
+            'overviewDraft.team' => ['nullable', 'string', 'max:3000'],
+```
+
+**[Baca method dalam file kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/SystemSettings.php#L138)** — lanjutkan hingga penutupan method untuk seluruh cabang kondisi, error handling dan penulisan data.
+
+### 5. `updatedPhoto()` — penjelasan source
+
+`updatedPhoto()` memvalidasi jenis/ukuran foto (image JPEG/PNG/WebP, max 2048 KB) pada upload sementara.
+
+```php
+
+    public function updatedPhoto(): void
+    {
+        $this->account();
+        $this->validateOnly('photo', ['photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048']]);
+    }
+
+    public function updateProfile(): void
+    {
+        $user = $this->account();
+        $data = $this->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->getKey())],
+```
+
+**[Baca method dalam file kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/SystemSettings.php#L174)** — lanjutkan hingga penutupan method untuk seluruh cabang kondisi, error handling dan penulisan data.
+
+### 6. `updateProfile()` — penjelasan source
+
+`updateProfile()` memvalidasi dan memperbarui profil akun pengguna; jangan unggah screenshot email/data pribadi tanpa sensor.
+
+```php
+
+    public function updateProfile(): void
+    {
+        $user = $this->account();
+        $data = $this->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->getKey())],
+            'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+        ]);
+        $oldPhoto = $user->avatar_url;
+        $newPhoto = null;
+        if ($this->photo) {
+            $newPhoto = $this->photo->store('avatars/'.$user->getKey(), 'public');
+```
+
+**[Baca method dalam file kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/SystemSettings.php#L180)** — lanjutkan hingga penutupan method untuk seluruh cabang kondisi, error handling dan penulisan data.
+
+### 7. `removePhoto()` — penjelasan source
+
+`removePhoto()` menghapus foto profil melalui alur terotorisasi.
+
+```php
+
+    public function removePhoto(): void
+    {
+        $user = $this->account();
+        $oldPhoto = $user->avatar_url;
+        $user->update(['avatar_url' => null]);
+        if ($oldPhoto && str_starts_with($oldPhoto, 'avatars/'.$user->getKey().'/')) { Storage::disk('public')->delete($oldPhoto); }
+        $this->photo = null;
+        $this->photoInputKey++;
+        app(ActivityLogService::class)->record(actor: $user, action: 'UPDATE_USER', resource: $user, status: 'completed', description: 'Menghapus foto profil akun sendiri.');
+        Notification::make()->title('Foto profil dihapus')->success()->send();
+    }
+
+```
+
+**[Baca method dalam file kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/SystemSettings.php#L210)** — lanjutkan hingga penutupan method untuk seluruh cabang kondisi, error handling dan penulisan data.
+
+### 8. `changePassword()` — penjelasan source
+
+`changePassword()` melakukan validasi dan pembaruan sandi; jangan pernah menampilkan password/secret dalam lampiran.
+
+```php
+    
+public function changePassword(): void
+
+    {
+
+        // im-admin-password-policy-v1
+
+        $user = $this->account();
+
+        $this->resetValidation();
+
+
+
+```
+
+**[Baca method dalam file kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/SystemSettings.php#L229)** — lanjutkan hingga penutupan method untuk seluruh cabang kondisi, error handling dan penulisan data.
+
+### Hubungan UI, backend dan verifikasi
+
+1. **PHP Filament** menentukan query, action, validasi dan otorisasi berdasarkan aktor yang masuk.
+2. **Table/Form atau Blade** mengikat state, event, dan tampilan, tetapi tidak boleh dipakai sebagai satu-satunya guard keamanan.
+3. **Model, service, job dan queue** menyimpan perubahan/menjalankan tugas; status backend dan hasil kerja tidak selalu sinkron dalam satu request.
+4. **Pengujian end-to-end** memerlukan data uji, hasil job, serta screenshot yang sesuai. Method yang tersedia tidak otomatis berarti operasi sukses.
+
+### Link kode asli lengkap semua komponen
+
+- **[Kode utama: `webportal/app/Filament/Pages/SystemSettings.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/SystemSettings.php)**
+- **[Buka file asli lengkap: `webportal/resources/views/filament/pages/system-settings.blade.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/system-settings.blade.php)**
+- **[Buka file asli lengkap: `webportal/app/Services/ActivityLogService.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Services/ActivityLogService.php)**
+

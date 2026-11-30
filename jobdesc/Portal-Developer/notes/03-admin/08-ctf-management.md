@@ -283,3 +283,179 @@ Simpan pada `jobdesc/Portal-Developer/images/03-admin/08-ctf-management/`. Nama 
 ![ Delete history dan konfirmasi bila tersedia ](../../images/03-admin/08-ctf-management/07-ctf-history-delete.png)
 
 **Batasan:** Screenshot wajib berasal dari UI asli yang sesuai, bukan rekayasa; sensor data sensitif. Ketersediaan handler/source tidak otomatis membuktikan eksekusi end-to-end.
+
+
+---
+
+## Lampiran teknis: pembacaan kode PHP asli dan hubungan UI (30 November 2026)
+
+Cuplikan berasal dari sumber `main`, menunjukkan awal method dan dipakai untuk menjelaskan variabel serta dependency. **Bukan pengganti file lengkap**: tautan ke source asli ditempatkan setelah setiap cuplikan. Status server yang hanya dipatch lokal belum otomatis ada pada GitHub.
+
+### 1. `inspect()` — penjelasan source
+
+`inspect()` memilih satu LabSession untuk diperiksa dan membuka panel inspector; data yang ditampilkan harus mengikuti user/session terpilih.
+
+```php
+
+    public function inspect(int $sessionId): void
+    {
+        $this->ensureAdmin();
+        $this->selectedSession = LabSession::query()->whereKey($sessionId)->value('id');
+        $this->inspectorTab = 'overview';
+    }
+
+    public function editCourse(int $id): void
+    {
+        $this->ensureAdmin();
+        $course = Course::query()->findOrFail($id);
+        $this->editingCourse = $course->id;
+```
+
+**[Baca method dalam file kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/CtfControlCenter.php#L50)** — lanjutkan hingga penutupan method untuk seluruh cabang kondisi, error handling dan penulisan data.
+
+### 2. `editCourse()` — penjelasan source
+
+`editCourse()` mengisi state form dari course yang dipilih, belum menyimpan perubahan.
+
+```php
+
+    public function editCourse(int $id): void
+    {
+        $this->ensureAdmin();
+        $course = Course::query()->findOrFail($id);
+        $this->editingCourse = $course->id;
+        $this->courseTitle = $course->title;
+        $this->courseDifficulty = $course->difficulty;
+        $this->courseSummary = (string) $course->summary;
+        $this->editingObjective = null;
+    }
+
+    public function saveCourse(): void
+```
+
+**[Baca method dalam file kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/CtfControlCenter.php#L57)** — lanjutkan hingga penutupan method untuk seluruh cabang kondisi, error handling dan penulisan data.
+
+### 3. `saveCourse()` — penjelasan source
+
+`saveCourse()` melakukan validasi sebelum menyimpan atribut course; keamanan perubahan konten berbeda dari penanganan lifecycle container.
+
+```php
+
+    public function saveCourse(): void
+    {
+        $this->ensureAdmin();
+        $data = $this->validate([
+            'courseTitle' => 'required|string|max:128',
+            'courseDifficulty' => 'required|string|max:32',
+            'courseSummary' => 'nullable|string|max:5000',
+        ]);
+        abort_if($this->editingCourse === null, 404);
+        $course = Course::query()->findOrFail($this->editingCourse);
+        $course->update([
+            'title' => $data['courseTitle'],
+```
+
+**[Baca method dalam file kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/CtfControlCenter.php#L68)** — lanjutkan hingga penutupan method untuk seluruh cabang kondisi, error handling dan penulisan data.
+
+### 4. `editObjective()` — penjelasan source
+
+`editObjective()` membuka state challenge/objective terpilih, terpisah dari action save.
+
+```php
+
+    public function editObjective(int $id): void
+    {
+        $this->ensureAdmin();
+        $objective = Objective::query()->findOrFail($id);
+        abort_if(LabSession::query()->where('course_id', $objective->course_id)->exists(), 409, 'This course already has session history; editing objectives is locked.');
+        $this->editingObjective = $objective->id;
+        $this->objectiveTitle = $objective->title;
+        $this->objectiveDescription = $objective->description;
+        $this->objectiveHint = (string) $objective->hint;
+        $this->editingCourse = null;
+    }
+
+```
+
+**[Baca method dalam file kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/CtfControlCenter.php#L87)** — lanjutkan hingga penutupan method untuk seluruh cabang kondisi, error handling dan penulisan data.
+
+### 5. `saveObjective()` — penjelasan source
+
+`saveObjective()` menyimpan objective setelah validasi; nilai sensitif seperti flag tidak layak ditampilkan dalam screenshot.
+
+```php
+
+    public function saveObjective(): void
+    {
+        $this->ensureAdmin();
+        $data = $this->validate([
+            'objectiveTitle' => 'required|string|max:128',
+            'objectiveDescription' => 'required|string|max:10000',
+            'objectiveHint' => 'nullable|string|max:5000',
+        ]);
+        abort_if($this->editingObjective === null, 404);
+        $objective = Objective::query()->findOrFail($this->editingObjective);
+        abort_if(LabSession::query()->where('course_id', $objective->course_id)->exists(), 409, 'This course already has session history; editing objectives is locked.');
+        $objective->update([
+```
+
+**[Baca method dalam file kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/CtfControlCenter.php#L99)** — lanjutkan hingga penutupan method untuk seluruh cabang kondisi, error handling dan penulisan data.
+
+### 6. `deleteHistorySession()` — penjelasan source
+
+`deleteHistorySession()` adalah aksi mutasi histori; jangan dijalankan untuk mengambil gambar tanpa data uji dan persetujuan.
+
+```php
+    // IMNEHNET_CTF_DELETE_FIX_V361
+    public function deleteHistorySession(int $id): void
+    {
+        $this->ensureAdmin();
+
+        $connection = (new LabSession())->getConnection();
+
+        $connection->transaction(function () use ($id): void {
+            $session = LabSession::query()
+                ->whereKey($id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+```
+
+**[Baca method dalam file kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/CtfControlCenter.php#L164)** — lanjutkan hingga penutupan method untuk seluruh cabang kondisi, error handling dan penulisan data.
+
+### 7. `dashboard()` — penjelasan source
+
+`dashboard()` menyusun data keseluruhan control center untuk tampilan dan ringkasan.
+
+```php
+    /** @return array<string, mixed> */
+    public function dashboard(): array
+    {
+        $this->ensureAdmin();
+        $courses = Course::query()->withCount('objectives')->with('objectives')->orderBy('title')->get();
+        $courseMap = $courses->keyBy('id');
+        $studentIds = User::query()->where('role', \App\Enums\UserRole::Student->value)->pluck('id')->all();
+        $users = User::query()->whereIn('id', $studentIds)->get(['id', 'name', 'email'])->keyBy('id');
+        $currentStatuses = ['CREATING', 'PROVISIONING', 'CONFIGURING', 'READY', 'RUNNING', 'STOPPED', 'RESETTING'];
+        $historyStatuses = ['COMPLETED', 'FAILED', 'DELETING', 'DELETED'];
+        $base = LabSession::query()->whereIn('user_id', $studentIds);
+        $current = (clone $base)->whereIn('status', $currentStatuses)->get();
+        $activeIds = $current->pluck('id')->all();
+```
+
+**[Baca method dalam file kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/CtfControlCenter.php#L268)** — lanjutkan hingga penutupan method untuk seluruh cabang kondisi, error handling dan penulisan data.
+
+### Hubungan UI, backend dan verifikasi
+
+1. **PHP Filament** menentukan query, action, validasi dan otorisasi berdasarkan aktor yang masuk.
+2. **Table/Form atau Blade** mengikat state, event, dan tampilan, tetapi tidak boleh dipakai sebagai satu-satunya guard keamanan.
+3. **Model, service, job dan queue** menyimpan perubahan/menjalankan tugas; status backend dan hasil kerja tidak selalu sinkron dalam satu request.
+4. **Pengujian end-to-end** memerlukan data uji, hasil job, serta screenshot yang sesuai. Method yang tersedia tidak otomatis berarti operasi sukses.
+
+### Link kode asli lengkap semua komponen
+
+- **[Kode utama: `webportal/app/Filament/Pages/CtfControlCenter.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/CtfControlCenter.php)**
+- **[Buka file asli lengkap: `webportal/resources/views/filament/pages/ctf-control-center.blade.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/ctf-control-center.blade.php)**
+- **[Buka file asli lengkap: `webportal/resources/views/filament/pages/partials/ctf-inspector-v38.blade.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/partials/ctf-inspector-v38.blade.php)**
+- **[Buka file asli lengkap: `webportal/app/Models/LabSession.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Models/LabSession.php)**
+

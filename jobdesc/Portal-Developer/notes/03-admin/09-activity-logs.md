@@ -234,3 +234,47 @@ Simpan pada `jobdesc/Portal-Developer/images/03-admin/09-activity-logs/`. Nama d
 ![ Kolom status dan jenis resource ](../../images/03-admin/09-activity-logs/05-logs-status-resource.png)
 
 **Batasan:** Screenshot wajib berasal dari UI asli yang sesuai, bukan rekayasa; sensor data sensitif. Ketersediaan handler/source tidak otomatis membuktikan eksekusi end-to-end.
+
+
+---
+
+## Lampiran teknis: pembacaan kode PHP asli dan hubungan UI (30 November 2026)
+
+Cuplikan berasal dari sumber `main`, menunjukkan awal method dan dipakai untuk menjelaskan variabel serta dependency. **Bukan pengganti file lengkap**: tautan ke source asli ditempatkan setelah setiap cuplikan. Status server yang hanya dipatch lokal belum otomatis ada pada GitHub.
+
+### 1. `configure()` — penjelasan source
+
+`configure()` menampilkan created_at, action, actor.name, description, status, resource_type, ip_address, pencarian pada kolom tertentu, filter status dan ViewAction. Read-only audit trail harus dibedakan dari perubahan yang dilakukan oleh actor. Kode yang diperiksa tidak membuktikan adanya tombol ekspor sehingga `04-logs-export.png` hanya berlaku jika fitur itu benar-benar terlihat.
+
+```php
+{
+    public static function configure(Table $table): Table
+    {
+        return $table
+            ->columns([
+                TextColumn::make('created_at')
+                    ->label('When')
+                    ->since()
+                    ->dateTooltip()
+                    ->sortable(),
+
+                TextColumn::make('action')
+                    ->label('Action')
+```
+
+**[Baca method dalam file kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/ActivityLogs/Tables/ActivityLogsTable.php#L12)** — lanjutkan hingga penutupan method untuk seluruh cabang kondisi, error handling dan penulisan data.
+
+### Hubungan UI, backend dan verifikasi
+
+1. **PHP Filament** menentukan query, action, validasi dan otorisasi berdasarkan aktor yang masuk.
+2. **Table/Form atau Blade** mengikat state, event, dan tampilan, tetapi tidak boleh dipakai sebagai satu-satunya guard keamanan.
+3. **Model, service, job dan queue** menyimpan perubahan/menjalankan tugas; status backend dan hasil kerja tidak selalu sinkron dalam satu request.
+4. **Pengujian end-to-end** memerlukan data uji, hasil job, serta screenshot yang sesuai. Method yang tersedia tidak otomatis berarti operasi sukses.
+
+### Link kode asli lengkap semua komponen
+
+- **[Kode utama: `webportal/app/Filament/Resources/ActivityLogs/Tables/ActivityLogsTable.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/ActivityLogs/Tables/ActivityLogsTable.php)**
+- **[Buka file asli lengkap: `webportal/app/Filament/Resources/ActivityLogs/Pages/ListActivityLogs.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/ActivityLogs/Pages/ListActivityLogs.php)**
+- **[Buka file asli lengkap: `webportal/app/Filament/Resources/ActivityLogs/Pages/ViewActivityLog.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/ActivityLogs/Pages/ViewActivityLog.php)**
+- **[Buka file asli lengkap: `webportal/app/Filament/Resources/ActivityLogs/Schemas/ActivityLogInfolist.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/ActivityLogs/Schemas/ActivityLogInfolist.php)**
+
