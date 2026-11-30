@@ -19,7 +19,7 @@ Baris source pada cuplikan berasal dari file yang di-commit; komentar bertanda P
 
 ### 3.1 Otorisasi Akses History Student
 
-<sub>Implementasi: [lihat kode PHP/Blade lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-history.blade.php)</sub>
+<sub>Implementasi: `StudentHistory.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/StudentHistory.php#L55-L70)</sub>
 
 Fungsi `canAccess` dipanggil dalam konteks page Filament. Pemeriksaan akses, data, dan efek samping dilakukan melalui kode backend, bukan sekadar tampilan.
 
@@ -47,7 +47,7 @@ Fungsi `canAccess` dipanggil dalam konteks page Filament. Pemeriksaan akses, dat
 
 ### 3.2 Rute Halaman Lab History
 
-<sub>Implementasi: [lihat kode PHP/Blade lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-history.blade.php)</sub>
+<sub>Implementasi: `StudentHistory.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/StudentHistory.php#L25-L45)</sub>
 
 Fungsi `getSlug` dipanggil dalam konteks page Filament. Pemeriksaan akses, data, dan efek samping dilakukan melalui kode backend, bukan sekadar tampilan.
 
@@ -79,7 +79,7 @@ Fungsi `getSlug` dipanggil dalam konteks page Filament. Pemeriksaan akses, data,
 
 ### 3.3 Filter Status dan Permintaan Pengguna
 
-<sub>Implementasi: [lihat kode PHP/Blade lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-history.blade.php)</sub>
+<sub>Implementasi: `student-history.blade.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-history.blade.php#L56-L75)</sub>
 
 Blade mengimplementasikan bagian antarmuka `$filter = request()`; interaksi dinamis dikaitkan dengan action PHP atau state hasil query.
 
@@ -109,7 +109,7 @@ Blade mengimplementasikan bagian antarmuka `$filter = request()`; interaksi dina
 
 ### 3.4 Membaca Data LabSession Milik Student
 
-<sub>Implementasi: [lihat kode PHP/Blade lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-history.blade.php)</sub>
+<sub>Implementasi: `student-history.blade.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-history.blade.php#L72-L91)</sub>
 
 Blade mengimplementasikan bagian antarmuka `LabSession`; interaksi dinamis dikaitkan dengan action PHP atau state hasil query.
 
@@ -139,7 +139,7 @@ Blade mengimplementasikan bagian antarmuka `LabSession`; interaksi dinamis dikai
 
 ### 3.5 Menyusun Daftar dan Durasi Sesi
 
-<sub>Implementasi: [lihat kode PHP/Blade lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-history.blade.php)</sub>
+<sub>Implementasi: `student-history.blade.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-history.blade.php#L64-L83)</sub>
 
 Blade mengimplementasikan bagian antarmuka `$rows = collect`; interaksi dinamis dikaitkan dengan action PHP atau state hasil query.
 

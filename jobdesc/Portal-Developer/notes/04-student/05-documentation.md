@@ -21,7 +21,7 @@ Cuplikan memuat source asli dan komentar dokumentasi yang ditandai secara ekspli
 
 ### 3.1 Hak Akses Halaman Dokumentasi
 
-<sub>Implementasi: [lihat kode PHP/Blade lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-documentation.blade.php)</sub>
+<sub>Implementasi: `StudentDocumentation.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/StudentDocumentation.php#L55-L70)</sub>
 
 Kode di bawah menangani bagian method php — canaccess(). Perhatikan argumen, validasi, pengembalian status, dan dependensi. Kode PHP menjalankan logika domain sedangkan Blade hanya menyusun tampilan serta interaksi yang disediakan.
 
@@ -49,7 +49,7 @@ Kode di bawah menangani bagian method php — canaccess(). Perhatikan argumen, v
 
 ### 3.2 Alamat Rute Dokumentasi Student
 
-<sub>Implementasi: [lihat kode PHP/Blade lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-documentation.blade.php)</sub>
+<sub>Implementasi: `StudentDocumentation.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/StudentDocumentation.php#L25-L48)</sub>
 
 Kode di bawah menangani bagian method php — getslug(). Perhatikan argumen, validasi, pengembalian status, dan dependensi. Kode PHP menjalankan logika domain sedangkan Blade hanya menyusun tampilan serta interaksi yang disediakan.
 
@@ -83,7 +83,7 @@ Kode di bawah menangani bagian method php — getslug(). Perhatikan argumen, val
 
 ### 3.3 Lokasi File Buku Panduan
 
-<sub>Implementasi: [lihat kode PHP/Blade lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-documentation.blade.php)</sub>
+<sub>Implementasi: `student-documentation.blade.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-documentation.blade.php#L58-L79)</sub>
 
 Kode di bawah menangani bagian blade — $manualbookpath. Perhatikan argumen, validasi, pengembalian status, dan dependensi. Kode PHP menjalankan logika domain sedangkan Blade hanya menyusun tampilan serta interaksi yang disediakan.
 
@@ -117,7 +117,7 @@ Kode di bawah menangani bagian blade — $manualbookpath. Perhatikan argumen, va
 
 ### 3.4 Pemeriksaan Ketersediaan Panduan
 
-<sub>Implementasi: [lihat kode PHP/Blade lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-documentation.blade.php)</sub>
+<sub>Implementasi: `student-documentation.blade.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-documentation.blade.php#L60-L81)</sub>
 
 Kode di bawah menangani bagian blade — $manualbookready. Perhatikan argumen, validasi, pengembalian status, dan dependensi. Kode PHP menjalankan logika domain sedangkan Blade hanya menyusun tampilan serta interaksi yang disediakan.
 
@@ -151,7 +151,7 @@ Kode di bawah menangani bagian blade — $manualbookready. Perhatikan argumen, v
 
 ### 3.5 Tampilan File Panduan Bila Tersedia
 
-<sub>Implementasi: [lihat kode PHP/Blade lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-documentation.blade.php)</sub>
+<sub>Implementasi: `student-documentation.blade.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-documentation.blade.php#L72-L93)</sub>
 
 Kode di bawah menangani bagian blade — @if($manualbookready). Perhatikan argumen, validasi, pengembalian status, dan dependensi. Kode PHP menjalankan logika domain sedangkan Blade hanya menyusun tampilan serta interaksi yang disediakan.
 

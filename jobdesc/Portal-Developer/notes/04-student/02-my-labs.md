@@ -21,7 +21,7 @@ Komentar penjelas berada di luar cuplikan agar baris kode tetap persis sama deng
 
 ### 3.1 Memulai Lab dan Mengantrikan Provisioning
 
-<sub>Implementasi: [lihat kode PHP/Blade lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/MyLabs.php)</sub>
+<sub>Implementasi: `MyLabs.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/MyLabs.php#L106-L124)</sub>
 
 Method `startLab()` perlu dibaca bersama validasi, state, dan pemanggilan service setelah cuplikan; perhatikan parameter, guard, serta pemutakhiran state.
 
@@ -50,7 +50,7 @@ Method `startLab()` perlu dibaca bersama validasi, state, dan pemanggilan servic
 
 ### 3.2 Konfirmasi dan Alur Delete Lab
 
-<sub>Implementasi: [lihat kode PHP/Blade lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/MyLabs.php)</sub>
+<sub>Implementasi: `MyLabs.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/MyLabs.php#L170-L188)</sub>
 
 Method `requestDelete()` perlu dibaca bersama validasi, state, dan pemanggilan service setelah cuplikan; perhatikan parameter, guard, serta pemutakhiran state.
 
@@ -79,7 +79,7 @@ Method `requestDelete()` perlu dibaca bersama validasi, state, dan pemanggilan s
 
 ### 3.3 Menghubungkan Dua Terminal Attacker dan Victim
 
-<sub>Implementasi: [lihat kode PHP/Blade lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/MyLabs.php)</sub>
+<sub>Implementasi: `MyLabs.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/MyLabs.php#L396-L414)</sub>
 
 Method `connectLabTerminals()` perlu dibaca bersama validasi, state, dan pemanggilan service setelah cuplikan; perhatikan parameter, guard, serta pemutakhiran state.
 
@@ -110,7 +110,7 @@ Method `connectLabTerminals()` perlu dibaca bersama validasi, state, dan pemangg
 
 ### 3.4 Halaman My Labs: Queue, Progress dan Workspace
 
-<sub>Implementasi: [lihat kode PHP/Blade lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/MyLabs.php)</sub>
+<sub>Implementasi: `my-labs.blade.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/my-labs.blade.php#L153-L172)</sub>
 
 Blade menggunakan ekspresi PHP/komponen dan atribut Livewire untuk merender data. Elemen markup hanya tampilan; operasi sesungguhnya berada di method PHP yang dipanggil.
 
