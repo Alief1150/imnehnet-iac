@@ -19,9 +19,11 @@ Panel Admin untuk memantau status Guided CTF mahasiswa, sesi current/history, co
 4. Interaksi diteruskan ke method PHP melalui Livewire/Filament.
 5. Operasi yang memengaruhi data harus diverifikasi hasil dan otorisasinya di sisi server.
 
-## 3. Audit kode Blade/PHP dan fungsi variabel
+## 3. Penjelasan Fungsi Halaman dan Implementasi Kode
 
-### 3.1 CtfControlCenter.php
+### 3.1 Dashboard Pengelolaan CTF
+
+<sub>Implementasi: `CtfControlCenter.php` — [buka source asli](https://github.com/Alief1150/imnehnet-iac/tree/main/webportal/app/Filament)</sub>
 
 ```php
 // Penjelasan: Property Livewire digunakan sebagai keyword pencarian sesi.
@@ -40,11 +42,13 @@ Panel Admin untuk memantau status Guided CTF mahasiswa, sesi current/history, co
     public ?int $editingObjective = null;
 ```
 
-**Kode asli:** [CtfControlCenter.php — baris 23–35](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/CtfControlCenter.php#L23-L35).
+<sub>Kode asli:</sub> [CtfControlCenter.php — baris 23–35](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/CtfControlCenter.php#L23-L35).
 
 **Pembahasan:** Property Livewire digunakan sebagai keyword pencarian sesi. Method/properti PHP menerima state, melakukan pemeriksaan dan mengolah data sesuai kebutuhan modul. Validasi backend tetap diperlukan walaupun UI menyediakan indikator visual.
 
-### 3.2 CtfControlCenter.php
+### 3.2 Daftar Sesi Aktif dan Riwayat
+
+<sub>Implementasi: `CtfControlCenter.php` — [buka source asli](https://github.com/Alief1150/imnehnet-iac/tree/main/webportal/app/Filament)</sub>
 
 ```php
 // Penjelasan: Handler memilih sesi sesuai ID dan memeriksa hak Admin.
@@ -63,11 +67,13 @@ Panel Admin untuk memantau status Guided CTF mahasiswa, sesi current/history, co
         $this->editingCourse = $course->id;
 ```
 
-**Kode asli:** [CtfControlCenter.php — baris 49–61](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/CtfControlCenter.php#L49-L61).
+<sub>Kode asli:</sub> [CtfControlCenter.php — baris 49–61](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/CtfControlCenter.php#L49-L61).
 
 **Pembahasan:** Handler memilih sesi sesuai ID dan memeriksa hak Admin. Method/properti PHP menerima state, melakukan pemeriksaan dan mengolah data sesuai kebutuhan modul. Validasi backend tetap diperlukan walaupun UI menyediakan indikator visual.
 
-### 3.3 CtfControlCenter.php
+### 3.3 Inspektor Sesi dan Status Lab
+
+<sub>Implementasi: `CtfControlCenter.php` — [buka source asli](https://github.com/Alief1150/imnehnet-iac/tree/main/webportal/app/Filament)</sub>
 
 ```php
 // Penjelasan: Course hanya disimpan setelah validasi backend.
@@ -86,11 +92,13 @@ Panel Admin untuk memantau status Guided CTF mahasiswa, sesi current/history, co
             'title' => $data['courseTitle'],
 ```
 
-**Kode asli:** [CtfControlCenter.php — baris 67–79](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/CtfControlCenter.php#L67-L79).
+<sub>Kode asli:</sub> [CtfControlCenter.php — baris 67–79](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/CtfControlCenter.php#L67-L79).
 
 **Pembahasan:** Course hanya disimpan setelah validasi backend. Method/properti PHP menerima state, melakukan pemeriksaan dan mengolah data sesuai kebutuhan modul. Validasi backend tetap diperlukan walaupun UI menyediakan indikator visual.
 
-### 3.4 ctf-control-center.blade.php
+### 3.4 Editor Course dan Objective
+
+<sub>Implementasi: `ctf-control-center.blade.php` — [buka source asli](https://github.com/Alief1150/imnehnet-iac/tree/main/webportal/app/Filament)</sub>
 
 ```blade
 {{-- Penjelasan: Blade mengambil data agregat sesi, course, dan ringkasan KPI dari PHP. --}}
@@ -109,11 +117,13 @@ Panel Admin untuk memantau status Guided CTF mahasiswa, sesi current/history, co
                 @foreach ([['Current Students',$data['summary']['current_students'],'👥'],['Ready',$data['summary']['ready'],'▶'],['In Progress',$data['summary']['in_progress'],'◷'],['Completed',$data['summary']['completed'],'✓']] as $metric)
 ```
 
-**Kode asli:** [ctf-control-center.blade.php — baris 1–13](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/ctf-control-center.blade.php#L1-L13).
+<sub>Kode asli:</sub> [ctf-control-center.blade.php — baris 1–13](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/ctf-control-center.blade.php#L1-L13).
 
 **Pembahasan:** Blade mengambil data agregat sesi, course, dan ringkasan KPI dari PHP. Sintaks `wire:click` / `wire:model` / `wire:submit` mengirim aksi atau nilai input ke Livewire. Blade hanya menangani tampilan, bukan keputusan akses.
 
-### 3.5 ctf-control-center.blade.php
+### 3.5 Interaksi Detail Inspector
+
+<sub>Implementasi: `ctf-control-center.blade.php` — [buka source asli](https://github.com/Alief1150/imnehnet-iac/tree/main/webportal/app/Filament)</sub>
 
 ```blade
 {{-- Penjelasan: Tombol Current Students/History mengubah state melalui Livewire. --}}
@@ -132,11 +142,13 @@ Panel Admin untuk memantau status Guided CTF mahasiswa, sesi current/history, co
 
 ```
 
-**Kode asli:** [ctf-control-center.blade.php — baris 22–34](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/ctf-control-center.blade.php#L22-L34).
+<sub>Kode asli:</sub> [ctf-control-center.blade.php — baris 22–34](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/ctf-control-center.blade.php#L22-L34).
 
 **Pembahasan:** Tombol Current Students/History mengubah state melalui Livewire. Sintaks `wire:click` / `wire:model` / `wire:submit` mengirim aksi atau nilai input ke Livewire. Blade hanya menangani tampilan, bukan keputusan akses.
 
-### 3.6 ctf-control-center.blade.php
+### 3.6 Tampilan Form Pengelolaan Challenge
+
+<sub>Implementasi: `ctf-control-center.blade.php` — [buka source asli](https://github.com/Alief1150/imnehnet-iac/tree/main/webportal/app/Filament)</sub>
 
 ```blade
 {{-- Penjelasan: Search menggunakan debounce 500 ms agar permintaan tidak terlalu sering. --}}
@@ -155,7 +167,7 @@ Panel Admin untuk memantau status Guided CTF mahasiswa, sesi current/history, co
                         @endforeach
 ```
 
-**Kode asli:** [ctf-control-center.blade.php — baris 36–48](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/ctf-control-center.blade.php#L36-L48).
+<sub>Kode asli:</sub> [ctf-control-center.blade.php — baris 36–48](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/ctf-control-center.blade.php#L36-L48).
 
 **Pembahasan:** Search menggunakan debounce 500 ms agar permintaan tidak terlalu sering. Sintaks `wire:click` / `wire:model` / `wire:submit` mengirim aksi atau nilai input ke Livewire. Blade hanya menangani tampilan, bukan keputusan akses.
 
@@ -291,7 +303,9 @@ Simpan pada `jobdesc/Portal-Developer/images/03-admin/08-ctf-management/`. Nama 
 
 Cuplikan berasal dari sumber `main`, menunjukkan awal method dan dipakai untuk menjelaskan variabel serta dependency. **Bukan pengganti file lengkap**: tautan ke source asli ditempatkan setelah setiap cuplikan. Status server yang hanya dipatch lokal belum otomatis ada pada GitHub.
 
-### 1. `inspect()` — penjelasan source
+### 1. Inspeksi Sesi CTF Mahasiswa
+
+<sub>Method PHP: `inspect()` · [Buka kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/CtfControlCenter.php)</sub>
 
 `inspect()` memilih satu LabSession untuk diperiksa dan membuka panel inspector; data yang ditampilkan harus mengikuti user/session terpilih.
 
@@ -313,7 +327,9 @@ Cuplikan berasal dari sumber `main`, menunjukkan awal method dan dipakai untuk m
 
 **[Baca method dalam file kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/CtfControlCenter.php#L50)** — lanjutkan hingga penutupan method untuk seluruh cabang kondisi, error handling dan penulisan data.
 
-### 2. `editCourse()` — penjelasan source
+### 2. Memuat Course ke Form Edit
+
+<sub>Method PHP: `editCourse()` · [Buka kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/CtfControlCenter.php)</sub>
 
 `editCourse()` mengisi state form dari course yang dipilih, belum menyimpan perubahan.
 
@@ -335,7 +351,9 @@ Cuplikan berasal dari sumber `main`, menunjukkan awal method dan dipakai untuk m
 
 **[Baca method dalam file kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/CtfControlCenter.php#L57)** — lanjutkan hingga penutupan method untuk seluruh cabang kondisi, error handling dan penulisan data.
 
-### 3. `saveCourse()` — penjelasan source
+### 3. Validasi dan Penyimpanan Course
+
+<sub>Method PHP: `saveCourse()` · [Buka kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/CtfControlCenter.php)</sub>
 
 `saveCourse()` melakukan validasi sebelum menyimpan atribut course; keamanan perubahan konten berbeda dari penanganan lifecycle container.
 
@@ -357,7 +375,9 @@ Cuplikan berasal dari sumber `main`, menunjukkan awal method dan dipakai untuk m
 
 **[Baca method dalam file kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/CtfControlCenter.php#L68)** — lanjutkan hingga penutupan method untuk seluruh cabang kondisi, error handling dan penulisan data.
 
-### 4. `editObjective()` — penjelasan source
+### 4. Memuat Objective ke Form Edit
+
+<sub>Method PHP: `editObjective()` · [Buka kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/CtfControlCenter.php)</sub>
 
 `editObjective()` membuka state challenge/objective terpilih, terpisah dari action save.
 
@@ -379,7 +399,9 @@ Cuplikan berasal dari sumber `main`, menunjukkan awal method dan dipakai untuk m
 
 **[Baca method dalam file kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/CtfControlCenter.php#L87)** — lanjutkan hingga penutupan method untuk seluruh cabang kondisi, error handling dan penulisan data.
 
-### 5. `saveObjective()` — penjelasan source
+### 5. Validasi dan Penyimpanan Objective
+
+<sub>Method PHP: `saveObjective()` · [Buka kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/CtfControlCenter.php)</sub>
 
 `saveObjective()` menyimpan objective setelah validasi; nilai sensitif seperti flag tidak layak ditampilkan dalam screenshot.
 
@@ -401,7 +423,9 @@ Cuplikan berasal dari sumber `main`, menunjukkan awal method dan dipakai untuk m
 
 **[Baca method dalam file kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/CtfControlCenter.php#L99)** — lanjutkan hingga penutupan method untuk seluruh cabang kondisi, error handling dan penulisan data.
 
-### 6. `deleteHistorySession()` — penjelasan source
+### 6. Penghapusan Sesi Historis secara Terkendali
+
+<sub>Method PHP: `deleteHistorySession()` · [Buka kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/CtfControlCenter.php)</sub>
 
 `deleteHistorySession()` adalah aksi mutasi histori; jangan dijalankan untuk mengambil gambar tanpa data uji dan persetujuan.
 
@@ -423,7 +447,9 @@ Cuplikan berasal dari sumber `main`, menunjukkan awal method dan dipakai untuk m
 
 **[Baca method dalam file kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/CtfControlCenter.php#L164)** — lanjutkan hingga penutupan method untuk seluruh cabang kondisi, error handling dan penulisan data.
 
-### 7. `dashboard()` — penjelasan source
+### 7. Ringkasan CTF Control Center
+
+<sub>Method PHP: `dashboard()` · [Buka kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/CtfControlCenter.php)</sub>
 
 `dashboard()` menyusun data keseluruhan control center untuk tampilan dan ringkasan.
 

@@ -11,9 +11,11 @@ Halaman Admin Terminal menyediakan pemilihan target node, pembukaan/penutupan se
 
 Modul dibuat dengan **Filament/Livewire PHP** untuk state, pengambilan data, otorisasi dan aksi backend, serta **Blade** untuk presentasi dan interaksi `wire:click`/`wire:poll`. Kode di bawah merupakan baris dari source asli dengan **komentar tambahan untuk penjelasan**, bukan file lengkap yang dapat langsung ditempel.
 
-## 2. Kode penting: PHP, Blade, variabel dan alurnya
+## 2. Penjelasan Fungsi Halaman dan Implementasi Kode
 
-### 2.1 Terminal.php
+### 2.1 Pemilihan Target Terminal
+
+<sub>Implementasi: `Terminal.php` — [buka source asli](https://github.com/Alief1150/imnehnet-iac/tree/main/webportal/app/Filament)</sub>
 
 ```php
 // PENJELASAN: State node pilihan dapat dipertahankan melalui URL.
@@ -32,11 +34,13 @@ Modul dibuat dengan **Filament/Livewire PHP** untuk state, pengambilan data, oto
     {
 ```
 
-**Kode asli:** [Terminal.php — baris 67–79](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Terminal.php#L67-L79).
+<sub>Kode asli:</sub> [Terminal.php — baris 67–79](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Terminal.php#L67-L79).
 
 **Fungsi dan alasan:** State node pilihan dapat dipertahankan melalui URL. Method/properti PHP memproses data di server. Nama variabel pada cuplikan perlu dibaca bersama class dan service yang dipanggil.
 
-### 2.2 terminal-admin.blade.php
+### 2.2 Tampilan Terminal Admin dan Panel Target
+
+<sub>Implementasi: `terminal-admin.blade.php` — [buka source asli](https://github.com/Alief1150/imnehnet-iac/tree/main/webportal/app/Filament)</sub>
 
 ```blade
 {{-- PENJELASAN: Blade membaca daftar target, sesi dan alamat terminal dari PHP. --}}
@@ -55,11 +59,13 @@ Modul dibuat dengan **Filament/Livewire PHP** untuk state, pengambilan data, oto
         <section class="rounded-xl border border-gray-200 bg-white shadow-sm dark:border-white/10 dark:bg-gray-900">
 ```
 
-**Kode asli:** [terminal-admin.blade.php — baris 13–25](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/terminal-admin.blade.php#L13-L25).
+<sub>Kode asli:</sub> [terminal-admin.blade.php — baris 13–25](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/terminal-admin.blade.php#L13-L25).
 
 **Fungsi dan alasan:** Blade membaca daftar target, sesi dan alamat terminal dari PHP. Elemen Blade bertanggung jawab menampilkan UI atau mengirim event ke method Livewire; keputusan akses dan efek sistem tetap berada di PHP.
 
-### 2.3 terminal-admin.blade.php
+### 2.3 Status Sesi dan Embedded Terminal
+
+<sub>Implementasi: `terminal-admin.blade.php` — [buka source asli](https://github.com/Alief1150/imnehnet-iac/tree/main/webportal/app/Filament)</sub>
 
 ```blade
 {{-- PENJELASAN: Tombol Open memanggil Livewire, bukan membuka shell langsung. --}}
@@ -78,11 +84,13 @@ Modul dibuat dengan **Filament/Livewire PHP** untuk state, pengambilan data, oto
                                     wire:key="admin-terminal-close-{{ $target['key'] }}"
 ```
 
-**Kode asli:** [terminal-admin.blade.php — baris 95–107](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/terminal-admin.blade.php#L95-L107).
+<sub>Kode asli:</sub> [terminal-admin.blade.php — baris 95–107](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/terminal-admin.blade.php#L95-L107).
 
 **Fungsi dan alasan:** Tombol Open memanggil Livewire, bukan membuka shell langsung. Elemen Blade bertanggung jawab menampilkan UI atau mengirim event ke method Livewire; keputusan akses dan efek sistem tetap berada di PHP.
 
-### 2.4 Terminal.php
+### 2.4 Membuka Sesi Terminal yang Terotorisasi
+
+<sub>Implementasi: `Terminal.php` — [buka source asli](https://github.com/Alief1150/imnehnet-iac/tree/main/webportal/app/Filament)</sub>
 
 ```php
 // PENJELASAN: Handler PHP menyiapkan pembukaan sesi dan pemeriksaan target.
@@ -101,11 +109,13 @@ Modul dibuat dengan **Filament/Livewire PHP** untuk state, pengambilan data, oto
 
 ```
 
-**Kode asli:** [Terminal.php — baris 90–102](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Terminal.php#L90-L102).
+<sub>Kode asli:</sub> [Terminal.php — baris 90–102](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Terminal.php#L90-L102).
 
 **Fungsi dan alasan:** Handler PHP menyiapkan pembukaan sesi dan pemeriksaan target. Method/properti PHP memproses data di server. Nama variabel pada cuplikan perlu dibaca bersama class dan service yang dipanggil.
 
-### 2.5 Terminal.php
+### 2.5 Menutup atau Mengakhiri Sesi Terminal
+
+<sub>Implementasi: `Terminal.php` — [buka source asli](https://github.com/Alief1150/imnehnet-iac/tree/main/webportal/app/Filament)</sub>
 
 ```php
 // PENJELASAN: Sumber iframe ditentukan berdasarkan sesi backend.
@@ -124,7 +134,7 @@ Modul dibuat dengan **Filament/Livewire PHP** untuk state, pengambilan data, oto
     /**
 ```
 
-**Kode asli:** [Terminal.php — baris 317–329](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Terminal.php#L317-L329).
+<sub>Kode asli:</sub> [Terminal.php — baris 317–329](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Terminal.php#L317-L329).
 
 **Fungsi dan alasan:** Sumber iframe ditentukan berdasarkan sesi backend. Method/properti PHP memproses data di server. Nama variabel pada cuplikan perlu dibaca bersama class dan service yang dipanggil.
 
@@ -433,7 +443,9 @@ Simpan pada `jobdesc/Portal-Developer/images/03-admin/02-terminal/`. Nama di baw
 
 **Metodologi:** setiap cuplikan PHP di bawah disalin langsung dari sumber `main` pada saat audit. Cuplikan adalah awal method (bukan keseluruhan implementasi); tautan **kode asli lengkap** berada tepat setelah penjelasan dan di indeks terakhir. Jangan menyamakan temuan kode dengan hasil uji end-to-end.
 
-### 1. `selectAdminTarget()` — mekanisme dan variabel
+### 1. Pemilihan Environment Tujuan Terminal
+
+<sub>Method PHP: `selectAdminTarget()` · [Buka kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Terminal.php)</sub>
 
 `selectAdminTarget()` menentukan environment tujuan berdasarkan state pilihan, bukan shell bebas ke seluruh host.
 
@@ -457,7 +469,9 @@ Simpan pada `jobdesc/Portal-Developer/images/03-admin/02-terminal/`. Nama di baw
 
 **[Buka implementasi method dan kode lengkap di GitHub](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Terminal.php#L501)**. Baca lanjutan body method untuk nilai return, dependency dan pengendalian error.
 
-### 2. `openAdminSession()` — mekanisme dan variabel
+### 2. Membuka Sesi Terminal Admin
+
+<sub>Method PHP: `openAdminSession()` · [Buka kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Terminal.php)</sub>
 
 `openAdminSession()` adalah pintu operasi terminal; terminal perlu otorisasi dan sesi yang dapat dibuka sebelum URL/embed diberikan.
 
@@ -481,7 +495,9 @@ Simpan pada `jobdesc/Portal-Developer/images/03-admin/02-terminal/`. Nama di baw
 
 **[Buka implementasi method dan kode lengkap di GitHub](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Terminal.php#L78)**. Baca lanjutan body method untuk nilai return, dependency dan pengendalian error.
 
-### 3. `closeAdminSession()` — mekanisme dan variabel
+### 3. Mengakhiri Sesi Terminal Admin
+
+<sub>Method PHP: `closeAdminSession()` · [Buka kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Terminal.php)</sub>
 
 `closeAdminSession()` mengakhiri sesi yang tercatat; closing UI tidak identik dengan menghentikan container.
 
@@ -505,7 +521,9 @@ Simpan pada `jobdesc/Portal-Developer/images/03-admin/02-terminal/`. Nama di baw
 
 **[Buka implementasi method dan kode lengkap di GitHub](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Terminal.php#L148)**. Baca lanjutan body method untuk nilai return, dependency dan pengendalian error.
 
-### 4. `adminTargets()` — mekanisme dan variabel
+### 4. Daftar Target yang Dapat Diakses Admin
+
+<sub>Method PHP: `adminTargets()` · [Buka kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Terminal.php)</sub>
 
 `adminTargets()` menyusun daftar target; pilihan target harus mengikuti kepemilikan dan kebijakan panel.
 
@@ -529,7 +547,9 @@ Simpan pada `jobdesc/Portal-Developer/images/03-admin/02-terminal/`. Nama di baw
 
 **[Buka implementasi method dan kode lengkap di GitHub](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Terminal.php#L463)**. Baca lanjutan body method untuk nilai return, dependency dan pengendalian error.
 
-### 5. `statusFor()` — mekanisme dan variabel
+### 5. Indikator Status Terminal per Environment
+
+<sub>Method PHP: `statusFor()` · [Buka kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Terminal.php)</sub>
 
 `statusFor()` mengembalikan indikator status untuk terminal/environment terkait.
 

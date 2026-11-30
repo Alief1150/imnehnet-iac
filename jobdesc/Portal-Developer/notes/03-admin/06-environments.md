@@ -14,9 +14,11 @@ Resource Filament untuk inventaris, provisioning/runtime status, filter, dan lif
 
 Filament Resource/Page mendefinisikan data dan action di PHP; Blade (untuk halaman kustom) menampilkan markup dan event UI. Login dan pemeriksaan hak akses tetap harus dilakukan di server. Variabel state Livewire menghubungkan form/filter dengan method backend.
 
-## 3. Penjelasan kode penting
+## 3. Penjelasan Fungsi Halaman dan Implementasi Kode
 
-### 3.1 EnvironmentResource.php
+### 3.1 Resource dan Navigasi Environments
+
+<sub>Implementasi: `EnvironmentResource.php` — [buka source asli](https://github.com/Alief1150/imnehnet-iac/tree/main/webportal/app/Filament)</sub>
 
 ```php
 // Penjelasan: Resource terhubung dengan model LabEnvironment.
@@ -35,11 +37,13 @@ Filament Resource/Page mendefinisikan data dan action di PHP; Blade (untuk halam
 
 ```
 
-**Kode asli:** [EnvironmentResource.php, baris 24–36](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Environments/EnvironmentResource.php#L24-L36).
+<sub>Kode asli:</sub> [EnvironmentResource.php, baris 24–36](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Environments/EnvironmentResource.php#L24-L36).
 
 **Fungsi:** Resource terhubung dengan model LabEnvironment. Deklarasi di PHP digunakan Filament/Livewire untuk data dan tindakan. Perhatikan validasi, callback, serta nilai status dari model/service saat menguji.
 
-### 3.2 EnvironmentsTable.php
+### 3.2 Tabel Inventaris Container dan Identitas
+
+<sub>Implementasi: `EnvironmentsTable.php` — [buka source asli](https://github.com/Alief1150/imnehnet-iac/tree/main/webportal/app/Filament)</sub>
 
 ```php
 // Penjelasan: Filament menyusun kolom nama container.
@@ -58,11 +62,13 @@ tr.imnehnet-pair-student-victim > td {
 }
 ```
 
-**Kode asli:** [EnvironmentsTable.php, baris 36–48](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Environments/Tables/EnvironmentsTable.php#L36-L48).
+<sub>Kode asli:</sub> [EnvironmentsTable.php, baris 36–48](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Environments/Tables/EnvironmentsTable.php#L36-L48).
 
 **Fungsi:** Filament menyusun kolom nama container. Deklarasi di PHP digunakan Filament/Livewire untuk data dan tindakan. Perhatikan validasi, callback, serta nilai status dari model/service saat menguji.
 
-### 3.3 EnvironmentsTable.php
+### 3.3 Kolom Lifecycle Status dan Runtime
+
+<sub>Implementasi: `EnvironmentsTable.php` — [buka source asli](https://github.com/Alief1150/imnehnet-iac/tree/main/webportal/app/Filament)</sub>
 
 ```php
 // Penjelasan: Runtime dibedakan dari provisioning status agar status tidak rancu.
@@ -81,11 +87,13 @@ tr.imnehnet-pair-student-victim > td {
                     ->label('Workspace')
 ```
 
-**Kode asli:** [EnvironmentsTable.php, baris 205–217](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Environments/Tables/EnvironmentsTable.php#L205-L217).
+<sub>Kode asli:</sub> [EnvironmentsTable.php, baris 205–217](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Environments/Tables/EnvironmentsTable.php#L205-L217).
 
 **Fungsi:** Runtime dibedakan dari provisioning status agar status tidak rancu. Deklarasi di PHP digunakan Filament/Livewire untuk data dan tindakan. Perhatikan validasi, callback, serta nilai status dari model/service saat menguji.
 
-### 3.4 EnvironmentActions.php
+### 3.4 Aksi Start, Stop, Reset, Refresh dan Delete
+
+<sub>Implementasi: `EnvironmentActions.php` — [buka source asli](https://github.com/Alief1150/imnehnet-iac/tree/main/webportal/app/Filament)</sub>
 
 ```php
 // Penjelasan: Daftar aksi lifecycle dideklarasikan terpusat.
@@ -104,11 +112,13 @@ tr.imnehnet-pair-student-victim > td {
     }
 ```
 
-**Kode asli:** [EnvironmentActions.php, baris 37–49](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Environments/Tables/EnvironmentActions.php#L37-L49).
+<sub>Kode asli:</sub> [EnvironmentActions.php, baris 37–49](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Environments/Tables/EnvironmentActions.php#L37-L49).
 
 **Fungsi:** Daftar aksi lifecycle dideklarasikan terpusat. Deklarasi di PHP digunakan Filament/Livewire untuk data dan tindakan. Perhatikan validasi, callback, serta nilai status dari model/service saat menguji.
 
-### 3.5 EnvironmentActions.php
+### 3.5 Kontrol Start untuk Container atau Pair
+
+<sub>Implementasi: `EnvironmentActions.php` — [buka source asli](https://github.com/Alief1150/imnehnet-iac/tree/main/webportal/app/Filament)</sub>
 
 ```php
 // Penjelasan: Tombol Start terikat pada callback dan pemeriksaan yang sesuai.
@@ -127,11 +137,13 @@ tr.imnehnet-pair-student-victim > td {
 
 ```
 
-**Kode asli:** [EnvironmentActions.php, baris 409–421](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Environments/Tables/EnvironmentActions.php#L409-L421).
+<sub>Kode asli:</sub> [EnvironmentActions.php, baris 409–421](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Environments/Tables/EnvironmentActions.php#L409-L421).
 
 **Fungsi:** Tombol Start terikat pada callback dan pemeriksaan yang sesuai. Deklarasi di PHP digunakan Filament/Livewire untuk data dan tindakan. Perhatikan validasi, callback, serta nilai status dari model/service saat menguji.
 
-### 3.6 EnvironmentActions.php
+### 3.6 Konfirmasi dan Guard Penghapusan Environment
+
+<sub>Implementasi: `EnvironmentActions.php` — [buka source asli](https://github.com/Alief1150/imnehnet-iac/tree/main/webportal/app/Filament)</sub>
 
 ```php
 // Penjelasan: Aksi Delete diproses backend dan memiliki guard sesuai record.
@@ -150,7 +162,7 @@ tr.imnehnet-pair-student-victim > td {
         };
 ```
 
-**Kode asli:** [EnvironmentActions.php, baris 649–661](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Environments/Tables/EnvironmentActions.php#L649-L661).
+<sub>Kode asli:</sub> [EnvironmentActions.php, baris 649–661](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Environments/Tables/EnvironmentActions.php#L649-L661).
 
 **Fungsi:** Aksi Delete diproses backend dan memiliki guard sesuai record. Deklarasi di PHP digunakan Filament/Livewire untuk data dan tindakan. Perhatikan validasi, callback, serta nilai status dari model/service saat menguji.
 
@@ -341,7 +353,9 @@ Simpan pada `jobdesc/Portal-Developer/images/03-admin/06-environments/`. Nama di
 
 Cuplikan berasal dari sumber `main`, menunjukkan awal method dan dipakai untuk menjelaskan variabel serta dependency. **Bukan pengganti file lengkap**: tautan ke source asli ditempatkan setelah setiap cuplikan. Status server yang hanya dipatch lokal belum otomatis ada pada GitHub.
 
-### 1. `getHeaderActions()` — penjelasan source
+### 1. Create Lab untuk Admin dan Student
+
+<sub>Method PHP: `getHeaderActions()` · [Buka kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Environments/Pages/ListEnvironments.php)</sub>
 
 `getHeaderActions()` mendeklarasikan modal Create Lab untuk For Admin dan For Student. State `target_type` mengatur field `pair_name` versus `student_id`; opsi mahasiswa datang dari eligibleStudents(), input resource Attacker dan Victim bersifat read-only.
 
@@ -363,7 +377,9 @@ Cuplikan berasal dari sumber `main`, menunjukkan awal method dan dipakai untuk m
 
 **[Baca method dalam file kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Environments/Pages/ListEnvironments.php#L30)** — lanjutkan hingga penutupan method untuk seluruh cabang kondisi, error handling dan penulisan data.
 
-### 2. `getPollingInterval()` — penjelasan source
+### 2. Polling Otomatis Selama Provisioning dan Lifecycle
+
+<sub>Method PHP: `getPollingInterval()` · [Buka kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Environments/Pages/ListEnvironments.php)</sub>
 
 `getPollingInterval()` mengaktifkan polling saat environment masih Provisioning, Configuring, Resetting atau Deleting; polling bukan sinyal bahwa operasi benar-benar berhasil.
 

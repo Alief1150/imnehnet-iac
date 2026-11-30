@@ -14,9 +14,11 @@ Monitoring keamanan yang menggabungkan hasil SIEM/Wazuh, rangkuman KPI, tren ale
 
 Filament Resource/Page mendefinisikan data dan action di PHP; Blade (untuk halaman kustom) menampilkan markup dan event UI. Login dan pemeriksaan hak akses tetap harus dilakukan di server. Variabel state Livewire menghubungkan form/filter dengan method backend.
 
-## 3. Penjelasan kode penting
+## 3. Penjelasan Fungsi Halaman dan Implementasi Kode
 
-### 3.1 Security.php
+### 3.1 Ringkasan Kesehatan dan Telemetri Security
+
+<sub>Implementasi: `Security.php` — [buka source asli](https://github.com/Alief1150/imnehnet-iac/tree/main/webportal/app/Filament)</sub>
 
 ```php
 // Penjelasan: Properti Livewire menyimpan pilihan periode default 24 jam.
@@ -35,11 +37,13 @@ Filament Resource/Page mendefinisikan data dan action di PHP; Blade (untuk halam
     public function selectedRange(): string
 ```
 
-**Kode asli:** [Security.php, baris 30–42](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Security.php#L30-L42).
+<sub>Kode asli:</sub> [Security.php, baris 30–42](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Security.php#L30-L42).
 
 **Fungsi:** Properti Livewire menyimpan pilihan periode default 24 jam. Deklarasi di PHP digunakan Filament/Livewire untuk data dan tindakan. Perhatikan validasi, callback, serta nilai status dari model/service saat menguji.
 
-### 3.2 Security.php
+### 3.2 Tren dan Grafik Security Alerts
+
+<sub>Implementasi: `Security.php` — [buka source asli](https://github.com/Alief1150/imnehnet-iac/tree/main/webportal/app/Filament)</sub>
 
 ```php
 // Penjelasan: Range URL dicek ulang terhadap daftar nilai yang diizinkan.
@@ -58,11 +62,13 @@ Filament Resource/Page mendefinisikan data dan action di PHP; Blade (untuk halam
     {
 ```
 
-**Kode asli:** [Security.php, baris 41–53](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Security.php#L41-L53).
+<sub>Kode asli:</sub> [Security.php, baris 41–53](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Security.php#L41-L53).
 
 **Fungsi:** Range URL dicek ulang terhadap daftar nilai yang diizinkan. Deklarasi di PHP digunakan Filament/Livewire untuk data dan tindakan. Perhatikan validasi, callback, serta nilai status dari model/service saat menguji.
 
-### 3.3 Security.php
+### 3.3 Distribusi Severity dan Filter
+
+<sub>Implementasi: `Security.php` — [buka source asli](https://github.com/Alief1150/imnehnet-iac/tree/main/webportal/app/Filament)</sub>
 
 ```php
 // Penjelasan: KPI berasal dari SecurityDashboard dan collector.
@@ -81,11 +87,13 @@ Filament Resource/Page mendefinisikan data dan action di PHP; Blade (untuk halam
     public function alertTrend(): array
 ```
 
-**Kode asli:** [Security.php, baris 51–63](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Security.php#L51-L63).
+<sub>Kode asli:</sub> [Security.php, baris 51–63](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Security.php#L51-L63).
 
 **Fungsi:** KPI berasal dari SecurityDashboard dan collector. Deklarasi di PHP digunakan Filament/Livewire untuk data dan tindakan. Perhatikan validasi, callback, serta nilai status dari model/service saat menguji.
 
-### 3.4 Security.php
+### 3.4 Penyaringan Alert berdasarkan Severity
+
+<sub>Implementasi: `Security.php` — [buka source asli](https://github.com/Alief1150/imnehnet-iac/tree/main/webportal/app/Filament)</sub>
 
 ```php
 // Penjelasan: Tombol severity memicu perubahan filter.
@@ -104,11 +112,13 @@ Filament Resource/Page mendefinisikan data dan action di PHP; Blade (untuk halam
      * plane is heard, where a global latest-N would drown in the noisiest one.
 ```
 
-**Kode asli:** [Security.php, baris 127–139](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Security.php#L127-L139).
+<sub>Kode asli:</sub> [Security.php, baris 127–139](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Security.php#L127-L139).
 
 **Fungsi:** Tombol severity memicu perubahan filter. Deklarasi di PHP digunakan Filament/Livewire untuk data dan tindakan. Perhatikan validasi, callback, serta nilai status dari model/service saat menguji.
 
-### 3.5 Security.php
+### 3.5 Integrasi Monitoring Keamanan
+
+<sub>Implementasi: `Security.php` — [buka source asli](https://github.com/Alief1150/imnehnet-iac/tree/main/webportal/app/Filament)</sub>
 
 ```php
 // Penjelasan: Server menyiapkan daftar alert terkini.
@@ -127,11 +137,13 @@ Filament Resource/Page mendefinisikan data dan action di PHP; Blade (untuk halam
             $rows[] = [
 ```
 
-**Kode asli:** [Security.php, baris 142–154](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Security.php#L142-L154).
+<sub>Kode asli:</sub> [Security.php, baris 142–154](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Security.php#L142-L154).
 
 **Fungsi:** Server menyiapkan daftar alert terkini. Deklarasi di PHP digunakan Filament/Livewire untuk data dan tindakan. Perhatikan validasi, callback, serta nilai status dari model/service saat menguji.
 
-### 3.6 security.blade.php
+### 3.6 Daftar Alert dan Detail Kejadian
+
+<sub>Implementasi: `security.blade.php` — [buka source asli](https://github.com/Alief1150/imnehnet-iac/tree/main/webportal/app/Filament)</sub>
 
 ```blade
 {{-- Penjelasan: Interaksi Blade memanggil handler Livewire untuk elemen keamanan. --}}
@@ -150,7 +162,7 @@ Filament Resource/Page mendefinisikan data dan action di PHP; Blade (untuk halam
                         @if (is_numeric($kpi['value'] ?? null) && ! empty($kpi['unit'])) <span class="text-sm text-gray-500">{{ $kpi['unit'] }}</span> @endif
 ```
 
-**Kode asli:** [security.blade.php, baris 270–282](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/security.blade.php#L270-L282).
+<sub>Kode asli:</sub> [security.blade.php, baris 270–282](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/security.blade.php#L270-L282).
 
 **Fungsi:** Interaksi Blade memanggil handler Livewire untuk elemen keamanan. Kode Blade mengatur markup dan pemanggilan Livewire, bukan keputusan otorisasi.
 
@@ -294,7 +306,9 @@ Simpan pada `jobdesc/Portal-Developer/images/03-admin/05-security/`. Nama di baw
 
 **Metodologi:** setiap cuplikan PHP di bawah disalin langsung dari sumber `main` pada saat audit. Cuplikan adalah awal method (bukan keseluruhan implementasi); tautan **kode asli lengkap** berada tepat setelah penjelasan dan di indeks terakhir. Jangan menyamakan temuan kode dengan hasil uji end-to-end.
 
-### 1. `selectedRange()` — mekanisme dan variabel
+### 1. Pemilihan Rentang Waktu Alert
+
+<sub>Method PHP: `selectedRange()` · [Buka kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Security.php)</sub>
 
 `selectedRange()` mengendalikan window waktu untuk agregasi; perbandingan grafik harus memakai rentang setara.
 
@@ -318,7 +332,9 @@ Simpan pada `jobdesc/Portal-Developer/images/03-admin/05-security/`. Nama di baw
 
 **[Buka implementasi method dan kode lengkap di GitHub](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Security.php#L133)**. Baca lanjutan body method untuk nilai return, dependency dan pengendalian error.
 
-### 2. `kpis()` — mekanisme dan variabel
+### 2. Kartu KPI Security Overview
+
+<sub>Method PHP: `kpis()` · [Buka kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Security.php)</sub>
 
 `kpis()` merangkum indikator keamanan dari service telemetri, bukan sekadar total UI.
 
@@ -342,7 +358,9 @@ Simpan pada `jobdesc/Portal-Developer/images/03-admin/05-security/`. Nama di baw
 
 **[Buka implementasi method dan kode lengkap di GitHub](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Security.php#L143)**. Baca lanjutan body method untuk nilai return, dependency dan pengendalian error.
 
-### 3. `alertTrend()` — mekanisme dan variabel
+### 3. Grafik Tren Security Alerts
+
+<sub>Method PHP: `alertTrend()` · [Buka kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Security.php)</sub>
 
 `alertTrend()` membentuk tren alert; hasil chart bergantung pada ketersediaan data backend.
 
@@ -366,7 +384,9 @@ Simpan pada `jobdesc/Portal-Developer/images/03-admin/05-security/`. Nama di baw
 
 **[Buka implementasi method dan kode lengkap di GitHub](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Security.php#L154)**. Baca lanjutan body method untuk nilai return, dependency dan pengendalian error.
 
-### 4. `severityDonut()` — mekanisme dan variabel
+### 4. Visualisasi Distribusi Severity
+
+<sub>Method PHP: `severityDonut()` · [Buka kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Security.php)</sub>
 
 `severityDonut()` merangkum distribusi severity; angka tidak boleh diasumsikan valid ketika data stale.
 
@@ -390,7 +410,9 @@ Simpan pada `jobdesc/Portal-Developer/images/03-admin/05-security/`. Nama di baw
 
 **[Buka implementasi method dan kode lengkap di GitHub](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Security.php#L178)**. Baca lanjutan body method untuk nilai return, dependency dan pengendalian error.
 
-### 5. `toggleSev()` — mekanisme dan variabel
+### 5. Filter Alert berdasarkan Severity
+
+<sub>Method PHP: `toggleSev()` · [Buka kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Security.php)</sub>
 
 `toggleSev()` mengubah filter severity pada state Livewire dan memengaruhi tampilan data alert.
 
@@ -414,7 +436,9 @@ Simpan pada `jobdesc/Portal-Developer/images/03-admin/05-security/`. Nama di baw
 
 **[Buka implementasi method dan kode lengkap di GitHub](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Security.php#L219)**. Baca lanjutan body method untuk nilai return, dependency dan pengendalian error.
 
-### 6. `recentAlerts()` — mekanisme dan variabel
+### 6. Daftar Recent Security Alerts
+
+<sub>Method PHP: `recentAlerts()` · [Buka kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Security.php)</sub>
 
 `recentAlerts()` menyusun baris alert terbaru; sumber dan timestamp harus ditampilkan sesuai provider.
 
@@ -438,7 +462,9 @@ Simpan pada `jobdesc/Portal-Developer/images/03-admin/05-security/`. Nama di baw
 
 **[Buka implementasi method dan kode lengkap di GitHub](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Security.php#L234)**. Baca lanjutan body method untuk nilai return, dependency dan pengendalian error.
 
-### 7. `integrations()` — mekanisme dan variabel
+### 7. Status Integrasi Security Monitoring
+
+<sub>Method PHP: `integrations()` · [Buka kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Security.php)</sub>
 
 `integrations()` memetakan health/status sumber keamanan dan konektor telemetri.
 
@@ -462,7 +488,9 @@ Simpan pada `jobdesc/Portal-Developer/images/03-admin/05-security/`. Nama di baw
 
 **[Buka implementasi method dan kode lengkap di GitHub](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Security.php#L274)**. Baca lanjutan body method untuk nilai return, dependency dan pengendalian error.
 
-### 8. `openAlerts()` — mekanisme dan variabel
+### 8. Membuka Penjelajah Detail Alert
+
+<sub>Method PHP: `openAlerts()` · [Buka kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Security.php)</sub>
 
 `openAlerts()` membuka explorer/modal alert; modal menggunakan halaman/pagination untuk navigasi.
 

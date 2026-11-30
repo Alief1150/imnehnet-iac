@@ -15,7 +15,7 @@ Pengerjaan halaman **Admin Dashboard** ditujukan untuk memberikan ringkasan kond
 
 Halaman menggunakan **Filament Dashboard** untuk struktur panel, **widget PHP** untuk menyiapkan data, dan **Blade** untuk menampilkan kartu statistik, grafik, serta tabel. Komponen grafik menerima data dari PHP dan dirender oleh JavaScript.
 
-## 2. File Source dan Fungsinya
+## 2. Penjelasan Fungsi Halaman dan Implementasi Kode
 
 | File | Tanggung jawab |
 |---|---|
@@ -61,7 +61,7 @@ public function getWidgets(): array
 }
 ```
 
-**Kode asli:** [Dashboard.php — getWidgets()](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Dashboard.php).
+<sub>Kode asli:</sub> [Dashboard.php — getWidgets()](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Dashboard.php).
 
 **Penjelasan:** `auth()->user()` mengambil akun yang login, `?->` menghindari error jika tidak ada user, dan `isAdmin()` menguji role. Daftar class widget memberi tahu Filament komponen yang harus ditampilkan. Pada Student Panel, halaman dashboard aktual didaftarkan terpisah melalui `StudentPanelProvider` dan `StudentDashboard`, sehingga percabangan ini tidak boleh dianggap sebagai keseluruhan implementasi dashboard Student.
 
@@ -89,7 +89,7 @@ $runningContainers = $containersAvailable
 $totalUsers = User::query()->count();
 ```
 
-**Kode asli:** [AdminDashboardOverview.php — getViewData()](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Widgets/AdminDashboardOverview.php).
+<sub>Kode asli:</sub> [AdminDashboardOverview.php — getViewData()](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Widgets/AdminDashboardOverview.php).
 
 | Variabel | Fungsi |
 |---|---|
@@ -119,7 +119,7 @@ return [
 ];
 ```
 
-**Kode asli:** [AdminDashboardOverview.php — return view data](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Widgets/AdminDashboardOverview.php).
+<sub>Kode asli:</sub> [AdminDashboardOverview.php — return view data](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Widgets/AdminDashboardOverview.php).
 
 Contohnya, key `'totalUsers'` membuat variabel `$totalUsers` tersedia pada file Blade widget. Blade tidak perlu melakukan query MySQL sendiri untuk menampilkan jumlah pengguna.
 
@@ -151,7 +151,7 @@ Contohnya, key `'totalUsers'` membuat variabel `$totalUsers` tersedia pada file 
 </section>
 ```
 
-**Kode asli:** [admin-dashboard-overview.blade.php — KPI Running Containers](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/widgets/admin-dashboard-overview.blade.php).
+<sub>Kode asli:</sub> [admin-dashboard-overview.blade.php — KPI Running Containers](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/widgets/admin-dashboard-overview.blade.php).
 
 Cuplikan di atas disederhanakan dari markup lengkap agar logika mudah dipahami. **`{{ ... }}` melakukan output ter-escape**, sedangkan `@if` merupakan percabangan kondisional pada Blade. Nilai berasal dari widget PHP, bukan dari perhitungan browser.
 
@@ -191,7 +191,7 @@ Kartu **Total Users** menampilkan `number_format($totalUsers)`. Di bagian bawah,
 </div>
 ```
 
-**Kode asli:** [admin-dashboard-overview.blade.php — Lab Activity chart/filter](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/widgets/admin-dashboard-overview.blade.php); [AdminDashboardOverview.php — labActivity()](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Widgets/AdminDashboardOverview.php).
+<sub>Kode asli:</sub> [admin-dashboard-overview.blade.php — Lab Activity chart/filter](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/widgets/admin-dashboard-overview.blade.php); [AdminDashboardOverview.php — labActivity()](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Widgets/AdminDashboardOverview.php).
 
 **Mengapa ada pilihan Last 7/30/90 Days?** Agar administrator dapat membandingkan aktivitas sesi lab dalam beberapa periode tanpa membuka halaman laporan yang lain. Nilai `activityDays` diperiksa lagi pada backend; hanya `7`, `30`, atau `90` yang diterima. Fungsi `labActivity()` menyusun label tanggal beserta jumlah sesi yang dimulai, lalu JavaScript menggambarkannya.
 
@@ -226,7 +226,7 @@ Kartu **Course Status** mengambil array dari method `courseProgress()`, dengan e
         }
 ```
 
-**Kode asli:** [AdminDashboardOverview.php — courseProgress() baris 99–116](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Widgets/AdminDashboardOverview.php#L99-L116).
+<sub>Kode asli:</sub> [AdminDashboardOverview.php — courseProgress() baris 99–116](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Widgets/AdminDashboardOverview.php#L99-L116).
 
 **Logika:** method `courseProgress()` mengambil course, lalu daftar `user_id` yang berperan sebagai Student. Untuk setiap akun yang mempunyai sesi, status dibedakan menjadi `completed`, `inProgress`, dan `notStarted` berdasarkan riwayat `LabSession`. Variabel `$total` adalah jumlah mahasiswa yang diperiksa; `$sessionsByStudent` berisi sesi yang dikelompokkan berdasarkan pemilik.
 
@@ -249,7 +249,7 @@ Kartu **Course Status** mengambil array dari method `courseProgress()`, dengan e
                                 x-ref="chart"
 ```
 
-**Kode asli:** [admin-dashboard-overview.blade.php — Course Chart baris 184–196](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/widgets/admin-dashboard-overview.blade.php#L184-L196).
+<sub>Kode asli:</sub> [admin-dashboard-overview.blade.php — Course Chart baris 184–196](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/widgets/admin-dashboard-overview.blade.php#L184-L196).
 
 **Logika:** `@js(...)` mengirim array kategori untuk grafik, sementara `$courseProgress['total']` menjadi total pembanding. `wire:ignore` menjaga agar elemen grafik tidak rusak saat Livewire memperbarui komponen.
 
@@ -264,7 +264,7 @@ Kartu **Course Status** mengambil array dari method `courseProgress()`, dengan e
     ->get(),
 ```
 
-**Kode asli:** [AdminDashboardOverview.php — recentActivity query](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Widgets/AdminDashboardOverview.php).
+<sub>Kode asli:</sub> [AdminDashboardOverview.php — recentActivity query](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Widgets/AdminDashboardOverview.php).
 
 ```blade
 {{-- Source menampilkan data pada tabel lengkap Time, Event,
@@ -289,7 +289,7 @@ Kartu **Course Status** mengambil array dari method `courseProgress()`, dengan e
 </div>
 ```
 
-**Kode asli:** [admin-dashboard-overview.blade.php — Recent Activity](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/widgets/admin-dashboard-overview.blade.php). Cuplikan dokumentasi diringkas.
+<sub>Kode asli:</sub> [admin-dashboard-overview.blade.php — Recent Activity](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/widgets/admin-dashboard-overview.blade.php). Cuplikan dokumentasi diringkas.
 
 `@forelse` merupakan perulangan dengan kondisi ketika daftar kosong. `$activity->actor?->name` mengambil nama pelaku dari relasi model, sedangkan `diffForHumans()` mengubah tanggal menjadi relatif (misalnya *3 minutes ago*). Contoh ini disingkat; tabel asli juga membedakan jenis event menggunakan badge dan label yang berasal dari action.
 
@@ -479,7 +479,9 @@ Simpan pada `jobdesc/Portal-Developer/images/03-admin/01-dashboard/`. Nama di ba
 
 **Metodologi:** setiap cuplikan PHP di bawah disalin langsung dari sumber `main` pada saat audit. Cuplikan adalah awal method (bukan keseluruhan implementasi); tautan **kode asli lengkap** berada tepat setelah penjelasan dan di indeks terakhir. Jangan menyamakan temuan kode dengan hasil uji end-to-end.
 
-### 1. `getWidgets()` — mekanisme dan variabel
+### 1. Penyusunan Widget Statistik, Aktivitas dan Kebutuhan Tindakan
+
+<sub>Method PHP: `getWidgets()` · [Buka kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Dashboard.php)</sub>
 
 `getWidgets()` merakit kartu dan widget dari kelas Filament; kartu statistik bukan angka hardcoded di Markdown. Buka sumber setiap widget untuk query asli dan format nilai.
 
@@ -503,7 +505,9 @@ Simpan pada `jobdesc/Portal-Developer/images/03-admin/01-dashboard/`. Nama di ba
 
 **[Buka implementasi method dan kode lengkap di GitHub](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Dashboard.php#L40)**. Baca lanjutan body method untuk nilai return, dependency dan pengendalian error.
 
-### 2. `getHeaderActions()` — mekanisme dan variabel
+### 2. Kontrol Aksi Dashboard
+
+<sub>Method PHP: `getHeaderActions()` · [Buka kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Dashboard.php)</sub>
 
 `getHeaderActions()` mendefinisikan kontrol bagian atas, bila aktif; cek callback dan kebijakan akses sebelum menyatakan aksi berhasil.
 
@@ -527,7 +531,9 @@ Simpan pada `jobdesc/Portal-Developer/images/03-admin/01-dashboard/`. Nama di ba
 
 **[Buka implementasi method dan kode lengkap di GitHub](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Dashboard.php#L58)**. Baca lanjutan body method untuk nilai return, dependency dan pengendalian error.
 
-### 3. `getHeaderWidgets()` — mekanisme dan variabel
+### 3. Susunan Widget Header Dashboard
+
+<sub>Method PHP: `getHeaderWidgets()` · [Buka kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Dashboard.php)</sub>
 
 `getHeaderWidgets()` dan `getFooterWidgets()` menentukan penempatan widget; data dapat memiliki waktu pembaruan yang berbeda.
 
@@ -550,7 +556,9 @@ Simpan pada `jobdesc/Portal-Developer/images/03-admin/01-dashboard/`. Nama di ba
 
 **[Buka implementasi method dan kode lengkap di GitHub](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Dashboard.php#L64)**. Baca lanjutan body method untuk nilai return, dependency dan pengendalian error.
 
-### 4. `getFooterWidgets()` — mekanisme dan variabel
+### 4. Susunan Widget Footer Dashboard
+
+<sub>Method PHP: `getFooterWidgets()` · [Buka kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Dashboard.php)</sub>
 
 undefined
 

@@ -19,9 +19,11 @@ Halaman log aktivitas untuk audit event akun, user dan infrastruktur. Filament T
 4. Interaksi diteruskan ke method PHP melalui Livewire/Filament.
 5. Operasi yang memengaruhi data harus diverifikasi hasil dan otorisasinya di sisi server.
 
-## 3. Audit kode Blade/PHP dan fungsi variabel
+## 3. Penjelasan Fungsi Halaman dan Implementasi Kode
 
-### 3.1 ActivityLogResource.php
+### 3.1 Resource Audit Trail Aktivitas
+
+<sub>Implementasi: `ActivityLogResource.php` — [buka source asli](https://github.com/Alief1150/imnehnet-iac/tree/main/webportal/app/Filament)</sub>
 
 ```php
 // Penjelasan: Role Admin menjadi syarat akses resource.
@@ -40,11 +42,13 @@ Halaman log aktivitas untuk audit event akun, user dan infrastruktur. Filament T
     {
 ```
 
-**Kode asli:** [ActivityLogResource.php — baris 23–35](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/ActivityLogs/ActivityLogResource.php#L23-L35).
+<sub>Kode asli:</sub> [ActivityLogResource.php — baris 23–35](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/ActivityLogs/ActivityLogResource.php#L23-L35).
 
 **Pembahasan:** Role Admin menjadi syarat akses resource. Method/properti PHP menerima state, melakukan pemeriksaan dan mengolah data sesuai kebutuhan modul. Validasi backend tetap diperlukan walaupun UI menyediakan indikator visual.
 
-### 3.2 ActivityLogsTable.php
+### 3.2 Tabel Waktu, Actor, Action dan Status
+
+<sub>Implementasi: `ActivityLogsTable.php` — [buka source asli](https://github.com/Alief1150/imnehnet-iac/tree/main/webportal/app/Filament)</sub>
 
 ```php
 // Penjelasan: Kolom waktu ditampilkan relatif dan memiliki tooltip tanggal.
@@ -63,11 +67,13 @@ Halaman log aktivitas untuk audit event akun, user dan infrastruktur. Filament T
                     ->color(fn (string $state): string => str_ends_with($state, '_RESULT') ? 'success' : 'gray'),
 ```
 
-**Kode asli:** [ActivityLogsTable.php — baris 15–27](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/ActivityLogs/Tables/ActivityLogsTable.php#L15-L27).
+<sub>Kode asli:</sub> [ActivityLogsTable.php — baris 15–27](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/ActivityLogs/Tables/ActivityLogsTable.php#L15-L27).
 
 **Pembahasan:** Kolom waktu ditampilkan relatif dan memiliki tooltip tanggal. Method/properti PHP menerima state, melakukan pemeriksaan dan mengolah data sesuai kebutuhan modul. Validasi backend tetap diperlukan walaupun UI menyediakan indikator visual.
 
-### 3.3 ActivityLogsTable.php
+### 3.3 Filter Status serta Pencarian Log
+
+<sub>Implementasi: `ActivityLogsTable.php` — [buka source asli](https://github.com/Alief1150/imnehnet-iac/tree/main/webportal/app/Filament)</sub>
 
 ```php
 // Penjelasan: Nama pelaku berasal dari relasi actor; fallback System.
@@ -86,11 +92,13 @@ Halaman log aktivitas untuk audit event akun, user dan infrastruktur. Filament T
 
 ```
 
-**Kode asli:** [ActivityLogsTable.php — baris 28–40](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/ActivityLogs/Tables/ActivityLogsTable.php#L28-L40).
+<sub>Kode asli:</sub> [ActivityLogsTable.php — baris 28–40](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/ActivityLogs/Tables/ActivityLogsTable.php#L28-L40).
 
 **Pembahasan:** Nama pelaku berasal dari relasi actor; fallback System. Method/properti PHP menerima state, melakukan pemeriksaan dan mengolah data sesuai kebutuhan modul. Validasi backend tetap diperlukan walaupun UI menyediakan indikator visual.
 
-### 3.4 ListActivityLogs.php
+### 3.4 Halaman Daftar Log Aktivitas
+
+<sub>Implementasi: `ListActivityLogs.php` — [buka source asli](https://github.com/Alief1150/imnehnet-iac/tree/main/webportal/app/Filament)</sub>
 
 ```php
 // Penjelasan: Export memakai Filament Action dengan pilihan format.
@@ -109,11 +117,13 @@ Halaman log aktivitas untuk audit event akun, user dan infrastruktur. Filament T
                         ])
 ```
 
-**Kode asli:** [ListActivityLogs.php — baris 26–38](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/ActivityLogs/Pages/ListActivityLogs.php#L26-L38).
+<sub>Kode asli:</sub> [ListActivityLogs.php — baris 26–38](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/ActivityLogs/Pages/ListActivityLogs.php#L26-L38).
 
 **Pembahasan:** Export memakai Filament Action dengan pilihan format. Method/properti PHP menerima state, melakukan pemeriksaan dan mengolah data sesuai kebutuhan modul. Validasi backend tetap diperlukan walaupun UI menyediakan indikator visual.
 
-### 3.5 ListActivityLogs.php
+### 3.5 Detail Riwayat Aktivitas dan Metadata
+
+<sub>Implementasi: `ListActivityLogs.php` — [buka source asli](https://github.com/Alief1150/imnehnet-iac/tree/main/webportal/app/Filament)</sub>
 
 ```php
 // Penjelasan: Pilihan XLSX atau CSV dibaca oleh handler PHP.
@@ -132,7 +142,7 @@ Halaman log aktivitas untuk audit event akun, user dan infrastruktur. Filament T
                                     ->orWhere('description', 'like', "%{$search}%")
 ```
 
-**Kode asli:** [ListActivityLogs.php — baris 44–56](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/ActivityLogs/Pages/ListActivityLogs.php#L44-L56).
+<sub>Kode asli:</sub> [ListActivityLogs.php — baris 44–56](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/ActivityLogs/Pages/ListActivityLogs.php#L44-L56).
 
 **Pembahasan:** Pilihan XLSX atau CSV dibaca oleh handler PHP. Method/properti PHP menerima state, melakukan pemeriksaan dan mengolah data sesuai kebutuhan modul. Validasi backend tetap diperlukan walaupun UI menyediakan indikator visual.
 
@@ -242,7 +252,9 @@ Simpan pada `jobdesc/Portal-Developer/images/03-admin/09-activity-logs/`. Nama d
 
 Cuplikan berasal dari sumber `main`, menunjukkan awal method dan dipakai untuk menjelaskan variabel serta dependency. **Bukan pengganti file lengkap**: tautan ke source asli ditempatkan setelah setiap cuplikan. Status server yang hanya dipatch lokal belum otomatis ada pada GitHub.
 
-### 1. `configure()` — penjelasan source
+### 1. Kolom Audit Trail, Filter dan View Detail
+
+<sub>Method PHP: `configure()` · [Buka kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/ActivityLogs/Tables/ActivityLogsTable.php)</sub>
 
 `configure()` menampilkan created_at, action, actor.name, description, status, resource_type, ip_address, pencarian pada kolom tertentu, filter status dan ViewAction. Read-only audit trail harus dibedakan dari perubahan yang dilakukan oleh actor. Kode yang diperiksa tidak membuktikan adanya tombol ekspor sehingga `04-logs-export.png` hanya berlaku jika fitur itu benar-benar terlihat.
 

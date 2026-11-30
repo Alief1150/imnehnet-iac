@@ -335,7 +335,9 @@ Refresh CLI menghitung status setiap instance dari `incus list <remote>: --forma
 
 **Metodologi:** setiap cuplikan PHP di bawah disalin langsung dari sumber `main` pada saat audit. Cuplikan adalah awal method (bukan keseluruhan implementasi); tautan **kode asli lengkap** berada tepat setelah penjelasan dan di indeks terakhir. Jangan menyamakan temuan kode dengan hasil uji end-to-end.
 
-### 1. `physicalHost()` — mekanisme dan variabel
+### 1. Metrik Physical Host: CPU, RAM dan Storage
+
+<sub>Method PHP: `physicalHost()` · [Buka kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Monitoring.php)</sub>
 
 `physicalHost()` mengembalikan pemakaian CPU, RAM dan Storage host fisik. Blade menampilkan bar, persentase, serta status data segar/tidak tersedia.
 
@@ -359,7 +361,9 @@ Refresh CLI menghitung status setiap instance dari `incus list <remote>: --forma
 
 **[Buka implementasi method dan kode lengkap di GitHub](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Monitoring.php#L27)**. Baca lanjutan body method untuk nilai return, dependency dan pengendalian error.
 
-### 2. `hostDetails()` — mekanisme dan variabel
+### 2. Uptime, Physical Storage dan Swap Health
+
+<sub>Method PHP: `hostDetails()` · [Buka kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Monitoring.php)</sub>
 
 `hostDetails()` melengkapi kartu fisik dengan detail seperti uptime serta status storage/swap dari backend host.
 
@@ -383,7 +387,9 @@ Refresh CLI menghitung status setiap instance dari `incus list <remote>: --forma
 
 **[Buka implementasi method dan kode lengkap di GitHub](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Monitoring.php#L22)**. Baca lanjutan body method untuk nilai return, dependency dan pengendalian error.
 
-### 3. `vmSeries()` — mekanisme dan variabel
+### 3. Metrik dan Grafik Tiga VM dari Prometheus
+
+<sub>Method PHP: `vmSeries()` · [Buka kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Monitoring.php)</sub>
 
 `vmSeries()` menyuplai sampel tiga VM IAAS-MGMT, LAB-ENV dan LAB-ATK; kartu Virtual Machines dan grafik Infrastructure Performance mengambil data ini.
 
@@ -407,7 +413,9 @@ Refresh CLI menghitung status setiap instance dari `incus list <remote>: --forma
 
 **[Buka implementasi method dan kode lengkap di GitHub](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Monitoring.php#L73)**. Baca lanjutan body method untuk nilai return, dependency dan pengendalian error.
 
-### 4. `containerInventory()` — mekanisme dan variabel
+### 4. Container State: Ringkasan Status Incus
+
+<sub>Method PHP: `containerInventory()` · [Buka kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Monitoring.php)</sub>
 
 `containerInventory()` mengambil ringkasan cached Incus untuk LAB-ENV/LAB-ATK. Source service menghitung Running/Stopped/Other, total, freshness, serta plane yang tersedia. Web **tidak** memanggil incus list langsung.
 
@@ -431,7 +439,9 @@ Refresh CLI menghitung status setiap instance dari `incus list <remote>: --forma
 
 **[Buka implementasi method dan kode lengkap di GitHub](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Monitoring.php#L67)**. Baca lanjutan body method untuk nilai return, dependency dan pengendalian error.
 
-### 5. `backends()` — mekanisme dan variabel
+### 5. Daftar Telemetry Endpoints
+
+<sub>Method PHP: `backends()` · [Buka kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Monitoring.php)</sub>
 
 `backends()` menentukan daftar Telemetry Endpoints; tidak sama dengan metrics CPU/RAM dan tidak membuktikan target sehat tanpa probe.
 
@@ -455,7 +465,9 @@ Refresh CLI menghitung status setiap instance dari `incus list <remote>: --forma
 
 **[Buka implementasi method dan kode lengkap di GitHub](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Monitoring.php#L61)**. Baca lanjutan body method untuk nilai return, dependency dan pengendalian error.
 
-### 6. `health()` — mekanisme dan variabel
+### 6. Status Health Backend Monitoring
+
+<sub>Method PHP: `health()` · [Buka kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Monitoring.php)</sub>
 
 `health()` membaca status probe backend dari InfrastructureStatusService; badge health terkait hasil pemeriksaan service.
 
@@ -479,7 +491,9 @@ Refresh CLI menghitung status setiap instance dari `incus list <remote>: --forma
 
 **[Buka implementasi method dan kode lengkap di GitHub](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Monitoring.php#L53)**. Baca lanjutan body method untuk nilai return, dependency dan pengendalian error.
 
-### 7. `refreshedAt()` — mekanisme dan variabel
+### 7. Timestamp dan Live Data Integrity
+
+<sub>Method PHP: `refreshedAt()` · [Buka kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Monitoring.php)</sub>
 
 `refreshedAt()` memilih waktu health check terbaru, dan harus dibedakan dari timestamp sampel VM, fisik, dan inventaris.
 

@@ -14,9 +14,11 @@ Resource akun untuk melihat, memfilter, dan mengelola User, role, status, enviro
 
 Filament Resource/Page mendefinisikan data dan action di PHP; Blade (untuk halaman kustom) menampilkan markup dan event UI. Login dan pemeriksaan hak akses tetap harus dilakukan di server. Variabel state Livewire menghubungkan form/filter dengan method backend.
 
-## 3. Penjelasan kode penting
+## 3. Penjelasan Fungsi Halaman dan Implementasi Kode
 
-### 3.1 UserResource.php
+### 3.1 Resource Pengelolaan Akun Admin/Student
+
+<sub>Implementasi: `UserResource.php` — [buka source asli](https://github.com/Alief1150/imnehnet-iac/tree/main/webportal/app/Filament)</sub>
 
 ```php
 // Penjelasan: Resource diikat ke model akun User.
@@ -35,11 +37,13 @@ Filament Resource/Page mendefinisikan data dan action di PHP; Blade (untuk halam
 
 ```
 
-**Kode asli:** [UserResource.php, baris 22–34](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Users/UserResource.php#L22-L34).
+<sub>Kode asli:</sub> [UserResource.php, baris 22–34](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Users/UserResource.php#L22-L34).
 
 **Fungsi:** Resource diikat ke model akun User. Deklarasi di PHP digunakan Filament/Livewire untuk data dan tindakan. Perhatikan validasi, callback, serta nilai status dari model/service saat menguji.
 
-### 3.2 UsersTable.php
+### 3.2 Tabel Pengguna dan Hak Akses
+
+<sub>Implementasi: `UsersTable.php` — [buka source asli](https://github.com/Alief1150/imnehnet-iac/tree/main/webportal/app/Filament)</sub>
 
 ```php
 // Penjelasan: Email disajikan dalam kolom tabel dan dapat dicari/disalin.
@@ -58,11 +62,13 @@ Filament Resource/Page mendefinisikan data dan action di PHP; Blade (untuk halam
                     ->sortable(),
 ```
 
-**Kode asli:** [UsersTable.php, baris 38–50](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Users/Tables/UsersTable.php#L38-L50).
+<sub>Kode asli:</sub> [UsersTable.php, baris 38–50](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Users/Tables/UsersTable.php#L38-L50).
 
 **Fungsi:** Email disajikan dalam kolom tabel dan dapat dicari/disalin. Deklarasi di PHP digunakan Filament/Livewire untuk data dan tindakan. Perhatikan validasi, callback, serta nilai status dari model/service saat menguji.
 
-### 3.3 UsersTable.php
+### 3.3 Filter Role dan Status Pengguna
+
+<sub>Implementasi: `UsersTable.php` — [buka source asli](https://github.com/Alief1150/imnehnet-iac/tree/main/webportal/app/Filament)</sub>
 
 ```php
 // Penjelasan: Status Presence berasal dari user presence backend; patch Last Seen server perlu sinkron GitHub.
@@ -81,11 +87,13 @@ Filament Resource/Page mendefinisikan data dan action di PHP; Blade (untuk halam
                     ->toggleable(),
 ```
 
-**Kode asli:** [UsersTable.php, baris 67–79](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Users/Tables/UsersTable.php#L67-L79).
+<sub>Kode asli:</sub> [UsersTable.php, baris 67–79](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Users/Tables/UsersTable.php#L67-L79).
 
 **Fungsi:** Status Presence berasal dari user presence backend; patch Last Seen server perlu sinkron GitHub. Deklarasi di PHP digunakan Filament/Livewire untuk data dan tindakan. Perhatikan validasi, callback, serta nilai status dari model/service saat menguji.
 
-### 3.4 UserForm.php
+### 3.4 Form Pembuatan atau Pengeditan User
+
+<sub>Implementasi: `UserForm.php` — [buka source asli](https://github.com/Alief1150/imnehnet-iac/tree/main/webportal/app/Filament)</sub>
 
 ```php
 // Penjelasan: Input Email menggunakan validasi email serta unique record.
@@ -104,11 +112,13 @@ Filament Resource/Page mendefinisikan data dan action di PHP; Blade (untuk halam
                     ])
 ```
 
-**Kode asli:** [UserForm.php, baris 21–33](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Users/Schemas/UserForm.php#L21-L33).
+<sub>Kode asli:</sub> [UserForm.php, baris 21–33](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Users/Schemas/UserForm.php#L21-L33).
 
 **Fungsi:** Input Email menggunakan validasi email serta unique record. Deklarasi di PHP digunakan Filament/Livewire untuk data dan tindakan. Perhatikan validasi, callback, serta nilai status dari model/service saat menguji.
 
-### 3.5 UsersTable.php
+### 3.5 Aksi Pengguna: View, Edit dan Delete
+
+<sub>Implementasi: `UsersTable.php` — [buka source asli](https://github.com/Alief1150/imnehnet-iac/tree/main/webportal/app/Filament)</sub>
 
 ```php
 // Penjelasan: Hapus akun harus ditangani di sisi PHP, bukan hanya menghapus row.
@@ -127,11 +137,13 @@ Filament Resource/Page mendefinisikan data dan action di PHP; Blade (untuk halam
                             \Filament\Notifications\Notification::make()->title('Cleanup queued')
 ```
 
-**Kode asli:** [UsersTable.php, baris 109–121](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Users/Tables/UsersTable.php#L109-L121).
+<sub>Kode asli:</sub> [UsersTable.php, baris 109–121](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Users/Tables/UsersTable.php#L109-L121).
 
 **Fungsi:** Hapus akun harus ditangani di sisi PHP, bukan hanya menghapus row. Deklarasi di PHP digunakan Filament/Livewire untuk data dan tindakan. Perhatikan validasi, callback, serta nilai status dari model/service saat menguji.
 
-### 3.6 UsersTable.php
+### 3.6 Status Presence, Last Seen dan Lab yang Dimiliki
+
+<sub>Implementasi: `UsersTable.php` — [buka source asli](https://github.com/Alief1150/imnehnet-iac/tree/main/webportal/app/Filament)</sub>
 
 ```php
 // Penjelasan: Aksi View dibuat oleh Filament sesuai resource.
@@ -150,7 +162,7 @@ Filament Resource/Page mendefinisikan data dan action di PHP; Blade (untuk halam
                 // quieter and less accountable path to the same outcome.
 ```
 
-**Kode asli:** [UsersTable.php, baris 97–109](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Users/Tables/UsersTable.php#L97-L109).
+<sub>Kode asli:</sub> [UsersTable.php, baris 97–109](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Users/Tables/UsersTable.php#L97-L109).
 
 **Fungsi:** Aksi View dibuat oleh Filament sesuai resource. Deklarasi di PHP digunakan Filament/Livewire untuk data dan tindakan. Perhatikan validasi, callback, serta nilai status dari model/service saat menguji.
 
@@ -276,7 +288,9 @@ Simpan pada `jobdesc/Portal-Developer/images/03-admin/07-users/`. Nama di bawah 
 
 Cuplikan berasal dari sumber `main`, menunjukkan awal method dan dipakai untuk menjelaskan variabel serta dependency. **Bukan pengganti file lengkap**: tautan ke source asli ditempatkan setelah setiap cuplikan. Status server yang hanya dipatch lokal belum otomatis ada pada GitHub.
 
-### 1. `configure()` — penjelasan source
+### 1. Tabel Users, Filter dan Lifecycle Akun
+
+<sub>Method PHP: `configure()` · [Buka kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Users/Tables/UsersTable.php)</sub>
 
 `configure()` mengatur kolom nama, email, role, status, ringkasan environment, presence, last_login, filter role/status serta action View, Edit, Delete. Role/status merupakan data model yang diformat badge, bukan hasil prediksi UI.
 
@@ -298,7 +312,9 @@ Cuplikan berasal dari sumber `main`, menunjukkan awal method dan dipakai untuk m
 
 **[Baca method dalam file kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Users/Tables/UsersTable.php#L20)** — lanjutkan hingga penutupan method untuk seluruh cabang kondisi, error handling dan penulisan data.
 
-### 2. `asString()` — penjelasan source
+### 2. Format Enum Role dan Status untuk Tampilan
+
+<sub>Method PHP: `asString()` · [Buka kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Users/Tables/UsersTable.php)</sub>
 
 `asString()` mengubah nilai enum/string untuk penampilan, tanpa mengubah field role/status pada database.
 
