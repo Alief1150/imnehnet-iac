@@ -71,6 +71,8 @@ Pengaturan proyek dan akun Admin, terdiri dari tab Overview dan Account & Securi
 
 **Pembahasan:** Tombol tab memicu perubahan state Livewire. Sintaks `wire:click` / `wire:model` / `wire:submit` mengirim aksi atau nilai input ke Livewire. Blade hanya menangani tampilan, bukan keputusan akses.
 
+- **Navigasi Tab System Settings** — **[Baca method dalam file kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/SystemSettings.php#L70)** — lanjutkan hingga penutupan method untuk seluruh cabang kondisi, error handling dan penulisan data. <sub>[Source lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/SystemSettings.php)</sub>
+
 ### 3.3 Form Penyuntingan Overview
 
 <sub>Implementasi: `SystemSettings.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/SystemSettings.php#L137-L149)</sub>
@@ -95,6 +97,9 @@ Pengaturan proyek dan akun Admin, terdiri dari tab Overview dan Account & Securi
 <sub>Kode asli:</sub> [SystemSettings.php — baris 137–149](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/SystemSettings.php#L137-L149).
 
 **Pembahasan:** Metadata proyek divalidasi sebelum disimpan. Method/properti PHP menerima state, melakukan pemeriksaan dan mengolah data sesuai kebutuhan modul. Validasi backend tetap diperlukan walaupun UI menyediakan indikator visual.
+
+- **Memulai Pengeditan Overview Proyek** — `editOverview()` membuka mode edit data proyek; perubahan belum persisten sampai save. <sub>[Source lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/SystemSettings.php)</sub>
+- **Validasi dan Simpan Overview** — `saveOverview()` melakukan validasi dan merekam pembaruan pengaturan serta activity log. <sub>[Source lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/SystemSettings.php)</sub>
 
 ### 3.4 Detail Teknologi, Infrastruktur dan Software
 
@@ -121,6 +126,8 @@ Pengaturan proyek dan akun Admin, terdiri dari tab Overview dan Account & Securi
 
 **Pembahasan:** Form pengeditan mengirim data ke method PHP, bukan menyimpan dari HTML. Sintaks `wire:click` / `wire:model` / `wire:submit` mengirim aksi atau nilai input ke Livewire. Blade hanya menangani tampilan, bukan keputusan akses.
 
+- **Kelompok Teknologi dan Versi Software** — `getTechnologyGroups()` membentuk grup technology/software yang ditampilkan dalam overview. <sub>[Source lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/SystemSettings.php)</sub>
+
 ### 3.5 Pengunggahan dan Pembaruan Foto Profil
 
 <sub>Implementasi: `SystemSettings.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/SystemSettings.php#L179-L191)</sub>
@@ -146,6 +153,10 @@ Pengaturan proyek dan akun Admin, terdiri dari tab Overview dan Account & Securi
 
 **Pembahasan:** Perubahan nama/email dan foto dijalankan setelah pemeriksaan akun. Method/properti PHP menerima state, melakukan pemeriksaan dan mengolah data sesuai kebutuhan modul. Validasi backend tetap diperlukan walaupun UI menyediakan indikator visual.
 
+- **Validasi Upload Foto Profil** — `updatedPhoto()` memvalidasi jenis/ukuran foto (image JPEG/PNG/WebP, max 2048 KB) pada upload sementara. <sub>[Source lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/SystemSettings.php)</sub>
+- **Menyimpan Perubahan Profil Admin** — `updateProfile()` memvalidasi dan memperbarui profil akun pengguna; jangan unggah screenshot email/data pribadi tanpa sensor. <sub>[Source lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/SystemSettings.php)</sub>
+- **Menghapus Foto Profil Admin** — if ($oldPhoto && str_starts_with($oldPhoto, 'avatars/'.$user->getKey().'/')) { Storage::disk('public')->delete($oldPhoto); } <sub>[Source lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/SystemSettings.php)</sub>
+
 ### 3.6 Validasi Perubahan Password
 
 <sub>Implementasi: `SystemSettings.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/SystemSettings.php#L228-L240)</sub>
@@ -170,6 +181,8 @@ public function changePassword(): void
 
 **Pembahasan:** Password baru diproses melalui validasi backend. Method/properti PHP menerima state, melakukan pemeriksaan dan mengolah data sesuai kebutuhan modul. Validasi backend tetap diperlukan walaupun UI menyediakan indikator visual.
 
+- **Validasi dan Pembaruan Password** — `changePassword()` melakukan validasi dan pembaruan sandi; jangan pernah menampilkan password/secret dalam lampiran. <sub>[Source lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/SystemSettings.php)</sub>
+
 ## 4. Nama screenshot dan lokasi penyimpanan
 
 Folder: `jobdesc/Portal-Developer/images/03-admin/10-system-settings/`
@@ -189,6 +202,24 @@ Folder: `jobdesc/Portal-Developer/images/03-admin/10-system-settings/`
 ![Gambar 4 — System Settings](../../images/03-admin/10-system-settings/04-change-password.png)
 
 *Gambar 4. System Settings — change password.*
+
+### Screenshot tambahan
+
+- **05-software-versions.png**
+
+  ![05-software-versions.png](../../images/03-admin/10-system-settings/05-software-versions.png)
+
+- **06-infrastructure-architecture.png**
+
+  ![06-infrastructure-architecture.png](../../images/03-admin/10-system-settings/06-infrastructure-architecture.png)
+
+- **07-team-developers.png**
+
+  ![07-team-developers.png](../../images/03-admin/10-system-settings/07-team-developers.png)
+
+- **08-project-objectives.png**
+
+  ![08-project-objectives.png](../../images/03-admin/10-system-settings/08-project-objectives.png)
 
 ## 5. Pemeriksaan dan pengujian
 
@@ -220,13 +251,6 @@ Pengujian bertujuan memverifikasi kesesuaian route, class PHP, antarmuka Blade, 
 Pengujian belum mengklik kontrol browser secara nyata, mengeksekusi aksi infrastruktur, membuka sesi terminal, memodifikasi course/user/settings, atau menguji seluruh kebijakan akses dengan akun berbeda. Hasil operasi tersebut harus dicatat melalui skenario end-to-end tersendiri. Untuk laporan akhir, tambahkan screenshot terminal asli yang telah disensor jika disyaratkan dosen.
 
 
-## 6. Kesimpulan dan tindak lanjut
-
-Source modul System Settings telah diaudit dan terdokumentasi menggunakan 6 cuplikan kode dengan tautan ke baris aslinya. Verifikasi source dan hubungan handler di server `iaas-mgmt` telah lulus pengujian implementasi; uji interaksi langsung dan screenshot tetap dibedakan.
-
-
----
-
 ## Interaksi dan Alur Backend
 
 ### Pemetaan tombol, aksi, dan handler
@@ -245,269 +269,9 @@ Source modul System Settings telah diaudit dan terdokumentasi menggunakan 6 cupl
 
 **Cara membaca interaksi:** atribut `wire:click` menjalankan method komponen Livewire melalui request server; `wire:model` mengikat input dan properti; `wire:loading` hanya mencerminkan request masih diproses. Jika terjadi error, status aktual harus mengikuti respons backend, bukan hanya perubahan tampilan.
 
+## 6. Kesimpulan dan tindak lanjut
 
----
-
-## Audit kelengkapan UI dan sumber kode — 30 November 2026
-
-> Addendum ini melengkapi screenshot dan pemetaan komponen terhadap source GitHub `main`. Dokumen audit 23 November di atas dipertahankan sebagai bukti historis. Screenshot baru adalah **rencana bukti**, bukan bukti yang sudah diunggah. UI produksi dapat berbeda apabila server memiliki patch lokal yang belum dipush.
-
-### Pemetaan fitur dan implementasi
-
-Method selectTab, editOverview/saveOverview, addSoftware/removeSoftware, updateProfile/removePhoto, changePassword, logout memetakan tab dan form; password/credential tidak boleh muncul dalam screenshot.
-
-**Source terkait:**
-
-- [`app/Filament/Pages/SystemSettings.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/SystemSettings.php)
-- [`resources/views/filament/pages/system-settings.blade.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/system-settings.blade.php)
-
-### Checklist screenshot lengkap
-
-Simpan pada `jobdesc/Portal-Developer/images/03-admin/10-system-settings/`. Nama di bawah sudah dibuat sebagai tautan gambar agar otomatis termuat jika berkas diunggah pada path yang tepat.
-
-**1. System Settings overview** — `01-system-settings-overview.png`
-
-![ System Settings overview ](../../images/03-admin/10-system-settings/01-system-settings-overview.png)
-
-**2. Edit Overview** — `02-edit-overview.png`
-
-![ Edit Overview ](../../images/03-admin/10-system-settings/02-edit-overview.png)
-
-**3. Profile details** — `03-account-profile.png`
-
-![ Profile details ](../../images/03-admin/10-system-settings/03-account-profile.png)
-
-**4. Change Password** — `04-change-password.png`
-
-![ Change Password ](../../images/03-admin/10-system-settings/04-change-password.png)
-
-**5. Software & versions** — `05-software-versions.png`
-
-![ Software & versions ](../../images/03-admin/10-system-settings/05-software-versions.png)
-
-**6. Infrastructure Architecture & Topology** — `06-infrastructure-architecture.png`
-
-![ Infrastructure Architecture & Topology ](../../images/03-admin/10-system-settings/06-infrastructure-architecture.png)
-
-**7. Tim pengembang** — `07-team-developers.png`
-
-![ Tim pengembang ](../../images/03-admin/10-system-settings/07-team-developers.png)
-
-**8. Tujuan proyek dan fitur utama** — `08-project-objectives.png`
-
-![ Tujuan proyek dan fitur utama ](../../images/03-admin/10-system-settings/08-project-objectives.png)
-
-**Batasan:** Screenshot wajib berasal dari UI asli yang sesuai, bukan rekayasa; sensor data sensitif. Ketersediaan handler/source tidak otomatis membuktikan eksekusi end-to-end.
+Source modul System Settings telah diaudit dan terdokumentasi menggunakan 6 cuplikan kode dengan tautan ke baris aslinya. Verifikasi source dan hubungan handler di server `iaas-mgmt` telah lulus pengujian implementasi; uji interaksi langsung dan screenshot tetap dibedakan.
 
 
 ---
-
-## Lampiran teknis: pembacaan kode PHP asli dan hubungan UI (30 November 2026)
-
-Cuplikan berasal dari sumber `main`, menunjukkan awal method dan dipakai untuk menjelaskan variabel serta dependency. **Bukan pengganti file lengkap**: tautan ke source asli ditempatkan setelah setiap cuplikan. Status server yang hanya dipatch lokal belum otomatis ada pada GitHub.
-
-### 1. Navigasi Tab System Settings
-
-<sub>Method PHP: `selectTab()` · [Buka kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/SystemSettings.php)</sub>
-
-`selectTab()` mengatur tab aktif UI; tidak otomatis menulis pengaturan.
-
-```php
-
-    public function selectTab(string $tab): void
-    {
-        $this->account();
-        $this->tab = match ($tab) {
-            'account-security', 'akun-keamanan' => 'account-security',
-            default => 'overview',
-        };
-        $this->cancelPasswordChanges();
-        $this->resetValidation();
-    }
-
-    public function getViewData(): array
-```
-
-**[Baca method dalam file kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/SystemSettings.php#L70)** — lanjutkan hingga penutupan method untuk seluruh cabang kondisi, error handling dan penulisan data.
-
-### 2. Kelompok Teknologi dan Versi Software
-
-<sub>Method PHP: `getTechnologyGroups()` · [Buka kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/SystemSettings.php)</sub>
-
-`getTechnologyGroups()` membentuk grup technology/software yang ditampilkan dalam overview.
-
-```php
-
-    public function getTechnologyGroups(): array
-    {
-        $groups = [];
-        foreach (ProjectOverview::read()['software'] as $item) {
-            $groups[$item['group']] ??= ['items' => []];
-            $groups[$item['group']]['items'][] = [
-                'name' => $item['name'],
-                'purpose' => $item['purpose'],
-                'version' => trim($item['version'] ?? '') ?: 'Belum dicatat',
-            ];
-        }
-
-```
-
-**[Baca method dalam file kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/SystemSettings.php#L93)** — lanjutkan hingga penutupan method untuk seluruh cabang kondisi, error handling dan penulisan data.
-
-### 3. Memulai Pengeditan Overview Proyek
-
-<sub>Method PHP: `editOverview()` · [Buka kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/SystemSettings.php)</sub>
-
-`editOverview()` membuka mode edit data proyek; perubahan belum persisten sampai save.
-
-```php
-
-    public function editOverview(): void
-    {
-        $this->requireAdmin();
-        $this->overviewDraft = ProjectOverview::read();
-        $this->editingOverview = true;
-        $this->resetValidation();
-    }
-
-    public function cancelOverviewChanges(): void
-    {
-        $this->editingOverview = false;
-        $this->overviewDraft = [];
-```
-
-**[Baca method dalam file kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/SystemSettings.php#L108)** — lanjutkan hingga penutupan method untuk seluruh cabang kondisi, error handling dan penulisan data.
-
-### 4. Validasi dan Simpan Overview
-
-<sub>Method PHP: `saveOverview()` · [Buka kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/SystemSettings.php)</sub>
-
-`saveOverview()` melakukan validasi dan merekam pembaruan pengaturan serta activity log.
-
-```php
-
-    public function saveOverview(): void
-    {
-        $user = $this->requireAdmin();
-        $validated = $this->validate([
-            'overviewDraft' => ['required', 'array:name,release,summary,objectives,architecture,features,team,institution,software'],
-            'overviewDraft.name' => ['required', 'string', 'max:120'],
-            'overviewDraft.release' => ['nullable', 'string', 'max:60'],
-            'overviewDraft.summary' => ['required', 'string', 'max:4000'],
-            'overviewDraft.objectives' => ['required', 'string', 'max:4000'],
-            'overviewDraft.architecture' => ['required', 'string', 'max:6000'],
-            'overviewDraft.features' => ['required', 'string', 'max:4000'],
-            'overviewDraft.team' => ['nullable', 'string', 'max:3000'],
-```
-
-**[Baca method dalam file kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/SystemSettings.php#L138)** — lanjutkan hingga penutupan method untuk seluruh cabang kondisi, error handling dan penulisan data.
-
-### 5. Validasi Upload Foto Profil
-
-<sub>Method PHP: `updatedPhoto()` · [Buka kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/SystemSettings.php)</sub>
-
-`updatedPhoto()` memvalidasi jenis/ukuran foto (image JPEG/PNG/WebP, max 2048 KB) pada upload sementara.
-
-```php
-
-    public function updatedPhoto(): void
-    {
-        $this->account();
-        $this->validateOnly('photo', ['photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048']]);
-    }
-
-    public function updateProfile(): void
-    {
-        $user = $this->account();
-        $data = $this->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->getKey())],
-```
-
-**[Baca method dalam file kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/SystemSettings.php#L174)** — lanjutkan hingga penutupan method untuk seluruh cabang kondisi, error handling dan penulisan data.
-
-### 6. Menyimpan Perubahan Profil Admin
-
-<sub>Method PHP: `updateProfile()` · [Buka kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/SystemSettings.php)</sub>
-
-`updateProfile()` memvalidasi dan memperbarui profil akun pengguna; jangan unggah screenshot email/data pribadi tanpa sensor.
-
-```php
-
-    public function updateProfile(): void
-    {
-        $user = $this->account();
-        $data = $this->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->getKey())],
-            'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
-        ]);
-        $oldPhoto = $user->avatar_url;
-        $newPhoto = null;
-        if ($this->photo) {
-            $newPhoto = $this->photo->store('avatars/'.$user->getKey(), 'public');
-```
-
-**[Baca method dalam file kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/SystemSettings.php#L180)** — lanjutkan hingga penutupan method untuk seluruh cabang kondisi, error handling dan penulisan data.
-
-### 7. Menghapus Foto Profil Admin
-
-<sub>Method PHP: `removePhoto()` · [Buka kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/SystemSettings.php)</sub>
-
-`removePhoto()` menghapus foto profil melalui alur terotorisasi.
-
-```php
-
-    public function removePhoto(): void
-    {
-        $user = $this->account();
-        $oldPhoto = $user->avatar_url;
-        $user->update(['avatar_url' => null]);
-        if ($oldPhoto && str_starts_with($oldPhoto, 'avatars/'.$user->getKey().'/')) { Storage::disk('public')->delete($oldPhoto); }
-        $this->photo = null;
-        $this->photoInputKey++;
-        app(ActivityLogService::class)->record(actor: $user, action: 'UPDATE_USER', resource: $user, status: 'completed', description: 'Menghapus foto profil akun sendiri.');
-        Notification::make()->title('Foto profil dihapus')->success()->send();
-    }
-
-```
-
-**[Baca method dalam file kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/SystemSettings.php#L210)** — lanjutkan hingga penutupan method untuk seluruh cabang kondisi, error handling dan penulisan data.
-
-### 8. Validasi dan Pembaruan Password
-
-<sub>Method PHP: `changePassword()` · [Buka kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/SystemSettings.php)</sub>
-
-`changePassword()` melakukan validasi dan pembaruan sandi; jangan pernah menampilkan password/secret dalam lampiran.
-
-```php
-    
-public function changePassword(): void
-
-    {
-
-        // im-admin-password-policy-v1
-
-        $user = $this->account();
-
-        $this->resetValidation();
-
-
-
-```
-
-**[Baca method dalam file kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/SystemSettings.php#L229)** — lanjutkan hingga penutupan method untuk seluruh cabang kondisi, error handling dan penulisan data.
-
-### Hubungan UI, backend dan verifikasi
-
-1. **PHP Filament** menentukan query, action, validasi dan otorisasi berdasarkan aktor yang masuk.
-2. **Table/Form atau Blade** mengikat state, event, dan tampilan, tetapi tidak boleh dipakai sebagai satu-satunya guard keamanan.
-3. **Model, service, job dan queue** menyimpan perubahan/menjalankan tugas; status backend dan hasil kerja tidak selalu sinkron dalam satu request.
-4. **Pengujian end-to-end** memerlukan data uji, hasil job, serta screenshot yang sesuai. Method yang tersedia tidak otomatis berarti operasi sukses.
-
-### Link kode asli lengkap semua komponen
-
-- **[Kode utama: `webportal/app/Filament/Pages/SystemSettings.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/SystemSettings.php)**
-- **[Buka file asli lengkap: `webportal/resources/views/filament/pages/system-settings.blade.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/system-settings.blade.php)**
-- **[Buka file asli lengkap: `webportal/app/Services/ActivityLogService.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Services/ActivityLogService.php)**
-

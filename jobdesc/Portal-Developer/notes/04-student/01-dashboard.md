@@ -48,6 +48,8 @@ Method `dashboardData()` perlu dibaca bersama validasi, state, dan pemanggilan s
 
 **[Buka kode asli: `app/Filament/Pages/StudentDashboard.php` baris 49–67](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/StudentDashboard.php#L49-L67)**
 
+- **Data Statistik Lab, Usage dan Progres Pentest** — `dashboardData()` mengumpulkan ringkasan aktivitas/pemakaian lab untuk akun Student; angka hasil query seharusnya tidak disalin menjadi konstanta di HTML. <sub>[Source lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/StudentDashboard.php)</sub>
+
 ### 3.2 Pembatasan Akses Dashboard Student
 
 <sub>Implementasi: `StudentDashboard.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/StudentDashboard.php#L169-L183)</sub>
@@ -74,6 +76,8 @@ Method `canAccess()` perlu dibaca bersama validasi, state, dan pemanggilan servi
 ```
 
 **[Buka kode asli: `app/Filament/Pages/StudentDashboard.php` baris 169–183](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/StudentDashboard.php#L169-L183)**
+
+- **Akses Dashboard Khusus Student** — `canAccess()` menjaga halaman berada pada panel/role yang tepat, sehingga menyembunyikan navigasi bukan satu-satunya pengaman. <sub>[Source lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/StudentDashboard.php)</sub>
 
 ### 3.3 Grafik dan Ringkasan Pemakaian Lab
 
@@ -176,137 +180,29 @@ Folder: [`images/04-student/01-dashboard/`](../../images/04-student/01-dashboard
 
 ![Detail atau hasil pada data uji](../../images/04-student/01-dashboard/04-dashboard-detail.png)
 
-## 6. Kesimpulan
+### Screenshot tambahan
 
-Dokumen mengacu langsung ke implementasi pada commit final, dengan pemisahan tanggung jawab page PHP dan Blade. Pengujian implementasi dari IAAS-MGMT telah PASS. Uji interaksi browser, role lintas akun, dan screenshot tetap dipisahkan sesuai bukti yang tersedia.
+- **05-usage-statistics.png**
+
+  ![05-usage-statistics.png](../../images/04-student/01-dashboard/05-usage-statistics.png)
+
+- **06-lab-session-activity.png**
+
+  ![06-lab-session-activity.png](../../images/04-student/01-dashboard/06-lab-session-activity.png)
+
+- **07-pentest-objective-progress.png**
+
+  ![07-pentest-objective-progress.png](../../images/04-student/01-dashboard/07-pentest-objective-progress.png)
+
+- **08-pentest-terminal-usage.png**
+
+  ![08-pentest-terminal-usage.png](../../images/04-student/01-dashboard/08-pentest-terminal-usage.png)
 
 ## Referensi Source
 
 - [PHP — app/Filament/Pages/StudentDashboard.php](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/StudentDashboard.php)
 - [Blade — resources/views/filament/pages/student-dashboard.blade.php](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-dashboard.blade.php)
 
+## 6. Kesimpulan
 
----
-
-## Audit kelengkapan UI & katalog screenshot — 30 November 2026
-
-> Addendum ini melengkapi audit sebelumnya dengan pembacaan source GitHub `main`. Nama PNG adalah target unggahan, bukan klaim file sudah ada. Patch server yang belum di-commit tidak diperlakukan sebagai source repository.
-
-### Komponen halaman, data dan handler
-
-StudentDashboard::dashboardData() menyediakan data; Blade memuat Your Lab Statistics, Usage Statistics/Charts, Lab Session Activity (Daily), Pentest Objective Progress dan Terminal Usage. Chart usage dibedakan dari progres objective; nilai mengikuti data user terautentikasi.
-
-**Rujukan implementasi:**
-
-- [`app/Filament/Pages/StudentDashboard.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/StudentDashboard.php)
-- [`resources/views/filament/pages/student-dashboard.blade.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-dashboard.blade.php)
-
-### Screenshot lengkap dan path unggah
-
-Unggah ke `jobdesc/Portal-Developer/images/04-student/01-dashboard/`:
-
-**1. Dashboard Student** — `01-dashboard-overview.png`
-
-![Dashboard Student](../../images/04-student/01-dashboard/01-dashboard-overview.png)
-
-**2. Statistik lab utama** — `02-dashboard-main.png`
-
-![Statistik lab utama](../../images/04-student/01-dashboard/02-dashboard-main.png)
-
-**3. Interaksi dashboard** — `03-dashboard-interaction.png`
-
-![Interaksi dashboard](../../images/04-student/01-dashboard/03-dashboard-interaction.png)
-
-**4. Detail ringkasan** — `04-dashboard-detail.png`
-
-![Detail ringkasan](../../images/04-student/01-dashboard/04-dashboard-detail.png)
-
-**5. Usage Statistics** — `05-usage-statistics.png`
-
-![Usage Statistics](../../images/04-student/01-dashboard/05-usage-statistics.png)
-
-**6. Lab Session Activity (Daily)** — `06-lab-session-activity.png`
-
-![Lab Session Activity (Daily)](../../images/04-student/01-dashboard/06-lab-session-activity.png)
-
-**7. Pentest Objective Progress** — `07-pentest-objective-progress.png`
-
-![Pentest Objective Progress](../../images/04-student/01-dashboard/07-pentest-objective-progress.png)
-
-**8. Pentest Terminal Usage (Hours)** — `08-pentest-terminal-usage.png`
-
-![Pentest Terminal Usage (Hours)](../../images/04-student/01-dashboard/08-pentest-terminal-usage.png)
-
-**Batasan:** semua screenshot harus sesuai halaman aktual dan menyensor token, IP privat, email pribadi, flag CTF, data akun, serta kredensial. Kehadiran method PHP tidak sama dengan lolos pengujian end-to-end.
-
-
----
-
-## Lampiran teknis: penelusuran kode asli lengkap (30 November 2026)
-
-**Cakupan:** code walkthrough ini berdasarkan file aktual pada GitHub `main`. Cuplikan adalah potongan autentik dari source, bukan contoh rekaan atau keseluruhan file. Setiap potongan langsung diikuti tautan **kode asli lengkap** beserta line awal. Untuk perubahan terbaru yang baru dipasang lokal di server IAAS-MGMT, cek kesesuaian source sebelum mengklaim deploy/commit.
-
-### 1. Data Statistik Lab, Usage dan Progres Pentest
-
-<sub>Method: `dashboardData()` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/StudentDashboard.php)</sub>
-
-`dashboardData()` mengumpulkan ringkasan aktivitas/pemakaian lab untuk akun Student; angka hasil query seharusnya tidak disalin menjadi konstanta di HTML.
-
-**Cuplikan kode asli:**
-
-```php
-
-    public function dashboardData(): array
-    {
-        $uid = auth()->id();
-        $days = collect(range(6, 0))->map(fn ($i) => now()->startOfDay()->subDays($i));
-        $empty = [
-            'total' => 0, 'active' => 0, 'completed' => 0, 'objectives' => 0,
-            'hours' => 0, 'activity' => array_fill(0, 7, 0),
-            'usage' => array_fill(0, 7, 0), 'history' => collect(),
-            'days' => $days->map(fn ($day) => $day->format('D'))->all(),
-            'course_name' => 'Web Server Breach',
-        ];
-        if (! $uid) {
-```
-
-**[Buka file kode asli lengkap pada baris terkait](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/StudentDashboard.php#L51)**. Untuk validasi dan alur yang berlanjut, baca kode di bawah baris tersebut sampai selesai.
-
-### 2. Akses Dashboard Khusus Student
-
-<sub>Method: `canAccess()` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/StudentDashboard.php)</sub>
-
-`canAccess()` menjaga halaman berada pada panel/role yang tepat, sehingga menyembunyikan navigasi bukan satu-satunya pengaman.
-
-**Cuplikan kode asli:**
-
-```php
-
-    public static function canAccess(): bool
-
-    {
-
-        return \Filament\Facades\Filament::getCurrentPanel()?->getId() === 'student'
-
-            && auth()->user()?->isActive() === true;
-
-    }
-
-
-}
-```
-
-**[Buka file kode asli lengkap pada baris terkait](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/StudentDashboard.php#L171)**. Untuk validasi dan alur yang berlanjut, baca kode di bawah baris tersebut sampai selesai.
-
-### Peta data, state dan efek tindakan
-
-- **Identitas:** data yang diambil atau diubah harus terikat pada user/sesi yang telah diautentikasi; UI tidak boleh mengandalkan ID dari browser tanpa validasi.
-- **State UI:** tombol, filter, modal, badge, tab, dan spinner berasal dari kombinasi state Livewire/Blade dan status model. Status di UI tidak selalu identik dengan hasil akhir job asinkron.
-- **Backend:** perubahan nyata terjadi pada service, model, job/queue atau provider setelah pemeriksaan izin dan precondition. Jangan menyimpulkan PASS tanpa hasil operasi nyata.
-- **Error handling:** catatan kegagalan, terminal yang tidak siap, data kosong serta state stale wajib dijelaskan apa adanya, tidak disamarkan sebagai sukses.
-
-### Seluruh kode asli — buka file lengkap di GitHub
-
-- **[File utama: `webportal/app/Filament/Pages/StudentDashboard.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/StudentDashboard.php)**
-- **[Buka kode asli lengkap: `webportal/resources/views/filament/pages/student-dashboard.blade.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-dashboard.blade.php)**
-
+Dokumen mengacu langsung ke implementasi pada commit final, dengan pemisahan tanggung jawab page PHP dan Blade. Pengujian implementasi dari IAAS-MGMT telah PASS. Uji interaksi browser, role lintas akun, dan screenshot tetap dipisahkan sesuai bukti yang tersedia.

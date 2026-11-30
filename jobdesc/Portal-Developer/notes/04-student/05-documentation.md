@@ -47,6 +47,8 @@ Kode di bawah menangani bagian method php — canaccess(). Perhatikan argumen, v
 
 **[Lihat source `app/Filament/Pages/StudentDocumentation.php` (L55–L70)](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/StudentDocumentation.php#L55-L70)**
 
+- **Panduan Penggunaan Lab Student** — Panduan Penggunaan Lab adalah halaman pembelajaran, bukan pemicu langsung provisioning. <sub>[Source lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-documentation.blade.php)</sub>
+
 ### 3.2 Alamat Rute Dokumentasi Student
 
 <sub>Implementasi: `StudentDocumentation.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/StudentDocumentation.php#L25-L48)</sub>
@@ -115,6 +117,8 @@ Kode di bawah menangani bagian blade — $manualbookpath. Perhatikan argumen, va
 
 **[Lihat source `resources/views/filament/pages/student-documentation.blade.php` (L58–L79)](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-documentation.blade.php#L58-L79)**
 
+- **Langkah Create Lab Pertama** — Materi Mulai Lab menjelaskan penggunaan Start Lab; metode backend sebenarnya berada pada MyLabs::startLab(). <sub>[Source lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-documentation.blade.php)</sub>
+
 ### 3.4 Pemeriksaan Ketersediaan Panduan
 
 <sub>Implementasi: `student-documentation.blade.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-documentation.blade.php#L60-L81)</sub>
@@ -148,6 +152,8 @@ Kode di bawah menangani bagian blade — $manualbookready. Perhatikan argumen, v
 ```
 
 **[Lihat source `resources/views/filament/pages/student-documentation.blade.php` (L60–L81)](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-documentation.blade.php#L60-L81)**
+
+- **Mengenal Container Attacker dan Victim** — Bagian containers menjelaskan peran Attacker/Victim; implementasi harus dikonfirmasi dengan LabSession dan environment model. <sub>[Source lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-documentation.blade.php)</sub>
 
 ### 3.5 Tampilan File Panduan Bila Tersedia
 
@@ -183,6 +189,8 @@ Kode di bawah menangani bagian blade — @if($manualbookready). Perhatikan argum
 
 **[Lihat source `resources/views/filament/pages/student-documentation.blade.php` (L72–L93)](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-documentation.blade.php#L72-L93)**
 
+- **Pentest, Objective dan Submit Flag** — Materi Pentest dan Submit Flag adalah panduan; validasi benar-benar dilakukan server-side oleh GuidedCtf dan LabSessionManager. <sub>[Source lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-documentation.blade.php)</sub>
+- **Penyelesaian Masalah Umum** — Troubleshooting menampilkan langkah pengguna ketika state provisioning atau terminal bermasalah; ini tidak menggantikan log backend. <sub>[Source lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-documentation.blade.php)</sub>
 
 ## Interaksi dan Alur Backend
 
@@ -240,193 +248,33 @@ Upload ke [`images/04-student/05-documentation/`](../../images/04-student/05-doc
 
 ![Gambar 4 — Documentation / Manual Book](../../images/04-student/05-documentation/04-documentation-result.png)
 
-## 6. Kesimpulan
+### Screenshot tambahan
 
-Modul ini telah dikaitkan dengan implementasi PHP/Blade pada commit final. Penilaian keberhasilan sistem dilengkapi dengan tangkapan layar dan bukti pengujian nyata.
+- **05-documentation-first-lab.png**
+
+  ![05-documentation-first-lab.png](../../images/04-student/05-documentation/05-documentation-first-lab.png)
+
+- **06-documentation-containers.png**
+
+  ![06-documentation-containers.png](../../images/04-student/05-documentation/06-documentation-containers.png)
+
+- **07-documentation-pentest-flag.png**
+
+  ![07-documentation-pentest-flag.png](../../images/04-student/05-documentation/07-documentation-pentest-flag.png)
+
+- **08-documentation-session-lifecycle.png**
+
+  ![08-documentation-session-lifecycle.png](../../images/04-student/05-documentation/08-documentation-session-lifecycle.png)
+
+- **09-documentation-troubleshooting.png**
+
+  ![09-documentation-troubleshooting.png](../../images/04-student/05-documentation/09-documentation-troubleshooting.png)
 
 ## Referensi Source
 
 - [PHP](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/StudentDocumentation.php)
 - [Blade](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-documentation.blade.php)
 
+## 6. Kesimpulan
 
----
-
-## Audit kelengkapan UI & katalog screenshot — 30 November 2026
-
-> Addendum ini melengkapi audit sebelumnya dengan pembacaan source GitHub `main`. Nama PNG adalah target unggahan, bukan klaim file sudah ada. Patch server yang belum di-commit tidak diperlakukan sebagai source repository.
-
-### Komponen halaman, data dan handler
-
-Dokumentasi Student memuat panduan mulai lab, pengenalan Attacker/Victim, pentest dan pengiriman flag, lifecycle sesi serta troubleshooting; tombol pencarian/navigasi berasal dari Blade.
-
-**Rujukan implementasi:**
-
-- [`app/Filament/Pages/StudentDocumentation.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/StudentDocumentation.php)
-- [`resources/views/filament/pages/student-documentation.blade.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-documentation.blade.php)
-- [`app/Filament/Pages/StudentDocumentationTerms.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/StudentDocumentationTerms.php)
-- [`resources/views/filament/pages/student-documentation-terms.blade.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-documentation-terms.blade.php)
-
-### Screenshot lengkap dan path unggah
-
-Unggah ke `jobdesc/Portal-Developer/images/04-student/05-documentation/`:
-
-**1. Halaman Documentation** — `01-documentation-overview.png`
-
-![Halaman Documentation](../../images/04-student/05-documentation/01-documentation-overview.png)
-
-**2. Panduan penggunaan lab** — `02-documentation-main.png`
-
-![Panduan penggunaan lab](../../images/04-student/05-documentation/02-documentation-main.png)
-
-**3. Navigasi dan pencarian** — `03-documentation-interaction.png`
-
-![Navigasi dan pencarian](../../images/04-student/05-documentation/03-documentation-interaction.png)
-
-**4. Materi dokumentasi** — `04-documentation-result.png`
-
-![Materi dokumentasi](../../images/04-student/05-documentation/04-documentation-result.png)
-
-**5. Mulai lab pertama Anda** — `05-documentation-first-lab.png`
-
-![Mulai lab pertama Anda](../../images/04-student/05-documentation/05-documentation-first-lab.png)
-
-**6. Kenali containers Anda** — `06-documentation-containers.png`
-
-![Kenali containers Anda](../../images/04-student/05-documentation/06-documentation-containers.png)
-
-**7. Pentest dan Submit Flag** — `07-documentation-pentest-flag.png`
-
-![Pentest dan Submit Flag](../../images/04-student/05-documentation/07-documentation-pentest-flag.png)
-
-**8. Kelola sesi lab** — `08-documentation-session-lifecycle.png`
-
-![Kelola sesi lab](../../images/04-student/05-documentation/08-documentation-session-lifecycle.png)
-
-**9. Troubleshooting** — `09-documentation-troubleshooting.png`
-
-![Troubleshooting](../../images/04-student/05-documentation/09-documentation-troubleshooting.png)
-
-**Batasan:** semua screenshot harus sesuai halaman aktual dan menyensor token, IP privat, email pribadi, flag CTF, data akun, serta kredensial. Kehadiran method PHP tidak sama dengan lolos pengujian end-to-end.
-
-
----
-
-## Lampiran teknis: penelusuran kode asli lengkap (30 November 2026)
-
-**Cakupan:** code walkthrough ini berdasarkan file aktual pada GitHub `main`. Cuplikan adalah potongan autentik dari source, bukan contoh rekaan atau keseluruhan file. Setiap potongan langsung diikuti tautan **kode asli lengkap** beserta line awal. Untuk perubahan terbaru yang baru dipasang lokal di server IAAS-MGMT, cek kesesuaian source sebelum mengklaim deploy/commit.
-
-### 1. Panduan Penggunaan Lab Student
-
-<sub>Komponen Blade: `Panduan Penggunaan Lab` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-documentation.blade.php)</sub>
-
-Panduan Penggunaan Lab adalah halaman pembelajaran, bukan pemicu langsung provisioning.
-
-**Cuplikan kode asli:**
-
-```blade
-<b>MULAI DI SINI</b>
-
-<a href="{{ url('/student/documentation') }}">Panduan Penggunaan Lab</a>
-
-<a href="{{ url('/student/documentation') }}#about">Mengenal IMNEHNET</a>
-
-<b>PANDUAN LAB</b>
-```
-
-**[Buka file kode asli lengkap pada baris terkait](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-documentation.blade.php#L148)**. Untuk validasi dan alur yang berlanjut, baca kode di bawah baris tersebut sampai selesai.
-
-### 2. Langkah Create Lab Pertama
-
-<sub>Komponen Blade: `Mulai lab pertama Anda` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-documentation.blade.php)</sub>
-
-Materi Mulai Lab menjelaskan penggunaan Start Lab; metode backend sebenarnya berada pada MyLabs::startLab().
-
-**Cuplikan kode asli:**
-
-```blade
-<div class="imd-note" id="about"><strong>Sebelum memulai</strong><div>Masuk ke akun Anda dan gunakan koneksi internet yang stabil. Lakukan pengujian hanya pada target lab yang disediakan.</div></div>
-
-<section id="first"><h2>Mulai lab pertama Anda</h2>
-
-<ol>
-
-<li><strong>Pilih course di My Labs.</strong><p>Buka My Labs dan pilih course yang tersedia.</p></li>
-```
-
-**[Buka file kode asli lengkap pada baris terkait](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-documentation.blade.php#L180)**. Untuk validasi dan alur yang berlanjut, baca kode di bawah baris tersebut sampai selesai.
-
-### 3. Mengenal Container Attacker dan Victim
-
-<sub>Komponen Blade: `Kenali containers Anda` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-documentation.blade.php)</sub>
-
-Bagian containers menjelaskan peran Attacker/Victim; implementasi harus dikonfirmasi dengan LabSession dan environment model.
-
-**Cuplikan kode asli:**
-
-```blade
-</ol></section>
-
-<section id="containers"><h2>Kenali containers Anda</h2><p>Satu lab menggunakan container dengan peran berbeda. Selalu gunakan alamat target dari sesi lab aktif.</p>
-
-<div class="imd-cards"><div><strong>LAB-ATK · Attacker</strong><p>Lingkungan untuk menjalankan pengujian.</p></div><div><strong>LAB-ENV · Victim</strong><p>Target latihan yang boleh diuji sesuai course.</p></div></div></section>
-
-<section id="pentest"><h2>Selesaikan Pentest & kirim flag</h2><p>Kerjakan objective secara berurutan. Gunakan format jawaban sesuai instruksi. Jika jawaban ditolak, periksa kapitalisasi, spasi, dan karakter khusus.</p></section>
-```
-
-**[Buka file kode asli lengkap pada baris terkait](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-documentation.blade.php#L194)**. Untuk validasi dan alur yang berlanjut, baca kode di bawah baris tersebut sampai selesai.
-
-### 4. Pentest, Objective dan Submit Flag
-
-<sub>Komponen Blade: `Selesaikan Pentest` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-documentation.blade.php)</sub>
-
-Materi Pentest dan Submit Flag adalah panduan; validasi benar-benar dilakukan server-side oleh GuidedCtf dan LabSessionManager.
-
-**Cuplikan kode asli:**
-
-```blade
-<div class="imd-cards"><div><strong>LAB-ATK · Attacker</strong><p>Lingkungan untuk menjalankan pengujian.</p></div><div><strong>LAB-ENV · Victim</strong><p>Target latihan yang boleh diuji sesuai course.</p></div></div></section>
-
-<section id="pentest"><h2>Selesaikan Pentest & kirim flag</h2><p>Kerjakan objective secara berurutan. Gunakan format jawaban sesuai instruksi. Jika jawaban ditolak, periksa kapitalisasi, spasi, dan karakter khusus.</p></section>
-
-<section id="session"><h2>Kelola sesi lab dengan aman</h2><p><strong>Stop:</strong> hentikan lab yang sedang berjalan. <strong>Reset:</strong> ulangi environment sesuai ketentuan. <strong>Hapus Lab:</strong> menghapus sesi dan data terkait; simpan catatan penting terlebih dahulu.</p></section>
-
-<section id="troubleshooting"><h2>Troubleshooting</h2><p>Jika kuota penuh, periksa sesi aktif di My Labs. Jika terminal tidak terhubung, pastikan lab Running lalu coba kembali. Jika pembuatan lab gagal, catat Lab ID dan pesan error untuk pengelola.</p></section>
-```
-
-**[Buka file kode asli lengkap pada baris terkait](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-documentation.blade.php#L198)**. Untuk validasi dan alur yang berlanjut, baca kode di bawah baris tersebut sampai selesai.
-
-### 5. Penyelesaian Masalah Umum
-
-<sub>Komponen Blade: `Troubleshooting` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-documentation.blade.php)</sub>
-
-Troubleshooting menampilkan langkah pengguna ketika state provisioning atau terminal bermasalah; ini tidak menggantikan log backend.
-
-**Cuplikan kode asli:**
-
-```blade
-<b>BANTUAN & KEBIJAKAN</b>
-
-<a href="{{ url('/student/documentation') }}#troubleshooting">Troubleshooting</a>
-
-<a href="{{ url('/student/documentation/terms') }}">Ketentuan Penggunaan</a>
-
-</aside>
-```
-
-**[Buka file kode asli lengkap pada baris terkait](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-documentation.blade.php#L164)**. Untuk validasi dan alur yang berlanjut, baca kode di bawah baris tersebut sampai selesai.
-
-### Peta data, state dan efek tindakan
-
-- **Identitas:** data yang diambil atau diubah harus terikat pada user/sesi yang telah diautentikasi; UI tidak boleh mengandalkan ID dari browser tanpa validasi.
-- **State UI:** tombol, filter, modal, badge, tab, dan spinner berasal dari kombinasi state Livewire/Blade dan status model. Status di UI tidak selalu identik dengan hasil akhir job asinkron.
-- **Backend:** perubahan nyata terjadi pada service, model, job/queue atau provider setelah pemeriksaan izin dan precondition. Jangan menyimpulkan PASS tanpa hasil operasi nyata.
-- **Error handling:** catatan kegagalan, terminal yang tidak siap, data kosong serta state stale wajib dijelaskan apa adanya, tidak disamarkan sebagai sukses.
-
-### Seluruh kode asli — buka file lengkap di GitHub
-
-- **[File utama: `webportal/resources/views/filament/pages/student-documentation.blade.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-documentation.blade.php)**
-- **[Buka kode asli lengkap: `webportal/app/Filament/Pages/StudentDocumentation.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/StudentDocumentation.php)**
-- **[Buka kode asli lengkap: `webportal/app/Filament/Pages/MyLabs.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/MyLabs.php)**
-- **[Buka kode asli lengkap: `webportal/app/Filament/Pages/GuidedCtf.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/GuidedCtf.php)**
-
+Modul ini telah dikaitkan dengan implementasi PHP/Blade pada commit final. Penilaian keberhasilan sistem dilengkapi dengan tangkapan layar dan bukti pengujian nyata.
