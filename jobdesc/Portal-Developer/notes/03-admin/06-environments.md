@@ -16,7 +16,33 @@ Filament Resource/Page mendefinisikan data dan action di PHP; Blade (untuk halam
 
 ## 3. Penjelasan Fungsi Halaman dan Implementasi Kode
 
+**Bukti tampilan — environments overview**
+
+![Gambar 1 — Environments](../../images/03-admin/06-environments/01-environments-overview.png)
+
+<sub>File: `01-environments-overview.png` · gambaran umum halaman; gambar ditampilkan jika sudah diunggah.</sub>
+
+
 ### 3.1 Resource dan Navigasi Environments
+
+**Bukti tampilan — create lab modal**
+
+![05-create-lab-modal.png](../../images/03-admin/06-environments/05-create-lab-modal.png)
+
+<sub>File: `05-create-lab-modal.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
+
+**Bukti tampilan — create admin pair**
+
+![06-create-admin-pair.png](../../images/03-admin/06-environments/06-create-admin-pair.png)
+
+<sub>File: `06-create-admin-pair.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
+
+**Bukti tampilan — create student lab**
+
+![07-create-student-lab.png](../../images/03-admin/06-environments/07-create-student-lab.png)
+
+<sub>File: `07-create-student-lab.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
+
 
 <sub>Implementasi: `EnvironmentResource.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Environments/EnvironmentResource.php#L24-L36)</sub>
 
@@ -56,6 +82,25 @@ Referensi: [ListEnvironments.php](https://github.com/Alief1150/imnehnet-iac/blob
 
 ### 3.2 Tabel Inventaris Container dan Identitas
 
+**Bukti tampilan — environments filters**
+
+![Gambar 2 — Environments](../../images/03-admin/06-environments/02-environments-filters.png)
+
+<sub>File: `02-environments-filters.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
+
+**Bukti tampilan — environment details**
+
+![Gambar 4 — Environments](../../images/03-admin/06-environments/04-environment-details.png)
+
+<sub>File: `04-environment-details.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
+
+**Bukti tampilan — admin student pair grouping**
+
+![11-admin-student-pair-grouping.png](../../images/03-admin/06-environments/11-admin-student-pair-grouping.png)
+
+<sub>File: `11-admin-student-pair-grouping.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
+
+
 <sub>Implementasi: `EnvironmentsTable.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Environments/Tables/EnvironmentsTable.php#L36-L48)</sub>
 
 ```php
@@ -80,6 +125,13 @@ tr.imnehnet-pair-student-victim > td {
 **Fungsi:** Filament menyusun kolom nama container. Deklarasi di PHP digunakan Filament/Livewire untuk data dan tindakan. Perhatikan validasi, callback, serta nilai status dari model/service saat menguji.
 
 ### 3.3 Kolom Lifecycle Status dan Runtime
+
+**Bukti tampilan — environments status runtime**
+
+![10-environments-status-runtime.png](../../images/03-admin/06-environments/10-environments-status-runtime.png)
+
+<sub>File: `10-environments-status-runtime.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
+
 
 <sub>Implementasi: `EnvironmentsTable.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Environments/Tables/EnvironmentsTable.php#L205-L217)</sub>
 
@@ -114,6 +166,19 @@ Referensi: [EnvironmentsTable.php](https://github.com/Alief1150/imnehnet-iac/blo
 
 ### 3.4 Aksi Start, Stop, Reset, Refresh dan Delete
 
+**Bukti tampilan — environments actions**
+
+![Gambar 3 — Environments](../../images/03-admin/06-environments/03-environments-actions.png)
+
+<sub>File: `03-environments-actions.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
+
+**Bukti tampilan — admin reset confirmation**
+
+![09-admin-reset-confirmation.png](../../images/03-admin/06-environments/09-admin-reset-confirmation.png)
+
+<sub>File: `09-admin-reset-confirmation.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
+
+
 <sub>Implementasi: `EnvironmentActions.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Environments/Tables/EnvironmentActions.php#L37-L49)</sub>
 
 ```php
@@ -143,6 +208,13 @@ Pada server IAAS-MGMT, operator melaporkan pengujian Session #125 / Student #67 
 
 ### 3.5 Kontrol Start untuk Container atau Pair
 
+**Bukti tampilan — student pair runtime actions**
+
+![08-student-pair-runtime-actions.png](../../images/03-admin/06-environments/08-student-pair-runtime-actions.png)
+
+<sub>File: `08-student-pair-runtime-actions.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
+
+
 <sub>Implementasi: `EnvironmentActions.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Environments/Tables/EnvironmentActions.php#L409-L421)</sub>
 
 ```php
@@ -167,6 +239,13 @@ Pada server IAAS-MGMT, operator melaporkan pengujian Session #125 / Student #67 
 **Fungsi:** Tombol Start terikat pada callback dan pemeriksaan yang sesuai. Deklarasi di PHP digunakan Filament/Livewire untuk data dan tindakan. Perhatikan validasi, callback, serta nilai status dari model/service saat menguji.
 
 ### 3.6 Konfirmasi dan Guard Penghapusan Environment
+
+**Bukti tampilan — delete pair confirmation**
+
+![12-delete-pair-confirmation.png](../../images/03-admin/06-environments/12-delete-pair-confirmation.png)
+
+<sub>File: `12-delete-pair-confirmation.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
+
 
 <sub>Implementasi: `EnvironmentActions.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Environments/Tables/EnvironmentActions.php#L649-L661)</sub>
 
@@ -197,60 +276,6 @@ Pada server IAAS-MGMT, operator melaporkan pengujian Session #125 / Student #67 
 - **Tombol/aksi:** konfigurasi Filament `Action::make(...)` atau direktif Livewire memanggil callback/method, termasuk pemeriksaan izin dan kondisi record.
 - **Filter/state:** input atau select mengganti nilai state yang diproses pada query/method backend.
 - **Hasil:** keberhasilan proses harus diperiksa pada status dan catatan sebenarnya; bukan hanya perubahan warna badge.
-
-## 5. Screenshot dokumentasi
-
-Upload ke `jobdesc/Portal-Developer/images/03-admin/06-environments/`. Nama file di bawah harus sama persis:
-
-![Gambar 1 — Environments](../../images/03-admin/06-environments/01-environments-overview.png)
-
-*Gambar 1. Environments — environments overview.*
-
-![Gambar 2 — Environments](../../images/03-admin/06-environments/02-environments-filters.png)
-
-*Gambar 2. Environments — environments filters.*
-
-![Gambar 3 — Environments](../../images/03-admin/06-environments/03-environments-actions.png)
-
-*Gambar 3. Environments — environments actions.*
-
-![Gambar 4 — Environments](../../images/03-admin/06-environments/04-environment-details.png)
-
-*Gambar 4. Environments — environment details.*
-
-### Screenshot tambahan
-
-- **05-create-lab-modal.png**
-
-  ![05-create-lab-modal.png](../../images/03-admin/06-environments/05-create-lab-modal.png)
-
-- **06-create-admin-pair.png**
-
-  ![06-create-admin-pair.png](../../images/03-admin/06-environments/06-create-admin-pair.png)
-
-- **07-create-student-lab.png**
-
-  ![07-create-student-lab.png](../../images/03-admin/06-environments/07-create-student-lab.png)
-
-- **08-student-pair-runtime-actions.png**
-
-  ![08-student-pair-runtime-actions.png](../../images/03-admin/06-environments/08-student-pair-runtime-actions.png)
-
-- **09-admin-reset-confirmation.png**
-
-  ![09-admin-reset-confirmation.png](../../images/03-admin/06-environments/09-admin-reset-confirmation.png)
-
-- **10-environments-status-runtime.png**
-
-  ![10-environments-status-runtime.png](../../images/03-admin/06-environments/10-environments-status-runtime.png)
-
-- **11-admin-student-pair-grouping.png**
-
-  ![11-admin-student-pair-grouping.png](../../images/03-admin/06-environments/11-admin-student-pair-grouping.png)
-
-- **12-delete-pair-confirmation.png**
-
-  ![12-delete-pair-confirmation.png](../../images/03-admin/06-environments/12-delete-pair-confirmation.png)
 
 ## 6. Pengujian dan evaluasi
 

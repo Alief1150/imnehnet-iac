@@ -13,6 +13,13 @@ Modul dibuat dengan **Filament/Livewire PHP** untuk state, pengambilan data, oto
 
 ## 2. Penjelasan Fungsi Halaman dan Implementasi Kode
 
+**Bukti tampilan — infrastructure overview**
+
+![Gambar 1 — Infrastructure](../../images/03-admin/03-infrastructure/01-infrastructure-overview.png)
+
+<sub>File: `01-infrastructure-overview.png` · gambaran umum halaman; gambar ditampilkan jika sudah diunggah.</sub>
+
+
 ### 2.1 Ringkasan Status Infrastruktur
 
 <sub>Implementasi: `Infrastructure.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Infrastructure.php#L54-L66)</sub>
@@ -41,6 +48,13 @@ Modul dibuat dengan **Filament/Livewire PHP** untuk state, pengambilan data, oto
 - **Ringkasan Health Host, VM dan Layanan** — `statusSummary()` membaca ringkasan health infrastruktur dari service, bukan membentuk status perangkat melalui asumsi UI. <sub>[Source lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Infrastructure.php)</sub>
 
 ### 2.2 Topologi Host dan VM
+
+**Bukti tampilan — host topology**
+
+![Gambar 2 — Infrastructure](../../images/03-admin/03-infrastructure/02-host-topology.png)
+
+<sub>File: `02-host-topology.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
+
 
 <sub>Implementasi: `Infrastructure.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Infrastructure.php#L70-L82)</sub>
 
@@ -94,6 +108,13 @@ Modul dibuat dengan **Filament/Livewire PHP** untuk state, pengambilan data, oto
 
 ### 2.4 Network Segments
 
+**Bukti tampilan — network segments**
+
+![Gambar 3 — Infrastructure](../../images/03-admin/03-infrastructure/03-network-segments.png)
+
+<sub>File: `03-network-segments.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
+
+
 <sub>Implementasi: `infrastructure.blade.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/infrastructure.blade.php#L62-L74)</sub>
 
 ```blade
@@ -118,6 +139,13 @@ Modul dibuat dengan **Filament/Livewire PHP** untuk state, pengambilan data, oto
 **Fungsi dan alasan:** Blade mengulang data untuk kartu plane. Elemen Blade bertanggung jawab menampilkan UI atau mengirim event ke method Livewire; keputusan akses dan efek sistem tetap berada di PHP.
 
 ### 2.5 Provisioning Stack
+
+**Bukti tampilan — provisioning stack**
+
+![05-provisioning-stack.png](../../images/03-admin/03-infrastructure/05-provisioning-stack.png)
+
+<sub>File: `05-provisioning-stack.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
+
 
 <sub>Implementasi: `infrastructure.blade.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/infrastructure.blade.php#L392-L404)</sub>
 
@@ -145,6 +173,13 @@ Modul dibuat dengan **Filament/Livewire PHP** untuk state, pengambilan data, oto
 - **Kontrol Refresh dan Aksi Infrastruktur** — `getHeaderActions()` menentukan interaksi pada bagian atas panel; cek handler serta dampak sebelum pengujian. <sub>[Source lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Infrastructure.php)</sub>
 
 ### 2.6 Service Probes dan Health Infrastruktur
+
+**Bukti tampilan — service probes**
+
+![Gambar 4 — Infrastructure](../../images/03-admin/03-infrastructure/04-service-probes.png)
+
+<sub>File: `04-service-probes.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
+
 
 <sub>Implementasi: `InfrastructureStatusService.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Services/InfrastructureStatusService.php#L25-L37)</sub>
 
@@ -177,32 +212,6 @@ Modul dibuat dengan **Filament/Livewire PHP** untuk state, pengambilan data, oto
 2. Halaman Filament memuat data yang diperlukan dari service atau model.
 3. Blade menampilkan nilai/status; tombol dan filter mengirim event Livewire jika tersedia.
 4. Server memverifikasi permintaan dan mengembalikan hasil; status operasi harus diperiksa melalui data aktual.
-
-## 4. Screenshot yang dibutuhkan
-
-Upload ke folder `jobdesc/Portal-Developer/images/03-admin/03-infrastructure/`:
-
-![Gambar 1 — Infrastructure](../../images/03-admin/03-infrastructure/01-infrastructure-overview.png)
-
-*Gambar 1. Infrastructure: infrastructure overview.*
-
-![Gambar 2 — Infrastructure](../../images/03-admin/03-infrastructure/02-host-topology.png)
-
-*Gambar 2. Infrastructure: host topology.*
-
-![Gambar 3 — Infrastructure](../../images/03-admin/03-infrastructure/03-network-segments.png)
-
-*Gambar 3. Infrastructure: network segments.*
-
-![Gambar 4 — Infrastructure](../../images/03-admin/03-infrastructure/04-service-probes.png)
-
-*Gambar 4. Infrastructure: service probes.*
-
-### Screenshot tambahan
-
-- **05-provisioning-stack.png**
-
-  ![05-provisioning-stack.png](../../images/03-admin/03-infrastructure/05-provisioning-stack.png)
 
 ## 5. Pengujian dan batasan
 

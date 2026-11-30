@@ -13,7 +13,21 @@ Modul dibuat dengan **Filament/Livewire PHP** untuk state, pengambilan data, oto
 
 ## 2. Penjelasan Fungsi Halaman dan Implementasi Kode
 
+**Bukti tampilan — terminal overview**
+
+![Gambar 1 — Terminal](../../images/03-admin/02-terminal/01-terminal-overview.png)
+
+<sub>File: `01-terminal-overview.png` · gambaran umum halaman; gambar ditampilkan jika sudah diunggah.</sub>
+
+
 ### 2.1 Pemilihan Target Terminal
+
+**Bukti tampilan — terminal target**
+
+![Gambar 2 — Terminal](../../images/03-admin/02-terminal/02-terminal-target.png)
+
+<sub>File: `02-terminal-target.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
+
 
 <sub>Implementasi: `Terminal.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Terminal.php#L67-L79)</sub>
 
@@ -68,6 +82,19 @@ Modul dibuat dengan **Filament/Livewire PHP** untuk state, pengambilan data, oto
 - **Daftar Target yang Dapat Diakses Admin** — `adminTargets()` menyusun daftar target; pilihan target harus mengikuti kepemilikan dan kebijakan panel. <sub>[Source lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Terminal.php)</sub>
 
 ### 2.3 Status Sesi dan Embedded Terminal
+
+**Bukti tampilan — terminal session**
+
+![Gambar 3 — Terminal](../../images/03-admin/02-terminal/03-terminal-session.png)
+
+<sub>File: `03-terminal-session.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
+
+**Bukti tampilan — terminal status**
+
+![Gambar 4 — Terminal](../../images/03-admin/02-terminal/04-terminal-status.png)
+
+<sub>File: `04-terminal-status.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
+
 
 <sub>Implementasi: `terminal-admin.blade.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/terminal-admin.blade.php#L95-L107)</sub>
 
@@ -351,26 +378,6 @@ Tombol **Open shell** tidak sama dengan tautan **Open Terminal Fullscreen**. Tom
 
 
 **Cara membaca interaksi:** atribut `wire:click` menjalankan method komponen Livewire melalui request server; `wire:model` mengikat input dan properti; `wire:loading` hanya mencerminkan request masih diproses. Jika terjadi error, status aktual harus mengikuti respons backend, bukan hanya perubahan tampilan.
-
-## 4. Screenshot yang dibutuhkan
-
-Upload ke folder `jobdesc/Portal-Developer/images/03-admin/02-terminal/`:
-
-![Gambar 1 — Terminal](../../images/03-admin/02-terminal/01-terminal-overview.png)
-
-*Gambar 1. Terminal: terminal overview.*
-
-![Gambar 2 — Terminal](../../images/03-admin/02-terminal/02-terminal-target.png)
-
-*Gambar 2. Terminal: terminal target.*
-
-![Gambar 3 — Terminal](../../images/03-admin/02-terminal/03-terminal-session.png)
-
-*Gambar 3. Terminal: terminal session.*
-
-![Gambar 4 — Terminal](../../images/03-admin/02-terminal/04-terminal-status.png)
-
-*Gambar 4. Terminal: terminal status.*
 
 ## 5. Pengujian dan batasan
 

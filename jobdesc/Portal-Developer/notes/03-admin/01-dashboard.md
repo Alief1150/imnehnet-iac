@@ -125,7 +125,21 @@ Contohnya, key `'totalUsers'` membuat variabel `$totalUsers` tersedia pada file 
 
 ## 5. Tampilan Dashboard: KPI, Grafik Aktivitas dan Course Status
 
+**Bukti tampilan — dashboard overview**
+
+![Gambar 1 — Dashboard Admin keseluruhan](../../images/03-admin/01-dashboard/01-dashboard-overview.png)
+
+<sub>File: `01-dashboard-overview.png` · gambaran umum halaman; gambar ditampilkan jika sudah diunggah.</sub>
+
+
 ### 5.1 Kartu Running Containers
+
+**Bukti tampilan — kpi cards**
+
+![Gambar 2 — Kartu KPI](../../images/03-admin/01-dashboard/02-kpi-cards.png)
+
+<sub>File: `02-kpi-cards.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
+
 
 ```blade
 {{-- Kartu KPI menggunakan class layout dari stylesheet aplikasi. --}}
@@ -164,6 +178,13 @@ Kartu **Total Users** menampilkan `number_format($totalUsers)`. Di bagian bawah,
 - **Kontrol Aksi Dashboard** — `getHeaderActions()` mendefinisikan kontrol bagian atas, bila aktif; cek callback dan kebijakan akses sebelum menyatakan aksi berhasil. <sub>[Source lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Dashboard.php)</sub>
 
 ### 5.3 Grafik Lab Activity dan filter periode
+
+**Bukti tampilan — lab activity**
+
+![Gambar 3 — Grafik aktivitas lab](../../images/03-admin/01-dashboard/03-lab-activity.png)
+
+<sub>File: `03-lab-activity.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
+
 
 ```blade
 {{-- wire:model.live menyinkronkan pilihan periode ke properti
@@ -204,6 +225,13 @@ Kartu **Total Users** menampilkan `number_format($totalUsers)`. Di bagian bawah,
 - **Susunan Widget Header Dashboard** — `getHeaderWidgets()` dan `getFooterWidgets()` menentukan penempatan widget; data dapat memiliki waktu pembaruan yang berbeda. <sub>[Source lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Dashboard.php)</sub>
 
 ### 5.4 Course Status
+
+**Bukti tampilan — course status**
+
+![Gambar 4 — Course Status](../../images/03-admin/01-dashboard/04-course-status.png)
+
+<sub>File: `04-course-status.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
+
 
 Kartu **Course Status** mengambil array dari method `courseProgress()`, dengan empat nilai: `completed`, `inProgress`, `notStarted`, dan `total`. Grafik menggunakan `window.createImnehnetCourseChart()`. Method menghitung status **berdasarkan mahasiswa**, bukan jumlah semua percobaan lab: pengguna dianggap completed jika minimal satu sesinya selesai, in progress jika memiliki sesi tanpa completed, dan not started jika belum memiliki sesi terkait course.
 
@@ -261,6 +289,13 @@ Kartu **Course Status** mengambil array dari method `courseProgress()`, dengan e
 **Logika:** `@js(...)` mengirim array kategori untuk grafik, sementara `$courseProgress['total']` menjadi total pembanding. `wire:ignore` menjaga agar elemen grafik tidak rusak saat Livewire memperbarui komponen.
 
 ### 5.5 Recent Activity
+
+**Bukti tampilan — recent activity**
+
+![Gambar 5 — Recent Activity](../../images/03-admin/01-dashboard/05-recent-activity.png)
+
+<sub>File: `05-recent-activity.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
+
 
 ```php
 // Bagian query pada getViewData().
@@ -360,30 +395,6 @@ Cuplikan berikut dibaca dari source pada branch `main`; baris pertama adalah kom
 **[Buka kode asli — app/Filament/Widgets/AdminDashboardOverview.php (L265–L313)](https://github.com/Alief1150/imnehnet-iac/blob/b3370b58f5cda76e6b982cc788a1cf42ef75ecdf/webportal/app/Filament/Widgets/AdminDashboardOverview.php#L265-L313)**
 
 **Penjelasan teknis:** `InfrastructureStatusService::summary()` menyediakan status pemeriksaan infrastruktur. Logika PHP menetapkan **Offline** saat layanan inti offline, **Critical** untuk setidaknya dua masalah inti, **Healthy** jika tidak ada unhealthy/unknown, **Unknown** saat hasil tidak memadai, dan **Degraded** untuk kondisi penurunan yang tersisa. Ini **lima label status**, bukan empat; jangan mempertahankan narasi skor persentase sebagai indikator utama.
-
-## 7. Dokumentasi Screenshot
-
-Unggah screenshot ke folder `jobdesc/Portal-Developer/images/03-admin/01-dashboard/`. Lokasi gambar di bawah adalah placeholder dan akan tampil setelah file diunggah.
-
-![Gambar 1 — Dashboard Admin keseluruhan](../../images/03-admin/01-dashboard/01-dashboard-overview.png)
-
-*Gambar 1. Tampilan Admin Dashboard yang memperlihatkan ringkasan statistik dan tata letak halaman.*
-
-![Gambar 2 — Kartu KPI](../../images/03-admin/01-dashboard/02-kpi-cards.png)
-
-*Gambar 2. Kartu Running Containers, Total Users, dan System Health.*
-
-![Gambar 3 — Grafik aktivitas lab](../../images/03-admin/01-dashboard/03-lab-activity.png)
-
-*Gambar 3. Grafik Lab Activity dan filter pilihan periode 7, 30, atau 90 hari.*
-
-![Gambar 4 — Course Status](../../images/03-admin/01-dashboard/04-course-status.png)
-
-*Gambar 4. Grafik progres Student pada course.*
-
-![Gambar 5 — Recent Activity](../../images/03-admin/01-dashboard/05-recent-activity.png)
-
-*Gambar 5. Tabel aktivitas terbaru beserta badge event, deskripsi, pelaku, dan waktu.*
 
 ## 8. Verifikasi dan Pengujian
 

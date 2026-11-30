@@ -16,6 +16,13 @@ Filament Resource/Page mendefinisikan data dan action di PHP; Blade (untuk halam
 
 ## 3. Penjelasan Fungsi Halaman dan Implementasi Kode
 
+**Bukti tampilan — users overview**
+
+![Gambar 1 — Users](../../images/03-admin/07-users/01-users-overview.png)
+
+<sub>File: `01-users-overview.png` · gambaran umum halaman; gambar ditampilkan jika sudah diunggah.</sub>
+
+
 ### 3.1 Resource Pengelolaan Akun Admin/Student
 
 <sub>Implementasi: `UserResource.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Users/UserResource.php#L22-L34)</sub>
@@ -70,6 +77,13 @@ Filament Resource/Page mendefinisikan data dan action di PHP; Blade (untuk halam
 
 ### 3.3 Filter Role dan Status Pengguna
 
+**Bukti tampilan — users filter**
+
+![Gambar 3 — Users](../../images/03-admin/07-users/03-users-filter.png)
+
+<sub>File: `03-users-filter.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
+
+
 <sub>Implementasi: `UsersTable.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Users/Tables/UsersTable.php#L67-L79)</sub>
 
 ```php
@@ -97,6 +111,19 @@ Filament Resource/Page mendefinisikan data dan action di PHP; Blade (untuk halam
 
 ### 3.4 Form Pembuatan atau Pengeditan User
 
+**Bukti tampilan — users detail edit**
+
+![Gambar 4 — Users](../../images/03-admin/07-users/04-users-detail-edit.png)
+
+<sub>File: `04-users-detail-edit.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
+
+**Bukti tampilan — users create**
+
+![05-users-create.png](../../images/03-admin/07-users/05-users-create.png)
+
+<sub>File: `05-users-create.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
+
+
 <sub>Implementasi: `UserForm.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Users/Schemas/UserForm.php#L21-L33)</sub>
 
 ```php
@@ -122,6 +149,13 @@ Filament Resource/Page mendefinisikan data dan action di PHP; Blade (untuk halam
 
 ### 3.5 Aksi Pengguna: View, Edit dan Delete
 
+**Bukti tampilan — users delete confirmation**
+
+![07-users-delete-confirmation.png](../../images/03-admin/07-users/07-users-delete-confirmation.png)
+
+<sub>File: `07-users-delete-confirmation.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
+
+
 <sub>Implementasi: `UsersTable.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Users/Tables/UsersTable.php#L109-L121)</sub>
 
 ```php
@@ -146,6 +180,19 @@ Filament Resource/Page mendefinisikan data dan action di PHP; Blade (untuk halam
 **Fungsi:** Hapus akun harus ditangani di sisi PHP, bukan hanya menghapus row. Deklarasi di PHP digunakan Filament/Livewire untuk data dan tindakan. Perhatikan validasi, callback, serta nilai status dari model/service saat menguji.
 
 ### 3.6 Status Presence, Last Seen dan Lab yang Dimiliki
+
+**Bukti tampilan — users presence last seen**
+
+![Gambar 2 — Users](../../images/03-admin/07-users/02-users-presence-last-seen.png)
+
+<sub>File: `02-users-presence-last-seen.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
+
+**Bukti tampilan — users environments summary**
+
+![06-users-environments-summary.png](../../images/03-admin/07-users/06-users-environments-summary.png)
+
+<sub>File: `06-users-environments-summary.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
+
 
 <sub>Implementasi: `UsersTable.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Users/Tables/UsersTable.php#L97-L109)</sub>
 
@@ -176,40 +223,6 @@ Filament Resource/Page mendefinisikan data dan action di PHP; Blade (untuk halam
 - **Tombol/aksi:** konfigurasi Filament `Action::make(...)` atau direktif Livewire memanggil callback/method, termasuk pemeriksaan izin dan kondisi record.
 - **Filter/state:** input atau select mengganti nilai state yang diproses pada query/method backend.
 - **Hasil:** keberhasilan proses harus diperiksa pada status dan catatan sebenarnya; bukan hanya perubahan warna badge.
-
-## 5. Screenshot dokumentasi
-
-Upload ke `jobdesc/Portal-Developer/images/03-admin/07-users/`. Nama file di bawah harus sama persis:
-
-![Gambar 1 — Users](../../images/03-admin/07-users/01-users-overview.png)
-
-*Gambar 1. Users — users overview.*
-
-![Gambar 2 — Users](../../images/03-admin/07-users/02-users-presence-last-seen.png)
-
-*Gambar 2. Users — users presence last seen.*
-
-![Gambar 3 — Users](../../images/03-admin/07-users/03-users-filter.png)
-
-*Gambar 3. Users — users filter.*
-
-![Gambar 4 — Users](../../images/03-admin/07-users/04-users-detail-edit.png)
-
-*Gambar 4. Users — users detail edit.*
-
-### Screenshot tambahan
-
-- **05-users-create.png**
-
-  ![05-users-create.png](../../images/03-admin/07-users/05-users-create.png)
-
-- **06-users-environments-summary.png**
-
-  ![06-users-environments-summary.png](../../images/03-admin/07-users/06-users-environments-summary.png)
-
-- **07-users-delete-confirmation.png**
-
-  ![07-users-delete-confirmation.png](../../images/03-admin/07-users/07-users-delete-confirmation.png)
 
 ## 6. Pengujian dan evaluasi
 

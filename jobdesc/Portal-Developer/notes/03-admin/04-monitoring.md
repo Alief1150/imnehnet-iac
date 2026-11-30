@@ -13,9 +13,23 @@ Modul dibuat dengan **Filament/Livewire PHP** untuk state, pengambilan data, oto
 
 ## 2. Implementasi berdasarkan komponen yang terlihat di halaman Monitoring
 
+**Bukti tampilan — monitoring overview**
+
+![Gambar 1 — Monitoring](../../images/03-admin/04-monitoring/01-monitoring-overview.png)
+
+<sub>File: `01-monitoring-overview.png` · gambaran umum halaman; gambar ditampilkan jika sudah diunggah.</sub>
+
+
 > Setiap judul berikut memakai nama fitur di web, bukan nama file PHP. Cuplikan kode berasal dari source repository; nama file, lokasi baris, dan link **kode lengkap** disajikan kecil di bawah pembahasan. Gambar untuk tiap komponen tersedia pada daftar screenshot berikutnya.
 
 ### 2.1 Physical Host IMNEHNET — CPU, RAM, Storage, Uptime, dan Storage/Swap Health
+
+**Bukti tampilan — physical host**
+
+![Gambar 2 — Monitoring](../../images/03-admin/04-monitoring/02-physical-host.png)
+
+<sub>File: `02-physical-host.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
+
 
 Kartu **Physical Host** menampilkan metrik CPU, memori, storage, status Online atau Telemetry Unavailable, serta detail uptime. Di bawahnya tersedia panel **Physical Storage & Swap Health** yang dapat diperluas. `physicalHost()` memanggil service metrik host, sedangkan `hostDetails()` memanggil service detail host. Variabel `$physicalHost` dan `$hostDetails` pada Blade mengontrol tampilan serta freshness; panel storage/swap tidak seharusnya dipisahkan dari pembahasan host fisik.
 
@@ -37,6 +51,13 @@ Kartu **Physical Host** menampilkan metrik CPU, memori, storage, status Online a
 <sub>Sumber kode asli: [Monitoring.php — data host](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Monitoring.php#L22) · [monitoring.blade.php — Physical Host](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/monitoring.blade.php#L126) · [monitoring.blade.php — Storage & Swap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/monitoring.blade.php#L268) · [MonitoringHostService.php](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Services/MonitoringHostService.php) · [MonitoringHostDetailsService.php](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Services/MonitoringHostDetailsService.php)</sub>
 
 ### 2.2 Virtual Machines — Tiga VM IAAS-MGMT, LAB-ENV, dan LAB-ATK
+
+**Bukti tampilan — vm metrics**
+
+![Gambar 3 — Monitoring](../../images/03-admin/04-monitoring/03-vm-metrics.png)
+
+<sub>File: `03-vm-metrics.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
+
 
 Bagian **Virtual Machines** berisi tiga kartu: Management Plane (IAAS-MGMT), Defender Plane (LAB-ENV), dan Attacker Plane (LAB-ATK). Setiap kartu menghitung CPU, Memory dan Storage berdasarkan sampel series dari Prometheus. `vmSeries()` tidak membuat data statis; ia mengambil dataset melalui `MonitoringVmSeriesService`. Indikator Fresh/No Data/Stale didasarkan pada nilai dan waktu sampel aktual.
 
@@ -61,6 +82,13 @@ Bagian **Virtual Machines** berisi tiga kartu: Management Plane (IAAS-MGMT), Def
 
 ### 2.3 Infrastructure Performance — Grafik CPU, Memory, dan Storage
 
+**Bukti tampilan — infrastructure performance**
+
+![06-infrastructure-performance.png](../../images/03-admin/04-monitoring/06-infrastructure-performance.png)
+
+<sub>File: `06-infrastructure-performance.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
+
+
 Grafik **Infrastructure Performance** memperlihatkan histori Prometheus (pada UI tercantum 30 menit) untuk IAAS-MGMT, LAB-ENV dan LAB-ATK. Pilihan CPU, Memory dan Storage adalah kontrol frontend untuk mengganti seri grafik, bukan perintah mengubah kapasitas VM. Data berasal dari `vmSeries()`, kemudian dipetakan oleh JavaScript/ApexCharts pada Blade.
 
 ```blade
@@ -80,6 +108,13 @@ Grafik **Infrastructure Performance** memperlihatkan histori Prometheus (pada UI
 <sub>Sumber kode asli: [monitoring.blade.php — kontrol grafik](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/monitoring.blade.php#L423) · [monitoring.blade.php — ApexCharts](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/monitoring.blade.php#L580) · [MonitoringVmSeriesService.php](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Services/MonitoringVmSeriesService.php)</sub>
 
 ### 2.4 Container State — Inventaris Incus dan Status Running/Stopped/Other
+
+**Bukti tampilan — container state**
+
+![05-container-state.png](../../images/03-admin/04-monitoring/05-container-state.png)
+
+<sub>File: `05-container-state.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
+
 
 **Container State** adalah grafik donat inventaris Incus dari LAB-ENV dan LAB-ATK, bukan metrik VM. Handler `containerInventory()` memanggil `IncusInventoryMonitoringService::summary()` untuk membaca snapshot cache. Proses pembaruan terpisah melalui CLI membaca daftar instance, mengelompokkan `running`, `stopped`, `other`, dan menghitung `total`. Snapshot dianggap stale setelah 180 detik; tampilan web tidak langsung menjalankan `incus list` pada setiap polling.
 
@@ -108,6 +143,13 @@ Grafik **Infrastructure Performance** memperlihatkan histori Prometheus (pada UI
 <sub>Sumber kode asli: [Monitoring.php — containerInventory](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Monitoring.php#L67) · [monitoring.blade.php — Container State](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/monitoring.blade.php#L444) · [IncusInventoryMonitoringService.php](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Services/IncusInventoryMonitoringService.php) · [RefreshIncusMonitoring.php](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Console/Commands/RefreshIncusMonitoring.php)</sub>
 
 ### 2.5 Telemetry Endpoints — Kesehatan Backend Monitoring
+
+**Bukti tampilan — telemetry endpoints**
+
+![Gambar 4 — Monitoring](../../images/03-admin/04-monitoring/04-telemetry-endpoints.png)
+
+<sub>File: `04-telemetry-endpoints.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
+
 
 Panel **Telemetry Endpoints** mengambil daftar target dari `backends()` (`MonitoringService::backends()`) dan hasil pengecekan dari `health()` (`InfrastructureStatusService::summary()`). Blade mencocokkan setiap `$backend['key']` dengan `$health` untuk menampilkan status dan informasi backend. Status health endpoint berbeda dari nilai CPU/RAM/Storage; autentikasi Wazuh atau backend yang belum dikonfigurasi dapat menyebabkan peringatan.
 
@@ -142,6 +184,13 @@ Panel **Telemetry Endpoints** mengambil daftar target dari `backends()` (`Monito
 
 ### 2.6 Live Data Integrity — Freshness, Timestamp, dan Ketersediaan Data
 
+**Bukti tampilan — live data integrity**
+
+![07-live-data-integrity.png](../../images/03-admin/04-monitoring/07-live-data-integrity.png)
+
+<sub>File: `07-live-data-integrity.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
+
+
 **Live Data Integrity** menyajikan waktu sampel dan kesehatan data secara terpisah untuk host, VM, dan inventaris container. Halaman menggunakan polling Livewire **10 detik**, tetapi data cache atau sampel Prometheus punya usia berbeda. `refreshedAt()` membaca waktu pemeriksaan health terbaru; `monitoring.blade.php` menghitung freshness serta menampilkan keadaan unavailable/stale daripada memperkirakan nilai yang tidak ada.
 
 ```php
@@ -173,40 +222,6 @@ Panel **Telemetry Endpoints** mengambil daftar target dari `backends()` (`Monito
 2. Halaman Filament memuat data yang diperlukan dari service atau model.
 3. Blade menampilkan nilai/status; tombol dan filter mengirim event Livewire jika tersedia.
 4. Server memverifikasi permintaan dan mengembalikan hasil; status operasi harus diperiksa melalui data aktual.
-
-## 4. Screenshot yang dibutuhkan
-
-Upload ke folder `jobdesc/Portal-Developer/images/03-admin/04-monitoring/`:
-
-![Gambar 1 — Monitoring](../../images/03-admin/04-monitoring/01-monitoring-overview.png)
-
-*Gambar 1. Monitoring: monitoring overview.*
-
-![Gambar 2 — Monitoring](../../images/03-admin/04-monitoring/02-physical-host.png)
-
-*Gambar 2. Monitoring: physical host.*
-
-![Gambar 3 — Monitoring](../../images/03-admin/04-monitoring/03-vm-metrics.png)
-
-*Gambar 3. Monitoring: vm metrics.*
-
-![Gambar 4 — Monitoring](../../images/03-admin/04-monitoring/04-telemetry-endpoints.png)
-
-*Gambar 4. Monitoring: telemetry endpoints.*
-
-### Screenshot tambahan
-
-- **05-container-state.png**
-
-  ![05-container-state.png](../../images/03-admin/04-monitoring/05-container-state.png)
-
-- **06-infrastructure-performance.png**
-
-  ![06-infrastructure-performance.png](../../images/03-admin/04-monitoring/06-infrastructure-performance.png)
-
-- **07-live-data-integrity.png**
-
-  ![07-live-data-integrity.png](../../images/03-admin/04-monitoring/07-live-data-integrity.png)
 
 ## 5. Pengujian dan batasan
 

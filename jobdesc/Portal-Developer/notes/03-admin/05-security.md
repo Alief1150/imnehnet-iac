@@ -16,7 +16,21 @@ Filament Resource/Page mendefinisikan data dan action di PHP; Blade (untuk halam
 
 ## 3. Penjelasan Fungsi Halaman dan Implementasi Kode
 
+**Bukti tampilan — security overview**
+
+![Gambar 1 — Security](../../images/03-admin/05-security/01-security-overview.png)
+
+<sub>File: `01-security-overview.png` · gambaran umum halaman; gambar ditampilkan jika sudah diunggah.</sub>
+
+
 ### 3.1 Ringkasan Kesehatan dan Telemetri Security
+
+**Bukti tampilan — security environment coverage**
+
+![05-security-environment-coverage.png](../../images/03-admin/05-security/05-security-environment-coverage.png)
+
+<sub>File: `05-security-environment-coverage.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
+
 
 <sub>Implementasi: `Security.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Security.php#L30-L42)</sub>
 
@@ -45,6 +59,19 @@ Filament Resource/Page mendefinisikan data dan action di PHP; Blade (untuk halam
 
 ### 3.2 Tren dan Grafik Security Alerts
 
+**Bukti tampilan — security alert trend**
+
+![Gambar 2 — Security](../../images/03-admin/05-security/02-security-alert-trend.png)
+
+<sub>File: `02-security-alert-trend.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
+
+**Bukti tampilan — security time range**
+
+![07-security-time-range.png](../../images/03-admin/05-security/07-security-time-range.png)
+
+<sub>File: `07-security-time-range.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
+
+
 <sub>Implementasi: `Security.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Security.php#L41-L53)</sub>
 
 ```php
@@ -72,6 +99,13 @@ Filament Resource/Page mendefinisikan data dan action di PHP; Blade (untuk halam
 - **Grafik Tren Security Alerts** — `alertTrend()` membentuk tren alert; hasil chart bergantung pada ketersediaan data backend. <sub>[Source lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Security.php)</sub>
 
 ### 3.3 Distribusi Severity dan Filter
+
+**Bukti tampilan — severity filter**
+
+![Gambar 3 — Security](../../images/03-admin/05-security/03-severity-filter.png)
+
+<sub>File: `03-severity-filter.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
+
 
 <sub>Implementasi: `Security.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Security.php#L51-L63)</sub>
 
@@ -135,6 +169,13 @@ Filament Resource/Page mendefinisikan data dan action di PHP; Blade (untuk halam
 
 ### 3.5 Integrasi Monitoring Keamanan
 
+**Bukti tampilan — security integrations**
+
+![Gambar 4 — Security](../../images/03-admin/05-security/04-security-integrations.png)
+
+<sub>File: `04-security-integrations.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
+
+
 <sub>Implementasi: `Security.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Security.php#L142-L154)</sub>
 
 ```php
@@ -161,6 +202,13 @@ Filament Resource/Page mendefinisikan data dan action di PHP; Blade (untuk halam
 - **Status Integrasi Security Monitoring** — `integrations()` memetakan health/status sumber keamanan dan konektor telemetri. <sub>[Source lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Security.php)</sub>
 
 ### 3.6 Daftar Alert dan Detail Kejadian
+
+**Bukti tampilan — recent security alerts**
+
+![06-recent-security-alerts.png](../../images/03-admin/05-security/06-recent-security-alerts.png)
+
+<sub>File: `06-recent-security-alerts.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
+
 
 <sub>Implementasi: `security.blade.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/security.blade.php#L270-L282)</sub>
 
@@ -217,40 +265,6 @@ Pemeriksaan terminal pada 30 November 2026 menunjukkan cron aktif, cache **FRESH
 
 
 **Cara membaca interaksi:** atribut `wire:click` menjalankan method komponen Livewire melalui request server; `wire:model` mengikat input dan properti; `wire:loading` hanya mencerminkan request masih diproses. Jika terjadi error, status aktual harus mengikuti respons backend, bukan hanya perubahan tampilan.
-
-## 5. Screenshot dokumentasi
-
-Upload ke `jobdesc/Portal-Developer/images/03-admin/05-security/`. Nama file di bawah harus sama persis:
-
-![Gambar 1 — Security](../../images/03-admin/05-security/01-security-overview.png)
-
-*Gambar 1. Security — security overview.*
-
-![Gambar 2 — Security](../../images/03-admin/05-security/02-security-alert-trend.png)
-
-*Gambar 2. Security — security alert trend.*
-
-![Gambar 3 — Security](../../images/03-admin/05-security/03-severity-filter.png)
-
-*Gambar 3. Security — severity filter.*
-
-![Gambar 4 — Security](../../images/03-admin/05-security/04-security-integrations.png)
-
-*Gambar 4. Security — security integrations.*
-
-### Screenshot tambahan
-
-- **05-security-environment-coverage.png**
-
-  ![05-security-environment-coverage.png](../../images/03-admin/05-security/05-security-environment-coverage.png)
-
-- **06-recent-security-alerts.png**
-
-  ![06-recent-security-alerts.png](../../images/03-admin/05-security/06-recent-security-alerts.png)
-
-- **07-security-time-range.png**
-
-  ![07-security-time-range.png](../../images/03-admin/05-security/07-security-time-range.png)
 
 ## 6. Pengujian dan evaluasi
 

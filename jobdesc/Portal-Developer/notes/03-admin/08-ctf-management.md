@@ -21,6 +21,13 @@ Panel Admin untuk memantau status Guided CTF mahasiswa, sesi current/history, co
 
 ## 3. Penjelasan Fungsi Halaman dan Implementasi Kode
 
+**Bukti tampilan — ctf management overview**
+
+![Gambar 1 — CTF Management](../../images/03-admin/08-ctf-management/01-ctf-management-overview.png)
+
+<sub>File: `01-ctf-management-overview.png` · gambaran umum halaman; gambar ditampilkan jika sudah diunggah.</sub>
+
+
 ### 3.1 Dashboard Pengelolaan CTF
 
 <sub>Implementasi: `CtfControlCenter.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/CtfControlCenter.php#L23-L35)</sub>
@@ -50,6 +57,19 @@ Panel Admin untuk memantau status Guided CTF mahasiswa, sesi current/history, co
 
 ### 3.2 Daftar Sesi Aktif dan Riwayat
 
+**Bukti tampilan — ctf current history**
+
+![Gambar 2 — CTF Management](../../images/03-admin/08-ctf-management/02-ctf-current-history.png)
+
+<sub>File: `02-ctf-current-history.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
+
+**Bukti tampilan — ctf history delete**
+
+![07-ctf-history-delete.png](../../images/03-admin/08-ctf-management/07-ctf-history-delete.png)
+
+<sub>File: `07-ctf-history-delete.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
+
+
 <sub>Implementasi: `CtfControlCenter.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/CtfControlCenter.php#L49-L61)</sub>
 
 ```php
@@ -77,6 +97,13 @@ Panel Admin untuk memantau status Guided CTF mahasiswa, sesi current/history, co
 
 ### 3.3 Inspektor Sesi dan Status Lab
 
+**Bukti tampilan — ctf session inspector**
+
+![Gambar 3 — CTF Management](../../images/03-admin/08-ctf-management/03-ctf-session-inspector.png)
+
+<sub>File: `03-ctf-session-inspector.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
+
+
 <sub>Implementasi: `CtfControlCenter.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/CtfControlCenter.php#L67-L79)</sub>
 
 ```php
@@ -103,6 +130,19 @@ Panel Admin untuk memantau status Guided CTF mahasiswa, sesi current/history, co
 - **Inspeksi Sesi CTF Mahasiswa** — `inspect()` memilih satu LabSession untuk diperiksa dan membuka panel inspector; data yang ditampilkan harus mengikuti user/session terpilih. <sub>[Source lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/CtfControlCenter.php)</sub>
 
 ### 3.4 Editor Course dan Objective
+
+**Bukti tampilan — ctf course objective**
+
+![Gambar 4 — CTF Management](../../images/03-admin/08-ctf-management/04-ctf-course-objective.png)
+
+<sub>File: `04-ctf-course-objective.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
+
+**Bukti tampilan — ctf edit course**
+
+![05-ctf-edit-course.png](../../images/03-admin/08-ctf-management/05-ctf-edit-course.png)
+
+<sub>File: `05-ctf-edit-course.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
+
 
 <sub>Implementasi: `ctf-control-center.blade.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/ctf-control-center.blade.php#L1-L13)</sub>
 
@@ -159,6 +199,13 @@ Panel Admin untuk memantau status Guided CTF mahasiswa, sesi current/history, co
 
 ### 3.6 Tampilan Form Pengelolaan Challenge
 
+**Bukti tampilan — ctf edit challenge**
+
+![06-ctf-edit-challenge.png](../../images/03-admin/08-ctf-management/06-ctf-edit-challenge.png)
+
+<sub>File: `06-ctf-edit-challenge.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
+
+
 <sub>Implementasi: `ctf-control-center.blade.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/ctf-control-center.blade.php#L36-L48)</sub>
 
 ```blade
@@ -181,40 +228,6 @@ Panel Admin untuk memantau status Guided CTF mahasiswa, sesi current/history, co
 <sub>Kode asli:</sub> [ctf-control-center.blade.php — baris 36–48](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/ctf-control-center.blade.php#L36-L48).
 
 **Pembahasan:** Search menggunakan debounce 500 ms agar permintaan tidak terlalu sering. Sintaks `wire:click` / `wire:model` / `wire:submit` mengirim aksi atau nilai input ke Livewire. Blade hanya menangani tampilan, bukan keputusan akses.
-
-## 4. Nama screenshot dan lokasi penyimpanan
-
-Folder: `jobdesc/Portal-Developer/images/03-admin/08-ctf-management/`
-
-![Gambar 1 — CTF Management](../../images/03-admin/08-ctf-management/01-ctf-management-overview.png)
-
-*Gambar 1. CTF Management — ctf management overview.*
-
-![Gambar 2 — CTF Management](../../images/03-admin/08-ctf-management/02-ctf-current-history.png)
-
-*Gambar 2. CTF Management — ctf current history.*
-
-![Gambar 3 — CTF Management](../../images/03-admin/08-ctf-management/03-ctf-session-inspector.png)
-
-*Gambar 3. CTF Management — ctf session inspector.*
-
-![Gambar 4 — CTF Management](../../images/03-admin/08-ctf-management/04-ctf-course-objective.png)
-
-*Gambar 4. CTF Management — ctf course objective.*
-
-### Screenshot tambahan
-
-- **05-ctf-edit-course.png**
-
-  ![05-ctf-edit-course.png](../../images/03-admin/08-ctf-management/05-ctf-edit-course.png)
-
-- **06-ctf-edit-challenge.png**
-
-  ![06-ctf-edit-challenge.png](../../images/03-admin/08-ctf-management/06-ctf-edit-challenge.png)
-
-- **07-ctf-history-delete.png**
-
-  ![07-ctf-history-delete.png](../../images/03-admin/08-ctf-management/07-ctf-history-delete.png)
 
 ## 5. Pemeriksaan dan pengujian
 
