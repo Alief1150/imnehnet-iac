@@ -286,3 +286,218 @@ Simpan pada `jobdesc/Portal-Developer/images/03-admin/05-security/`. Nama di baw
 ![ Time range keamanan ](../../images/03-admin/05-security/07-security-time-range.png)
 
 **Batasan:** Screenshot wajib berasal dari UI asli yang sesuai, bukan rekayasa; sensor data sensitif. Ketersediaan handler/source tidak otomatis membuktikan eksekusi end-to-end.
+
+
+---
+
+## Lampiran teknis: pembacaan kode PHP asli dan hubungan UI (30 November 2026)
+
+**Metodologi:** setiap cuplikan PHP di bawah disalin langsung dari sumber `main` pada saat audit. Cuplikan adalah awal method (bukan keseluruhan implementasi); tautan **kode asli lengkap** berada tepat setelah penjelasan dan di indeks terakhir. Jangan menyamakan temuan kode dengan hasil uji end-to-end.
+
+### 1. `selectedRange()` — mekanisme dan variabel
+
+`selectedRange()` mengendalikan window waktu untuk agregasi; perbandingan grafik harus memakai rentang setara.
+
+**Cuplikan awal kode asli:**
+
+```php
+
+    public function selectedRange(): string
+    {
+        return array_key_exists($this->range, SecurityDashboard::RANGES)
+            ? $this->range
+            : '24h';
+    }
+
+    /**
+     * @return array<string, array<string, mixed>>
+     */
+    public function kpis(): array
+    {
+```
+
+**[Buka implementasi method dan kode lengkap di GitHub](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Security.php#L133)**. Baca lanjutan body method untuk nilai return, dependency dan pengendalian error.
+
+### 2. `kpis()` — mekanisme dan variabel
+
+`kpis()` merangkum indikator keamanan dari service telemetri, bukan sekadar total UI.
+
+**Cuplikan awal kode asli:**
+
+```php
+     */
+    public function kpis(): array
+    {
+        return app(SecurityDashboard::class)->kpis(
+            $this->memoTelemetry(),
+            app(SecurityTelemetryCollector::class)->isolationHistory(),
+        );
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function alertTrend(): array
+```
+
+**[Buka implementasi method dan kode lengkap di GitHub](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Security.php#L143)**. Baca lanjutan body method untuk nilai return, dependency dan pengendalian error.
+
+### 3. `alertTrend()` — mekanisme dan variabel
+
+`alertTrend()` membentuk tren alert; hasil chart bergantung pada ketersediaan data backend.
+
+**Cuplikan awal kode asli:**
+
+```php
+     */
+    public function alertTrend(): array
+    {
+        $trend = $this->memoTelemetry()['trend'] ?? [];
+        $range = $this->selectedRange();
+
+        if ($range === '24h' || $range === '7d') {
+            $hours = $trend['hourly'] ?? $this->memoTelemetry()['alerts']['hourly'] ?? [];
+
+            if (is_array($hours) && $hours !== []) {
+                return app(SecurityDashboard::class)->chartRange($hours, $range);
+            }
+        }
+```
+
+**[Buka implementasi method dan kode lengkap di GitHub](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Security.php#L154)**. Baca lanjutan body method untuk nilai return, dependency dan pengendalian error.
+
+### 4. `severityDonut()` — mekanisme dan variabel
+
+`severityDonut()` merangkum distribusi severity; angka tidak boleh diasumsikan valid ketika data stale.
+
+**Cuplikan awal kode asli:**
+
+```php
+     */
+    public function severityDonut(): array
+    {
+        $telemetry = $this->memoTelemetry();
+
+        return app(SecurityDashboard::class)->donut($telemetry['alerts']['day'] ?? null);
+    }
+
+    /**
+     * The cards whose explanation is open.
+     *
+     * @var list<string>
+     */
+```
+
+**[Buka implementasi method dan kode lengkap di GitHub](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Security.php#L178)**. Baca lanjutan body method untuk nilai return, dependency dan pengendalian error.
+
+### 5. `toggleSev()` — mekanisme dan variabel
+
+`toggleSev()` mengubah filter severity pada state Livewire dan memengaruhi tampilan data alert.
+
+**Cuplikan awal kode asli:**
+
+```php
+
+    public function toggleSev(string $sev): void
+    {
+        if (! in_array($sev, ['low', 'medium', 'high'], true)) {
+            return;
+        }
+
+        $this->sev = $this->sev === $sev ? 'all' : $sev;
+    }
+
+    /**
+     * Newest event per reporter, newest first: one row always proves every
+     * plane is heard, where a global latest-N would drown in the noisiest one.
+```
+
+**[Buka implementasi method dan kode lengkap di GitHub](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Security.php#L219)**. Baca lanjutan body method untuk nilai return, dependency dan pengendalian error.
+
+### 6. `recentAlerts()` — mekanisme dan variabel
+
+`recentAlerts()` menyusun baris alert terbaru; sumber dan timestamp harus ditampilkan sesuai provider.
+
+**Cuplikan awal kode asli:**
+
+```php
+     */
+    public function recentAlerts(): array
+    {
+        $byAgent = $this->memoTelemetry()['alerts']['by_agent'] ?? null;
+
+        if (! is_array($byAgent) || $byAgent === []) {
+            return $this->memoTelemetry()['alerts']['recent'] ?? [];
+        }
+
+        $rows = [];
+
+        foreach ($byAgent as $name => $stats) {
+            $rows[] = [
+```
+
+**[Buka implementasi method dan kode lengkap di GitHub](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Security.php#L234)**. Baca lanjutan body method untuk nilai return, dependency dan pengendalian error.
+
+### 7. `integrations()` — mekanisme dan variabel
+
+`integrations()` memetakan health/status sumber keamanan dan konektor telemetri.
+
+**Cuplikan awal kode asli:**
+
+```php
+     */
+    public function integrations(): array
+    {
+        $wanted = ['grafana', 'wazuh_dashboard', 'wazuh_api'];
+
+        return array_values(array_filter(
+            app(MonitoringService::class)->backends(),
+            fn (array $backend): bool => in_array($backend['key'] ?? '', $wanted, true),
+        ));
+    }
+
+    /**
+     * @return array{at: int|null, stale: bool, errors: list<string>}
+```
+
+**[Buka implementasi method dan kode lengkap di GitHub](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Security.php#L274)**. Baca lanjutan body method untuk nilai return, dependency dan pengendalian error.
+
+### 8. `openAlerts()` — mekanisme dan variabel
+
+`openAlerts()` membuka explorer/modal alert; modal menggunakan halaman/pagination untuk navigasi.
+
+**Cuplikan awal kode asli:**
+
+```php
+
+    public function openAlerts(): void
+
+    {
+
+        $this->showAlerts = true;
+
+        $this->alertsPage = 1;
+
+    }
+
+
+
+```
+
+**[Buka implementasi method dan kode lengkap di GitHub](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Security.php#L46)**. Baca lanjutan body method untuk nilai return, dependency dan pengendalian error.
+
+### Alur antarlapisan dan validasi
+
+1. **Halaman PHP/Filament** memperoleh data atau menerima action dan memeriksa akses pada server.
+2. **Service/model** melakukan query atau operasi yang memang diperlukan; UI tidak boleh dianggap sumber kebenaran status.
+3. **Blade/Livewire atau widget** menampilkan data, binding aksi dan status loading; perhatikan bahwa refresh UI tidak selalu berarti refresh backend langsung.
+4. **Pembuktian fitur** memerlukan pemeriksaan output aktual dan screenshot; jangan memakai cuplikan metode sebagai bukti operasi sukses.
+
+### Tautan kode asli lengkap (bukan contoh ringkas)
+
+**File utama yang diaudit:** [`webportal/app/Filament/Pages/Security.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Security.php).
+
+- **[Buka kode asli lengkap: `webportal/resources/views/filament/pages/security.blade.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/security.blade.php)**
+- **[Buka kode asli lengkap: `webportal/app/Services/SecurityDashboard.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Services/SecurityDashboard.php)**
+- **[Buka kode asli lengkap: `webportal/app/Services/SecurityTelemetryCollector.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Services/SecurityTelemetryCollector.php)**
+

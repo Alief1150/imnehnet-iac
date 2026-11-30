@@ -471,3 +471,116 @@ Simpan pada `jobdesc/Portal-Developer/images/03-admin/01-dashboard/`. Nama di ba
 ![ Aktivitas terakhir ](../../images/03-admin/01-dashboard/05-recent-activity.png)
 
 **Batasan:** Screenshot wajib berasal dari UI asli yang sesuai, bukan rekayasa; sensor data sensitif. Ketersediaan handler/source tidak otomatis membuktikan eksekusi end-to-end.
+
+
+---
+
+## Lampiran teknis: pembacaan kode PHP asli dan hubungan UI (30 November 2026)
+
+**Metodologi:** setiap cuplikan PHP di bawah disalin langsung dari sumber `main` pada saat audit. Cuplikan adalah awal method (bukan keseluruhan implementasi); tautan **kode asli lengkap** berada tepat setelah penjelasan dan di indeks terakhir. Jangan menyamakan temuan kode dengan hasil uji end-to-end.
+
+### 1. `getWidgets()` — mekanisme dan variabel
+
+`getWidgets()` merakit kartu dan widget dari kelas Filament; kartu statistik bukan angka hardcoded di Markdown. Buka sumber setiap widget untuk query asli dan format nilai.
+
+**Cuplikan awal kode asli:**
+
+```php
+     */
+    public function getWidgets(): array
+    {
+        if (auth()->user()?->isAdmin() === true) {
+            return [
+                AdminDashboardOverview::class,
+            ];
+        }
+
+        return [
+            EnvironmentStatsOverview::class,
+            NeedsAttention::class,
+            RecentEnvironments::class,
+```
+
+**[Buka implementasi method dan kode lengkap di GitHub](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Dashboard.php#L40)**. Baca lanjutan body method untuk nilai return, dependency dan pengendalian error.
+
+### 2. `getHeaderActions()` — mekanisme dan variabel
+
+`getHeaderActions()` mendefinisikan kontrol bagian atas, bila aktif; cek callback dan kebijakan akses sebelum menyatakan aksi berhasil.
+
+**Cuplikan awal kode asli:**
+
+```php
+     */
+    protected function getHeaderActions(): array
+    {
+        // Paired labs are created exclusively through My Labs.
+        return [];
+    }
+
+    protected function getHeaderWidgets(): array
+    {
+        return [];
+    }
+
+    protected function getFooterWidgets(): array
+```
+
+**[Buka implementasi method dan kode lengkap di GitHub](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Dashboard.php#L58)**. Baca lanjutan body method untuk nilai return, dependency dan pengendalian error.
+
+### 3. `getHeaderWidgets()` — mekanisme dan variabel
+
+`getHeaderWidgets()` dan `getFooterWidgets()` menentukan penempatan widget; data dapat memiliki waktu pembaruan yang berbeda.
+
+**Cuplikan awal kode asli:**
+
+```php
+
+    protected function getHeaderWidgets(): array
+    {
+        return [];
+    }
+
+    protected function getFooterWidgets(): array
+    {
+        return [];
+    }
+}
+
+```
+
+**[Buka implementasi method dan kode lengkap di GitHub](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Dashboard.php#L64)**. Baca lanjutan body method untuk nilai return, dependency dan pengendalian error.
+
+### 4. `getFooterWidgets()` — mekanisme dan variabel
+
+undefined
+
+**Cuplikan awal kode asli:**
+
+```php
+
+    protected function getFooterWidgets(): array
+    {
+        return [];
+    }
+}
+
+```
+
+**[Buka implementasi method dan kode lengkap di GitHub](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Dashboard.php#L69)**. Baca lanjutan body method untuk nilai return, dependency dan pengendalian error.
+
+### Alur antarlapisan dan validasi
+
+1. **Halaman PHP/Filament** memperoleh data atau menerima action dan memeriksa akses pada server.
+2. **Service/model** melakukan query atau operasi yang memang diperlukan; UI tidak boleh dianggap sumber kebenaran status.
+3. **Blade/Livewire atau widget** menampilkan data, binding aksi dan status loading; perhatikan bahwa refresh UI tidak selalu berarti refresh backend langsung.
+4. **Pembuktian fitur** memerlukan pemeriksaan output aktual dan screenshot; jangan memakai cuplikan metode sebagai bukti operasi sukses.
+
+### Tautan kode asli lengkap (bukan contoh ringkas)
+
+**File utama yang diaudit:** [`webportal/app/Filament/Pages/Dashboard.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Dashboard.php).
+
+- **[Buka kode asli lengkap: `webportal/app/Filament/Widgets/AdminDashboardOverview.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Widgets/AdminDashboardOverview.php)**
+- **[Buka kode asli lengkap: `webportal/app/Filament/Widgets/EnvironmentStatsOverview.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Widgets/EnvironmentStatsOverview.php)**
+- **[Buka kode asli lengkap: `webportal/app/Filament/Widgets/NeedsAttention.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Widgets/NeedsAttention.php)**
+- **[Buka kode asli lengkap: `webportal/app/Filament/Widgets/RecentEnvironments.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Widgets/RecentEnvironments.php)**
+

@@ -425,3 +425,146 @@ Simpan pada `jobdesc/Portal-Developer/images/03-admin/02-terminal/`. Nama di baw
 ![ Status sesi ](../../images/03-admin/02-terminal/04-terminal-status.png)
 
 **Batasan:** Screenshot wajib berasal dari UI asli yang sesuai, bukan rekayasa; sensor data sensitif. Ketersediaan handler/source tidak otomatis membuktikan eksekusi end-to-end.
+
+
+---
+
+## Lampiran teknis: pembacaan kode PHP asli dan hubungan UI (30 November 2026)
+
+**Metodologi:** setiap cuplikan PHP di bawah disalin langsung dari sumber `main` pada saat audit. Cuplikan adalah awal method (bukan keseluruhan implementasi); tautan **kode asli lengkap** berada tepat setelah penjelasan dan di indeks terakhir. Jangan menyamakan temuan kode dengan hasil uji end-to-end.
+
+### 1. `selectAdminTarget()` — mekanisme dan variabel
+
+`selectAdminTarget()` menentukan environment tujuan berdasarkan state pilihan, bukan shell bebas ke seluruh host.
+
+**Cuplikan awal kode asli:**
+
+```php
+
+    public function selectAdminTarget(mixed $target): void
+    {
+        if (! auth()->user()?->canOperateInfrastructure()) {
+            abort(403);
+        }
+
+        $allowed = collect($this->adminTargets())->pluck('key');
+
+        // Refused, not fatal: a caller reaching this with anything but a declared
+        // key is lost, and a 500 would not tell them which keys exist.
+        if (! is_string($target) || ! $allowed->contains($target)) {
+            abort(404);
+```
+
+**[Buka implementasi method dan kode lengkap di GitHub](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Terminal.php#L501)**. Baca lanjutan body method untuk nilai return, dependency dan pengendalian error.
+
+### 2. `openAdminSession()` — mekanisme dan variabel
+
+`openAdminSession()` adalah pintu operasi terminal; terminal perlu otorisasi dan sesi yang dapat dibuka sebelum URL/embed diberikan.
+
+**Cuplikan awal kode asli:**
+
+```php
+     */
+    public function openAdminSession(): void
+    {
+        $this->openAdminSessionOn($this->selectedAdminTarget);
+    }
+
+    /**
+     * Open a shell on the named node, selecting it first.
+     *
+     * One click instead of select-then-open, so a shell never depends on an
+     * earlier selection round trip having applied. The selection is set before
+     * the shell exists: if the open fails, the panel shows that node with no
+     * session and the reason, rather than some other node.
+```
+
+**[Buka implementasi method dan kode lengkap di GitHub](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Terminal.php#L78)**. Baca lanjutan body method untuk nilai return, dependency dan pengendalian error.
+
+### 3. `closeAdminSession()` — mekanisme dan variabel
+
+`closeAdminSession()` mengakhiri sesi yang tercatat; closing UI tidak identik dengan menghentikan container.
+
+**Cuplikan awal kode asli:**
+
+```php
+     */
+    public function closeAdminSession(): void
+    {
+        $session = $this->adminSession();
+
+        if ($session === null) {
+            return;
+        }
+
+        app(AdminTerminalService::class)->close($session);
+        $this->forgetEmbedTicket($session);
+
+        Notification::make()
+```
+
+**[Buka implementasi method dan kode lengkap di GitHub](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Terminal.php#L148)**. Baca lanjutan body method untuk nilai return, dependency dan pengendalian error.
+
+### 4. `adminTargets()` — mekanisme dan variabel
+
+`adminTargets()` menyusun daftar target; pilihan target harus mengikuti kepemilikan dan kebijakan panel.
+
+**Cuplikan awal kode asli:**
+
+```php
+     */
+    public function adminTargets(): array
+    {
+        $fallback = collect([
+            ['key' => 'iaas-mgmt', 'name' => 'IAAS-MGMT', 'role' => 'Management Plane'],
+            ['key' => 'lab-env', 'name' => 'LAB-ENV', 'role' => 'Lab Compute'],
+            ['key' => 'lab-atk', 'name' => 'LAB-ATK', 'role' => 'Attacker Plane'],
+        ]);
+
+        try {
+            $hosts = collect(app(InfrastructureTopologyService::class)->topology()['hosts'] ?? []);
+
+            return $fallback->map(function (array $target) use ($hosts): array {
+```
+
+**[Buka implementasi method dan kode lengkap di GitHub](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Terminal.php#L463)**. Baca lanjutan body method untuk nilai return, dependency dan pengendalian error.
+
+### 5. `statusFor()` — mekanisme dan variabel
+
+`statusFor()` mengembalikan indikator status untuk terminal/environment terkait.
+
+**Cuplikan awal kode asli:**
+
+```php
+     */
+    public function statusFor(LabEnvironment $environment): array
+    {
+        $service = app(TerminalService::class);
+
+        if (! $environment->terminal_enabled && ! $this->isSandboxVictim($environment)) {
+            return $this->state(
+                'terminal_disabled',
+                'NOT CONFIGURED',
+                'neutral',
+                'This environment has the terminal switched off.',
+            );
+        }
+```
+
+**[Buka implementasi method dan kode lengkap di GitHub](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Terminal.php#L764)**. Baca lanjutan body method untuk nilai return, dependency dan pengendalian error.
+
+### Alur antarlapisan dan validasi
+
+1. **Halaman PHP/Filament** memperoleh data atau menerima action dan memeriksa akses pada server.
+2. **Service/model** melakukan query atau operasi yang memang diperlukan; UI tidak boleh dianggap sumber kebenaran status.
+3. **Blade/Livewire atau widget** menampilkan data, binding aksi dan status loading; perhatikan bahwa refresh UI tidak selalu berarti refresh backend langsung.
+4. **Pembuktian fitur** memerlukan pemeriksaan output aktual dan screenshot; jangan memakai cuplikan metode sebagai bukti operasi sukses.
+
+### Tautan kode asli lengkap (bukan contoh ringkas)
+
+**File utama yang diaudit:** [`webportal/app/Filament/Pages/Terminal.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Terminal.php).
+
+- **[Buka kode asli lengkap: `webportal/resources/views/filament/pages/terminal-admin.blade.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/terminal-admin.blade.php)**
+- **[Buka kode asli lengkap: `webportal/app/Services/Terminal/AdminTerminalService.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Services/Terminal/AdminTerminalService.php)**
+- **[Buka kode asli lengkap: `webportal/app/Services/TerminalService.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Services/TerminalService.php)**
+

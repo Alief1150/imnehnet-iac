@@ -255,3 +255,122 @@ Simpan pada `jobdesc/Portal-Developer/images/03-admin/03-infrastructure/`. Nama 
 ![ Provisioning Stack ](../../images/03-admin/03-infrastructure/05-provisioning-stack.png)
 
 **Batasan:** Screenshot wajib berasal dari UI asli yang sesuai, bukan rekayasa; sensor data sensitif. Ketersediaan handler/source tidak otomatis membuktikan eksekusi end-to-end.
+
+
+---
+
+## Lampiran teknis: pembacaan kode PHP asli dan hubungan UI (30 November 2026)
+
+**Metodologi:** setiap cuplikan PHP di bawah disalin langsung dari sumber `main` pada saat audit. Cuplikan adalah awal method (bukan keseluruhan implementasi); tautan **kode asli lengkap** berada tepat setelah penjelasan dan di indeks terakhir. Jangan menyamakan temuan kode dengan hasil uji end-to-end.
+
+### 1. `statusSummary()` — mekanisme dan variabel
+
+`statusSummary()` membaca ringkasan health infrastruktur dari service, bukan membentuk status perangkat melalui asumsi UI.
+
+**Cuplikan awal kode asli:**
+
+```php
+     */
+    public function statusSummary(): array
+    {
+        return app(InfrastructureStatusService::class)->summary();
+    }
+
+    /**
+     * The planes, hosts, network segments and provisioning stack.
+     *
+     * Collected here rather than passed to the view as data so that the service stays the
+     * only place that knows how any of it is measured. The template holds no constants:
+     * a page whose job is to describe this installation must not carry its own
+     * description of it as a literal, because the installation changes and the literal
+```
+
+**[Buka implementasi method dan kode lengkap di GitHub](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Infrastructure.php#L55)**. Baca lanjutan body method untuk nilai return, dependency dan pengendalian error.
+
+### 2. `topology()` — mekanisme dan variabel
+
+`topology()` memasok data topologi yang divisualisasikan Blade: hubungan host, VM dan segmen perlu sesuai service.
+
+**Cuplikan awal kode asli:**
+
+```php
+     */
+    public function topology(): array
+    {
+        return app(InfrastructureTopologyService::class)->topology();
+    }
+
+    /**
+     * When the figures above were read.
+     *
+     * Stated rather than implied. A topology page with no timestamp reads as current even
+     * though it was assembled from probes that each have their own age, and an operator
+     * comparing a plane card to a `ping` needs to know which is older.
+     *
+```
+
+**[Buka implementasi method dan kode lengkap di GitHub](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Infrastructure.php#L71)**. Baca lanjutan body method untuk nilai return, dependency dan pengendalian error.
+
+### 3. `getHeaderActions()` — mekanisme dan variabel
+
+`getHeaderActions()` menentukan interaksi pada bagian atas panel; cek handler serta dampak sebelum pengujian.
+
+**Cuplikan awal kode asli:**
+
+```php
+     */
+    protected function getHeaderActions(): array
+    {
+        return [
+            Action::make('lastCollected')
+                ->label(fn (): string => 'Checked '.(
+                    \Illuminate\Support\Carbon::parse($this->topology()['collectedAt'] ?? null)
+                        ->diffForHumans()
+                ))
+                ->icon(Lucide::icon('clock'))
+                ->color('gray')
+                ->disabled(),
+        ];
+```
+
+**[Buka implementasi method dan kode lengkap di GitHub](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Infrastructure.php#L111)**. Baca lanjutan body method untuk nilai return, dependency dan pengendalian error.
+
+### 4. `canAccess()` — mekanisme dan variabel
+
+`canAccess()` adalah guard server-side dan tidak bisa digantikan dengan menyembunyikan tombol.
+
+**Cuplikan awal kode asli:**
+
+```php
+
+    public static function canAccess(): bool
+    {
+        return auth()->user()?->isAdmin() === true;
+    }
+
+    /**
+ * No header widget.
+     *
+     * There was one — InfrastructureHealthOverview — and it rendered a second, complete
+     * set of the same eleven probes directly above the page's own probe section. Two lists
+     * of the same facts, in two visual languages, on one screen.
+     *
+```
+
+**[Buka implementasi method dan kode lengkap di GitHub](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Infrastructure.php#L17)**. Baca lanjutan body method untuk nilai return, dependency dan pengendalian error.
+
+### Alur antarlapisan dan validasi
+
+1. **Halaman PHP/Filament** memperoleh data atau menerima action dan memeriksa akses pada server.
+2. **Service/model** melakukan query atau operasi yang memang diperlukan; UI tidak boleh dianggap sumber kebenaran status.
+3. **Blade/Livewire atau widget** menampilkan data, binding aksi dan status loading; perhatikan bahwa refresh UI tidak selalu berarti refresh backend langsung.
+4. **Pembuktian fitur** memerlukan pemeriksaan output aktual dan screenshot; jangan memakai cuplikan metode sebagai bukti operasi sukses.
+
+### Tautan kode asli lengkap (bukan contoh ringkas)
+
+**File utama yang diaudit:** [`webportal/app/Filament/Pages/Infrastructure.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Infrastructure.php).
+
+- **[Buka kode asli lengkap: `webportal/resources/views/filament/pages/infrastructure.blade.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/infrastructure.blade.php)**
+- **[Buka kode asli lengkap: `webportal/app/Services/InfrastructureStatusService.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Services/InfrastructureStatusService.php)**
+- **[Buka kode asli lengkap: `webportal/app/Services/InfrastructureTopologyService.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Services/InfrastructureTopologyService.php)**
+

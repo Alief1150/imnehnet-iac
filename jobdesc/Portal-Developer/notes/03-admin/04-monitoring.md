@@ -310,3 +310,198 @@ Refresh CLI menghitung status setiap instance dari `incus list <remote>: --forma
 | Live Data Integrity | Timestamp host, VM, inventaris, endpoint | Perhitungan freshness pada Blade + service di atas | `07-live-data-integrity.png` |
 
 **Penjelasan aksi:** Pilihan CPU/Memory/Storage pada grafik mengganti dataset yang ditampilkan; itu bukan perintah perubahan resource VM. Telemetry Endpoints dan Live Data Integrity menandai data unavailable/stale alih-alih mengarang nilai. Bukti screenshot sebaiknya menangkap seluruh section tanpa memotong judul dan satuan.
+
+
+---
+
+## Lampiran teknis: pembacaan kode PHP asli dan hubungan UI (30 November 2026)
+
+**Metodologi:** setiap cuplikan PHP di bawah disalin langsung dari sumber `main` pada saat audit. Cuplikan adalah awal method (bukan keseluruhan implementasi); tautan **kode asli lengkap** berada tepat setelah penjelasan dan di indeks terakhir. Jangan menyamakan temuan kode dengan hasil uji end-to-end.
+
+### 1. `physicalHost()` — mekanisme dan variabel
+
+`physicalHost()` mengembalikan pemakaian CPU, RAM dan Storage host fisik. Blade menampilkan bar, persentase, serta status data segar/tidak tersedia.
+
+**Cuplikan awal kode asli:**
+
+```php
+
+    public function physicalHost(): array
+
+    {
+
+        return app(\App\Services\MonitoringHostService::class)->summary();
+
+    }
+
+
+
+    public function resources(): array
+    {
+```
+
+**[Buka implementasi method dan kode lengkap di GitHub](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Monitoring.php#L27)**. Baca lanjutan body method untuk nilai return, dependency dan pengendalian error.
+
+### 2. `hostDetails()` — mekanisme dan variabel
+
+`hostDetails()` melengkapi kartu fisik dengan detail seperti uptime serta status storage/swap dari backend host.
+
+**Cuplikan awal kode asli:**
+
+```php
+     */
+    public function hostDetails(): array
+    {
+        return app(\App\Services\MonitoringHostDetailsService::class)->summary();
+    }
+
+    public function physicalHost(): array
+
+    {
+
+        return app(\App\Services\MonitoringHostService::class)->summary();
+
+    }
+```
+
+**[Buka implementasi method dan kode lengkap di GitHub](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Monitoring.php#L22)**. Baca lanjutan body method untuk nilai return, dependency dan pengendalian error.
+
+### 3. `vmSeries()` — mekanisme dan variabel
+
+`vmSeries()` menyuplai sampel tiga VM IAAS-MGMT, LAB-ENV dan LAB-ATK; kartu Virtual Machines dan grafik Infrastructure Performance mengambil data ini.
+
+**Cuplikan awal kode asli:**
+
+```php
+    /** @return array<string, mixed> */
+    public function vmSeries(): array
+    {
+        return app(MonitoringVmSeriesService::class)->series();
+    }
+
+    public function isPolling(): bool
+    {
+        return true;
+    }
+
+    public function refreshedAt(): ?Carbon
+    {
+```
+
+**[Buka implementasi method dan kode lengkap di GitHub](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Monitoring.php#L73)**. Baca lanjutan body method untuk nilai return, dependency dan pengendalian error.
+
+### 4. `containerInventory()` — mekanisme dan variabel
+
+`containerInventory()` mengambil ringkasan cached Incus untuk LAB-ENV/LAB-ATK. Source service menghitung Running/Stopped/Other, total, freshness, serta plane yang tersedia. Web **tidak** memanggil incus list langsung.
+
+**Cuplikan awal kode asli:**
+
+```php
+    /** @return array<string, mixed> */
+    public function containerInventory(): array
+    {
+        return app(IncusInventoryMonitoringService::class)->summary();
+    }
+
+    /** @return array<string, mixed> */
+    public function vmSeries(): array
+    {
+        return app(MonitoringVmSeriesService::class)->series();
+    }
+
+    public function isPolling(): bool
+```
+
+**[Buka implementasi method dan kode lengkap di GitHub](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Monitoring.php#L67)**. Baca lanjutan body method untuk nilai return, dependency dan pengendalian error.
+
+### 5. `backends()` — mekanisme dan variabel
+
+`backends()` menentukan daftar Telemetry Endpoints; tidak sama dengan metrics CPU/RAM dan tidak membuktikan target sehat tanpa probe.
+
+**Cuplikan awal kode asli:**
+
+```php
+     */
+    public function backends(): array
+    {
+        return app(MonitoringService::class)->backends();
+    }
+
+    /** @return array<string, mixed> */
+    public function containerInventory(): array
+    {
+        return app(IncusInventoryMonitoringService::class)->summary();
+    }
+
+    /** @return array<string, mixed> */
+```
+
+**[Buka implementasi method dan kode lengkap di GitHub](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Monitoring.php#L61)**. Baca lanjutan body method untuk nilai return, dependency dan pengendalian error.
+
+### 6. `health()` — mekanisme dan variabel
+
+`health()` membaca status probe backend dari InfrastructureStatusService; badge health terkait hasil pemeriksaan service.
+
+**Cuplikan awal kode asli:**
+
+```php
+     */
+    public function health(): array
+    {
+        return app(InfrastructureStatusService::class)->summary();
+    }
+
+    /**
+     * @return array<int, array<string, mixed>>
+     */
+    public function backends(): array
+    {
+        return app(MonitoringService::class)->backends();
+    }
+```
+
+**[Buka implementasi method dan kode lengkap di GitHub](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Monitoring.php#L53)**. Baca lanjutan body method untuk nilai return, dependency dan pengendalian error.
+
+### 7. `refreshedAt()` — mekanisme dan variabel
+
+`refreshedAt()` memilih waktu health check terbaru, dan harus dibedakan dari timestamp sampel VM, fisik, dan inventaris.
+
+**Cuplikan awal kode asli:**
+
+```php
+
+    public function refreshedAt(): ?Carbon
+    {
+        try {
+            $checked = collect($this->health())->max('checked_at');
+
+            return is_string($checked) ? Carbon::parse($checked) : null;
+        } catch (Throwable) {
+            return null;
+        }
+    }
+
+    public static function canAccess(): bool
+```
+
+**[Buka implementasi method dan kode lengkap di GitHub](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Monitoring.php#L83)**. Baca lanjutan body method untuk nilai return, dependency dan pengendalian error.
+
+### Alur antarlapisan dan validasi
+
+1. **Halaman PHP/Filament** memperoleh data atau menerima action dan memeriksa akses pada server.
+2. **Service/model** melakukan query atau operasi yang memang diperlukan; UI tidak boleh dianggap sumber kebenaran status.
+3. **Blade/Livewire atau widget** menampilkan data, binding aksi dan status loading; perhatikan bahwa refresh UI tidak selalu berarti refresh backend langsung.
+4. **Pembuktian fitur** memerlukan pemeriksaan output aktual dan screenshot; jangan memakai cuplikan metode sebagai bukti operasi sukses.
+
+### Tautan kode asli lengkap (bukan contoh ringkas)
+
+**File utama yang diaudit:** [`webportal/app/Filament/Pages/Monitoring.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Monitoring.php).
+
+- **[Buka kode asli lengkap: `webportal/resources/views/filament/pages/monitoring.blade.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/monitoring.blade.php)**
+- **[Buka kode asli lengkap: `webportal/app/Services/MonitoringHostService.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Services/MonitoringHostService.php)**
+- **[Buka kode asli lengkap: `webportal/app/Services/MonitoringHostDetailsService.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Services/MonitoringHostDetailsService.php)**
+- **[Buka kode asli lengkap: `webportal/app/Services/MonitoringVmSeriesService.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Services/MonitoringVmSeriesService.php)**
+- **[Buka kode asli lengkap: `webportal/app/Services/IncusInventoryMonitoringService.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Services/IncusInventoryMonitoringService.php)**
+- **[Buka kode asli lengkap: `webportal/app/Services/MonitoringService.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Services/MonitoringService.php)**
+- **[Buka kode asli lengkap: `webportal/app/Services/InfrastructureStatusService.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Services/InfrastructureStatusService.php)**
+
