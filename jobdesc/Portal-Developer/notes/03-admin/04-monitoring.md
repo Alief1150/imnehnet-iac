@@ -11,12 +11,19 @@ Admin Monitoring memperlihatkan telemetry host fisik, VM IAAS-MGMT/LAB-ENV/LAB-A
 
 Modul dibuat dengan **Filament/Livewire PHP** untuk state, pengambilan data, otorisasi dan aksi backend, serta **Blade** untuk presentasi dan interaksi `wire:click`/`wire:poll`. Kode di bawah merupakan baris dari source asli dengan **komentar tambahan untuk penjelasan**, bukan file lengkap yang dapat langsung ditempel.
 
-## 2. Kode penting: PHP, Blade, variabel dan alurnya
+## 2. Implementasi berdasarkan komponen yang terlihat di halaman Monitoring
 
-### 2.1 Monitoring.php
+> Setiap judul berikut memakai nama fitur di web, bukan nama file PHP. Cuplikan kode berasal dari source repository; nama file, lokasi baris, dan link **kode lengkap** disajikan kecil di bawah pembahasan. Gambar untuk tiap komponen tersedia pada daftar screenshot berikutnya.
+
+### 2.1 Physical Host IMNEHNET — CPU, RAM, Storage, Uptime, dan Storage/Swap Health
+
+Kartu **Physical Host** menampilkan metrik CPU, memori, storage, status Online atau Telemetry Unavailable, serta detail uptime. Di bawahnya tersedia panel **Physical Storage & Swap Health** yang dapat diperluas. `physicalHost()` memanggil service metrik host, sedangkan `hostDetails()` memanggil service detail host. Variabel `$physicalHost` dan `$hostDetails` pada Blade mengontrol tampilan serta freshness; panel storage/swap tidak seharusnya dipisahkan dari pembahasan host fisik.
 
 ```php
-// PENJELASAN: Data host fisik diperoleh dari service monitoring.
+    public function hostDetails(): array
+    {
+        return app(\App\Services\MonitoringHostDetailsService::class)->summary();
+    }
 
     public function physicalHost(): array
 
@@ -25,130 +32,140 @@ Modul dibuat dengan **Filament/Livewire PHP** untuk state, pengambilan data, oto
         return app(\App\Services\MonitoringHostService::class)->summary();
 
     }
-
-
-    public function resources(): array
-    {
 ```
 
-**Kode asli:** [Monitoring.php — baris 26–38](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Monitoring.php#L26-L38).
+<sub>Sumber kode asli: [Monitoring.php — data host](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Monitoring.php#L22) · [monitoring.blade.php — Physical Host](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/monitoring.blade.php#L126) · [monitoring.blade.php — Storage & Swap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/monitoring.blade.php#L268) · [MonitoringHostService.php](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Services/MonitoringHostService.php) · [MonitoringHostDetailsService.php](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Services/MonitoringHostDetailsService.php)</sub>
 
-**Fungsi dan alasan:** Data host fisik diperoleh dari service monitoring. Method/properti PHP memproses data di server. Nama variabel pada cuplikan perlu dibaca bersama class dan service yang dipanggil.
+### 2.2 Virtual Machines — Tiga VM IAAS-MGMT, LAB-ENV, dan LAB-ATK
 
-### 2.2 Monitoring.php
+Bagian **Virtual Machines** berisi tiga kartu: Management Plane (IAAS-MGMT), Defender Plane (LAB-ENV), dan Attacker Plane (LAB-ATK). Setiap kartu menghitung CPU, Memory dan Storage berdasarkan sampel series dari Prometheus. `vmSeries()` tidak membuat data statis; ia mengambil dataset melalui `MonitoringVmSeriesService`. Indikator Fresh/No Data/Stale didasarkan pada nilai dan waktu sampel aktual.
 
 ```php
-// PENJELASAN: Rangkaian metrik VM disiapkan untuk grafik.
     /** @return array<string, mixed> */
     public function vmSeries(): array
     {
         return app(MonitoringVmSeriesService::class)->series();
     }
-
-    public function isPolling(): bool
-    {
-        return true;
-    }
-
-    public function refreshedAt(): ?Carbon
-    {
 ```
 
-**Kode asli:** [Monitoring.php — baris 72–84](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Monitoring.php#L72-L84).
-
-**Fungsi dan alasan:** Rangkaian metrik VM disiapkan untuk grafik. Method/properti PHP memproses data di server. Nama variabel pada cuplikan perlu dibaca bersama class dan service yang dipanggil.
-
-### 2.3 monitoring.blade.php
-
 ```blade
-{{-- PENJELASAN: Blade menampung hasil method halaman PHP. --}}
-    @php
-        $resources = $this->resources();
-        $physicalHost = $this->physicalHost();
-        $hostDetails = $this->hostDetails();
-        $trends = $this->trends();
-        $inventory = $this->containerInventory();
-        $backends = $this->backends();
-        $health = $this->health();
-        $vmSeries = $this->vmSeries();
-        $metricNames = ['cpu' => 'Average CPU', 'memory' => 'Average Memory', 'storage' => 'Average Storage'];
-        $metricIcons = ['cpu' => 'cpu', 'memory' => 'memory-stick', 'storage' => 'hard-drive'];
-        $metricColors = ['cpu' => '#14b8a6', 'memory' => '#3b82f6', 'storage' => '#f59e0b'];
-        $statusTone = fn ($status) => match ($status) {
+        <section aria-label="Virtual Machines" class="space-y-2">
+            <div class="flex flex-wrap items-center gap-2"><h3 class="text-base font-semibold">Virtual Machines</h3><span class="text-xs text-base-content/60">3 monitored VMs · Prometheus</span></div>
+            <div class="grid grid-cols-1 gap-3 lg:grid-cols-3">
+                @foreach (['IAAS-MGMT' => 'Management plane', 'LAB-ENV' => 'Defender plane', 'LAB-ATK' => 'Attacker plane'] as $vmName => $vmRole)
+                    @php
+                        $vmLatest = [];
 ```
 
-**Kode asli:** [monitoring.blade.php — baris 2–14](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/monitoring.blade.php#L2-L14).
+<sub>Sumber kode asli: [Monitoring.php — vmSeries](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Monitoring.php#L73) · [monitoring.blade.php — Virtual Machines](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/monitoring.blade.php#L388) · [MonitoringVmSeriesService.php](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Services/MonitoringVmSeriesService.php)</sub>
 
-**Fungsi dan alasan:** Blade menampung hasil method halaman PHP. Elemen Blade bertanggung jawab menampilkan UI atau mengirim event ke method Livewire; keputusan akses dan efek sistem tetap berada di PHP.
+### 2.3 Infrastructure Performance — Grafik CPU, Memory, dan Storage
 
-### 2.4 monitoring.blade.php
-
-```blade
-{{-- PENJELASAN: Halaman meminta refresh Livewire 10 detik. --}}
-
-    <div wire:poll.10s class="space-y-4" data-im-monitoring>
-        @php
-            $hostSamples = collect(['cpu', 'memory', 'storage'])->map(fn ($key) => $physicalHost[$key]['sample_at'] ?? null)->filter(fn ($v) => is_numeric($v));
-            $lastHostSample = $hostSamples->isNotEmpty() ? (float) $hostSamples->min() : null;
-            $hostAge = $hostDetails['age_seconds'] ?? null;
-            $hostOnline = ($hostDetails['up'] ?? false) && collect(['cpu', 'memory', 'storage'])->every(fn ($key) => ($physicalHost[$key]['status'] ?? '') === 'live');
-        @endphp
-        <div data-monitor-v2-layout class="flex flex-wrap items-center justify-between gap-3">
-            <div>
-                <h2 class="text-xl font-semibold">Infrastructure Monitoring</h2>
-                <p class="mt-1 text-xs text-base-content/60">Near-real-time telemetry · physical host and 3 VMs · dashboard refresh 10s</p>
-            </div>
-```
-
-**Kode asli:** [monitoring.blade.php — baris 19–31](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/monitoring.blade.php#L19-L31).
-
-**Fungsi dan alasan:** Halaman meminta refresh Livewire 10 detik. Elemen Blade bertanggung jawab menampilkan UI atau mengirim event ke method Livewire; keputusan akses dan efek sistem tetap berada di PHP.
-
-### 2.5 monitoring.blade.php
+Grafik **Infrastructure Performance** memperlihatkan histori Prometheus (pada UI tercantum 30 menit) untuk IAAS-MGMT, LAB-ENV dan LAB-ATK. Pilihan CPU, Memory dan Storage adalah kontrol frontend untuk mengganti seri grafik, bukan perintah mengubah kapasitas VM. Data berasal dari `vmSeries()`, kemudian dipetakan oleh JavaScript/ApexCharts pada Blade.
 
 ```blade
-{{-- PENJELASAN: Tombol metrik CPU mengubah tampilan grafik frontend. --}}
+                    <div class="flex flex-wrap items-start justify-between gap-3">
+                        <div>
+                            <h3 class="card-title text-base">Infrastructure Performance</h3>
+                            <p class="text-xs text-base-content/60">30-minute Prometheus history · IAAS-MGMT, LAB-ENV, LAB-ATK</p>
+                        </div>
                         <div class="join" role="group" aria-label="Performance metric">
                             <button type="button" class="btn btn-sm join-item btn-primary" data-monitor-metric="cpu">CPU</button>
                             <button type="button" class="btn btn-sm join-item btn-soft" data-monitor-metric="memory">Memory</button>
                             <button type="button" class="btn btn-sm join-item btn-soft" data-monitor-metric="storage">Storage</button>
                         </div>
                     </div>
-                    <div wire:ignore class="min-w-0" data-monitor-chart style="height:290px"></div>
-                    <div class="flex flex-wrap items-center gap-4 text-xs text-base-content/70">
-                        <span><span class="mr-1 inline-block size-2.5 rounded-full bg-teal-500"></span>IAAS-MGMT</span>
-                        <span><span class="mr-1 inline-block size-2.5 rounded-full bg-blue-500"></span>LAB-ENV</span>
-                        <span><span class="mr-1 inline-block size-2.5 rounded-full bg-amber-500"></span>LAB-ATK</span>
-                    </div>
-                    <p class="text-[11px] text-base-content/55">Live host telemetry from three native Node Exporters. Missing metrics are shown as No Data.</p>
 ```
 
-**Kode asli:** [monitoring.blade.php — baris 427–439](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/monitoring.blade.php#L427-L439).
+<sub>Sumber kode asli: [monitoring.blade.php — kontrol grafik](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/monitoring.blade.php#L423) · [monitoring.blade.php — ApexCharts](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/monitoring.blade.php#L580) · [MonitoringVmSeriesService.php](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Services/MonitoringVmSeriesService.php)</sub>
 
-**Fungsi dan alasan:** Tombol metrik CPU mengubah tampilan grafik frontend. Elemen Blade bertanggung jawab menampilkan UI atau mengirim event ke method Livewire; keputusan akses dan efek sistem tetap berada di PHP.
+### 2.4 Container State — Inventaris Incus dan Status Running/Stopped/Other
 
-### 2.6 monitoring.blade.php
+**Container State** adalah grafik donat inventaris Incus dari LAB-ENV dan LAB-ATK, bukan metrik VM. Handler `containerInventory()` memanggil `IncusInventoryMonitoringService::summary()` untuk membaca snapshot cache. Proses pembaruan terpisah melalui CLI membaca daftar instance, mengelompokkan `running`, `stopped`, `other`, dan menghitung `total`. Snapshot dianggap stale setelah 180 detik; tampilan web tidak langsung menjalankan `incus list` pada setiap polling.
+
+```php
+    /** @return array<string, mixed> */
+    public function containerInventory(): array
+    {
+        return app(IncusInventoryMonitoringService::class)->summary();
+    }
+```
 
 ```blade
-{{-- PENJELASAN: Daftar endpoint telemetry dibentuk melalui foreach. --}}
+            <section class="card min-w-0 border border-base-content/10 shadow-sm">
+                <div class="card-body gap-3 p-4">
+                    <div>
+                        <h3 class="card-title text-base">Container State</h3>
+                        <p class="text-xs text-base-content/60">Incus inventory · LAB-ENV + LAB-ATK</p>
+                    </div>
+                    <div wire:ignore data-incus-donut style="height:240px"></div>
+                    <div class="grid grid-cols-3 gap-2 text-center text-xs">
+                        @foreach (['running' => 'Running', 'stopped' => 'Stopped', 'other' => 'Other'] as $key => $label)
+                            <div>
+                                <div class="text-lg font-semibold tabular-nums">{{ $inventory['available'] ? ($inventory[$key] ?? 0) : 'n/a' }}</div>
+```
+
+<sub>Sumber kode asli: [Monitoring.php — containerInventory](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Monitoring.php#L67) · [monitoring.blade.php — Container State](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/monitoring.blade.php#L444) · [IncusInventoryMonitoringService.php](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Services/IncusInventoryMonitoringService.php) · [RefreshIncusMonitoring.php](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Console/Commands/RefreshIncusMonitoring.php)</sub>
+
+### 2.5 Telemetry Endpoints — Kesehatan Backend Monitoring
+
+Panel **Telemetry Endpoints** mengambil daftar target dari `backends()` (`MonitoringService::backends()`) dan hasil pengecekan dari `health()` (`InfrastructureStatusService::summary()`). Blade mencocokkan setiap `$backend['key']` dengan `$health` untuk menampilkan status dan informasi backend. Status health endpoint berbeda dari nilai CPU/RAM/Storage; autentikasi Wazuh atau backend yang belum dikonfigurasi dapat menyebabkan peringatan.
+
+```php
+    public function health(): array
+    {
+        return app(InfrastructureStatusService::class)->summary();
+    }
+
+    /**
+     * @return array<int, array<string, mixed>>
+     */
+    public function backends(): array
+    {
+        return app(MonitoringService::class)->backends();
+    }
+```
+
+```blade
+                <div class="card-body gap-3 p-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h3 class="card-title text-base">Telemetry Endpoints</h3>
+                        <span class="badge badge-soft badge-info badge-sm">Service Health</span>
+                    </div>
                     <div class="divide-y divide-base-content/10">
                         @foreach ($backends as $backend)
                             @php
                                 $probe = $health[$backend['key']] ?? [];
-                                $effectiveStatus = $backend['status'];
-                            @endphp
-                            <div class="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
-                                <div class="min-w-0">
-                                    <div class="flex items-center gap-2">
-                                        <span class="size-2 shrink-0 rounded-full {{ $effectiveStatus === 'healthy' ? 'bg-success' : ($effectiveStatus === 'offline' ? 'bg-error' : 'bg-warning') }}"></span>
-                                        <span class="text-sm font-semibold">{{ $backend['label'] }}</span>
-                                    </div>
-                                    <div class="truncate text-xs text-base-content/55">{{ $backend['scope'] }}</div>
 ```
 
-**Kode asli:** [monitoring.blade.php — baris 476–488](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/monitoring.blade.php#L476-L488).
+<sub>Sumber kode asli: [Monitoring.php — health/backends](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Monitoring.php#L53) · [monitoring.blade.php — Telemetry Endpoints](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/monitoring.blade.php#L480) · [MonitoringService.php](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Services/MonitoringService.php) · [InfrastructureStatusService.php](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Services/InfrastructureStatusService.php)</sub>
 
-**Fungsi dan alasan:** Daftar endpoint telemetry dibentuk melalui foreach. Elemen Blade bertanggung jawab menampilkan UI atau mengirim event ke method Livewire; keputusan akses dan efek sistem tetap berada di PHP.
+### 2.6 Live Data Integrity — Freshness, Timestamp, dan Ketersediaan Data
+
+**Live Data Integrity** menyajikan waktu sampel dan kesehatan data secara terpisah untuk host, VM, dan inventaris container. Halaman menggunakan polling Livewire **10 detik**, tetapi data cache atau sampel Prometheus punya usia berbeda. `refreshedAt()` membaca waktu pemeriksaan health terbaru; `monitoring.blade.php` menghitung freshness serta menampilkan keadaan unavailable/stale daripada memperkirakan nilai yang tidak ada.
+
+```php
+    public function refreshedAt(): ?Carbon
+    {
+        try {
+            $checked = collect($this->health())->max('checked_at');
+
+            return is_string($checked) ? Carbon::parse($checked) : null;
+        } catch (Throwable) {
+            return null;
+        }
+```
+
+```blade
+            <section class="card min-w-0 border border-base-content/10 shadow-sm" aria-label="Live Data Integrity">
+                <div class="card-body gap-3 p-4">
+                    <div class="flex items-center justify-between gap-2">
+                        <h3 class="card-title text-base">Live Data Integrity</h3>
+                        <span class="text-xs text-base-content/60">Sample freshness · dashboard 10s</span>
+                    </div>
+```
+
+<sub>Sumber kode asli: [Monitoring.php — refreshedAt](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Monitoring.php#L83) · [monitoring.blade.php — Live Data Integrity](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/monitoring.blade.php#L513) · [IncusInventoryMonitoringService.php](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Services/IncusInventoryMonitoringService.php)</sub>
 
 ## 3. Alur penggunaan
 
