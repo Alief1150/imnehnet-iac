@@ -23,7 +23,7 @@ Halaman log aktivitas untuk audit event akun, user dan infrastruktur. Filament T
 
 ### 3.1 Resource Audit Trail Aktivitas
 
-<sub>Implementasi: `ActivityLogResource.php` — [buka source asli](https://github.com/Alief1150/imnehnet-iac/tree/main/webportal/app/Filament)</sub>
+<sub>Implementasi: `ActivityLogResource.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/ActivityLogs/ActivityLogResource.php#L23-L35)</sub>
 
 ```php
 // Penjelasan: Role Admin menjadi syarat akses resource.
@@ -48,7 +48,7 @@ Halaman log aktivitas untuk audit event akun, user dan infrastruktur. Filament T
 
 ### 3.2 Tabel Waktu, Actor, Action dan Status
 
-<sub>Implementasi: `ActivityLogsTable.php` — [buka source asli](https://github.com/Alief1150/imnehnet-iac/tree/main/webportal/app/Filament)</sub>
+<sub>Implementasi: `ActivityLogsTable.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/ActivityLogs/Tables/ActivityLogsTable.php#L15-L27)</sub>
 
 ```php
 // Penjelasan: Kolom waktu ditampilkan relatif dan memiliki tooltip tanggal.
@@ -73,7 +73,7 @@ Halaman log aktivitas untuk audit event akun, user dan infrastruktur. Filament T
 
 ### 3.3 Filter Status serta Pencarian Log
 
-<sub>Implementasi: `ActivityLogsTable.php` — [buka source asli](https://github.com/Alief1150/imnehnet-iac/tree/main/webportal/app/Filament)</sub>
+<sub>Implementasi: `ActivityLogsTable.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/ActivityLogs/Tables/ActivityLogsTable.php#L28-L40)</sub>
 
 ```php
 // Penjelasan: Nama pelaku berasal dari relasi actor; fallback System.
@@ -98,7 +98,7 @@ Halaman log aktivitas untuk audit event akun, user dan infrastruktur. Filament T
 
 ### 3.4 Halaman Daftar Log Aktivitas
 
-<sub>Implementasi: `ListActivityLogs.php` — [buka source asli](https://github.com/Alief1150/imnehnet-iac/tree/main/webportal/app/Filament)</sub>
+<sub>Implementasi: `ListActivityLogs.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/ActivityLogs/Pages/ListActivityLogs.php#L26-L38)</sub>
 
 ```php
 // Penjelasan: Export memakai Filament Action dengan pilihan format.
@@ -123,7 +123,7 @@ Halaman log aktivitas untuk audit event akun, user dan infrastruktur. Filament T
 
 ### 3.5 Detail Riwayat Aktivitas dan Metadata
 
-<sub>Implementasi: `ListActivityLogs.php` — [buka source asli](https://github.com/Alief1150/imnehnet-iac/tree/main/webportal/app/Filament)</sub>
+<sub>Implementasi: `ListActivityLogs.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/ActivityLogs/Pages/ListActivityLogs.php#L44-L56)</sub>
 
 ```php
 // Penjelasan: Pilihan XLSX atau CSV dibaca oleh handler PHP.

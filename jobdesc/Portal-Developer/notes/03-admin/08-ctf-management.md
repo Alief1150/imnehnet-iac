@@ -23,7 +23,7 @@ Panel Admin untuk memantau status Guided CTF mahasiswa, sesi current/history, co
 
 ### 3.1 Dashboard Pengelolaan CTF
 
-<sub>Implementasi: `CtfControlCenter.php` — [buka source asli](https://github.com/Alief1150/imnehnet-iac/tree/main/webportal/app/Filament)</sub>
+<sub>Implementasi: `CtfControlCenter.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/CtfControlCenter.php#L23-L35)</sub>
 
 ```php
 // Penjelasan: Property Livewire digunakan sebagai keyword pencarian sesi.
@@ -48,7 +48,7 @@ Panel Admin untuk memantau status Guided CTF mahasiswa, sesi current/history, co
 
 ### 3.2 Daftar Sesi Aktif dan Riwayat
 
-<sub>Implementasi: `CtfControlCenter.php` — [buka source asli](https://github.com/Alief1150/imnehnet-iac/tree/main/webportal/app/Filament)</sub>
+<sub>Implementasi: `CtfControlCenter.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/CtfControlCenter.php#L49-L61)</sub>
 
 ```php
 // Penjelasan: Handler memilih sesi sesuai ID dan memeriksa hak Admin.
@@ -73,7 +73,7 @@ Panel Admin untuk memantau status Guided CTF mahasiswa, sesi current/history, co
 
 ### 3.3 Inspektor Sesi dan Status Lab
 
-<sub>Implementasi: `CtfControlCenter.php` — [buka source asli](https://github.com/Alief1150/imnehnet-iac/tree/main/webportal/app/Filament)</sub>
+<sub>Implementasi: `CtfControlCenter.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/CtfControlCenter.php#L67-L79)</sub>
 
 ```php
 // Penjelasan: Course hanya disimpan setelah validasi backend.
@@ -98,7 +98,7 @@ Panel Admin untuk memantau status Guided CTF mahasiswa, sesi current/history, co
 
 ### 3.4 Editor Course dan Objective
 
-<sub>Implementasi: `ctf-control-center.blade.php` — [buka source asli](https://github.com/Alief1150/imnehnet-iac/tree/main/webportal/app/Filament)</sub>
+<sub>Implementasi: `ctf-control-center.blade.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/ctf-control-center.blade.php#L1-L13)</sub>
 
 ```blade
 {{-- Penjelasan: Blade mengambil data agregat sesi, course, dan ringkasan KPI dari PHP. --}}
@@ -123,7 +123,7 @@ Panel Admin untuk memantau status Guided CTF mahasiswa, sesi current/history, co
 
 ### 3.5 Interaksi Detail Inspector
 
-<sub>Implementasi: `ctf-control-center.blade.php` — [buka source asli](https://github.com/Alief1150/imnehnet-iac/tree/main/webportal/app/Filament)</sub>
+<sub>Implementasi: `ctf-control-center.blade.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/ctf-control-center.blade.php#L22-L34)</sub>
 
 ```blade
 {{-- Penjelasan: Tombol Current Students/History mengubah state melalui Livewire. --}}
@@ -148,7 +148,7 @@ Panel Admin untuk memantau status Guided CTF mahasiswa, sesi current/history, co
 
 ### 3.6 Tampilan Form Pengelolaan Challenge
 
-<sub>Implementasi: `ctf-control-center.blade.php` — [buka source asli](https://github.com/Alief1150/imnehnet-iac/tree/main/webportal/app/Filament)</sub>
+<sub>Implementasi: `ctf-control-center.blade.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/ctf-control-center.blade.php#L36-L48)</sub>
 
 ```blade
 {{-- Penjelasan: Search menggunakan debounce 500 ms agar permintaan tidak terlalu sering. --}}

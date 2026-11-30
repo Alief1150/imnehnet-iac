@@ -15,7 +15,7 @@ Modul dibuat dengan **Filament/Livewire PHP** untuk state, pengambilan data, oto
 
 ### 2.1 Ringkasan Status Infrastruktur
 
-<sub>Implementasi: `Infrastructure.php` — [buka source asli](https://github.com/Alief1150/imnehnet-iac/tree/main/webportal/app/Filament)</sub>
+<sub>Implementasi: `Infrastructure.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Infrastructure.php#L54-L66)</sub>
 
 ```php
 // PENJELASAN: Data health memakai InfrastructureStatusService agar hasil konsisten.
@@ -40,7 +40,7 @@ Modul dibuat dengan **Filament/Livewire PHP** untuk state, pengambilan data, oto
 
 ### 2.2 Topologi Host dan VM
 
-<sub>Implementasi: `Infrastructure.php` — [buka source asli](https://github.com/Alief1150/imnehnet-iac/tree/main/webportal/app/Filament)</sub>
+<sub>Implementasi: `Infrastructure.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Infrastructure.php#L70-L82)</sub>
 
 ```php
 // PENJELASAN: Topologi disusun InfrastructureTopologyService.
@@ -65,7 +65,7 @@ Modul dibuat dengan **Filament/Livewire PHP** untuk state, pengambilan data, oto
 
 ### 2.3 Host and VM Overview
 
-<sub>Implementasi: `infrastructure.blade.php` — [buka source asli](https://github.com/Alief1150/imnehnet-iac/tree/main/webportal/app/Filament)</sub>
+<sub>Implementasi: `infrastructure.blade.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/infrastructure.blade.php#L37-L49)</sub>
 
 ```blade
 {{-- PENJELASAN: Polling Livewire memperbarui tampilan secara berkala. --}}
@@ -90,7 +90,7 @@ Modul dibuat dengan **Filament/Livewire PHP** untuk state, pengambilan data, oto
 
 ### 2.4 Network Segments
 
-<sub>Implementasi: `infrastructure.blade.php` — [buka source asli](https://github.com/Alief1150/imnehnet-iac/tree/main/webportal/app/Filament)</sub>
+<sub>Implementasi: `infrastructure.blade.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/infrastructure.blade.php#L62-L74)</sub>
 
 ```blade
 {{-- PENJELASAN: Blade mengulang data untuk kartu plane. --}}
@@ -115,7 +115,7 @@ Modul dibuat dengan **Filament/Livewire PHP** untuk state, pengambilan data, oto
 
 ### 2.5 Provisioning Stack
 
-<sub>Implementasi: `infrastructure.blade.php` — [buka source asli](https://github.com/Alief1150/imnehnet-iac/tree/main/webportal/app/Filament)</sub>
+<sub>Implementasi: `infrastructure.blade.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/infrastructure.blade.php#L392-L404)</sub>
 
 ```blade
 {{-- PENJELASAN: Hasil probe ditampilkan berdasarkan status yang dikembalikan service. --}}
@@ -140,7 +140,7 @@ Modul dibuat dengan **Filament/Livewire PHP** untuk state, pengambilan data, oto
 
 ### 2.6 Service Probes dan Health Infrastruktur
 
-<sub>Implementasi: `InfrastructureStatusService.php` — [buka source asli](https://github.com/Alief1150/imnehnet-iac/tree/main/webportal/app/Filament)</sub>
+<sub>Implementasi: `InfrastructureStatusService.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Services/InfrastructureStatusService.php#L25-L37)</sub>
 
 ```php
 // PENJELASAN: Cache lima detik mengurangi beban probing berulang.

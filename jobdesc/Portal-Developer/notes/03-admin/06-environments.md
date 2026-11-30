@@ -18,7 +18,7 @@ Filament Resource/Page mendefinisikan data dan action di PHP; Blade (untuk halam
 
 ### 3.1 Resource dan Navigasi Environments
 
-<sub>Implementasi: `EnvironmentResource.php` — [buka source asli](https://github.com/Alief1150/imnehnet-iac/tree/main/webportal/app/Filament)</sub>
+<sub>Implementasi: `EnvironmentResource.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Environments/EnvironmentResource.php#L24-L36)</sub>
 
 ```php
 // Penjelasan: Resource terhubung dengan model LabEnvironment.
@@ -43,7 +43,7 @@ Filament Resource/Page mendefinisikan data dan action di PHP; Blade (untuk halam
 
 ### 3.2 Tabel Inventaris Container dan Identitas
 
-<sub>Implementasi: `EnvironmentsTable.php` — [buka source asli](https://github.com/Alief1150/imnehnet-iac/tree/main/webportal/app/Filament)</sub>
+<sub>Implementasi: `EnvironmentsTable.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Environments/Tables/EnvironmentsTable.php#L36-L48)</sub>
 
 ```php
 // Penjelasan: Filament menyusun kolom nama container.
@@ -68,7 +68,7 @@ tr.imnehnet-pair-student-victim > td {
 
 ### 3.3 Kolom Lifecycle Status dan Runtime
 
-<sub>Implementasi: `EnvironmentsTable.php` — [buka source asli](https://github.com/Alief1150/imnehnet-iac/tree/main/webportal/app/Filament)</sub>
+<sub>Implementasi: `EnvironmentsTable.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Environments/Tables/EnvironmentsTable.php#L205-L217)</sub>
 
 ```php
 // Penjelasan: Runtime dibedakan dari provisioning status agar status tidak rancu.
@@ -93,7 +93,7 @@ tr.imnehnet-pair-student-victim > td {
 
 ### 3.4 Aksi Start, Stop, Reset, Refresh dan Delete
 
-<sub>Implementasi: `EnvironmentActions.php` — [buka source asli](https://github.com/Alief1150/imnehnet-iac/tree/main/webportal/app/Filament)</sub>
+<sub>Implementasi: `EnvironmentActions.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Environments/Tables/EnvironmentActions.php#L37-L49)</sub>
 
 ```php
 // Penjelasan: Daftar aksi lifecycle dideklarasikan terpusat.
@@ -118,7 +118,7 @@ tr.imnehnet-pair-student-victim > td {
 
 ### 3.5 Kontrol Start untuk Container atau Pair
 
-<sub>Implementasi: `EnvironmentActions.php` — [buka source asli](https://github.com/Alief1150/imnehnet-iac/tree/main/webportal/app/Filament)</sub>
+<sub>Implementasi: `EnvironmentActions.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Environments/Tables/EnvironmentActions.php#L409-L421)</sub>
 
 ```php
 // Penjelasan: Tombol Start terikat pada callback dan pemeriksaan yang sesuai.
@@ -143,7 +143,7 @@ tr.imnehnet-pair-student-victim > td {
 
 ### 3.6 Konfirmasi dan Guard Penghapusan Environment
 
-<sub>Implementasi: `EnvironmentActions.php` — [buka source asli](https://github.com/Alief1150/imnehnet-iac/tree/main/webportal/app/Filament)</sub>
+<sub>Implementasi: `EnvironmentActions.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Environments/Tables/EnvironmentActions.php#L649-L661)</sub>
 
 ```php
 // Penjelasan: Aksi Delete diproses backend dan memiliki guard sesuai record.

@@ -23,7 +23,7 @@ Pengaturan proyek dan akun Admin, terdiri dari tab Overview dan Account & Securi
 
 ### 3.1 Pengaturan Proyek dan Profil Admin
 
-<sub>Implementasi: `SystemSettings.php` — [buka source asli](https://github.com/Alief1150/imnehnet-iac/tree/main/webportal/app/Filament)</sub>
+<sub>Implementasi: `SystemSettings.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/SystemSettings.php#L26-L38)</sub>
 
 ```php
 // Penjelasan: Property tab mengontrol panel yang sedang dibuka.
@@ -48,7 +48,7 @@ Pengaturan proyek dan akun Admin, terdiri dari tab Overview dan Account & Securi
 
 ### 3.2 Tampilan Tab dan Informasi Umum
 
-<sub>Implementasi: `system-settings.blade.php` — [buka source asli](https://github.com/Alief1150/imnehnet-iac/tree/main/webportal/app/Filament)</sub>
+<sub>Implementasi: `system-settings.blade.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/system-settings.blade.php#L3-L15)</sub>
 
 ```blade
 {{-- Penjelasan: Tombol tab memicu perubahan state Livewire. --}}
@@ -73,7 +73,7 @@ Pengaturan proyek dan akun Admin, terdiri dari tab Overview dan Account & Securi
 
 ### 3.3 Form Penyuntingan Overview
 
-<sub>Implementasi: `SystemSettings.php` — [buka source asli](https://github.com/Alief1150/imnehnet-iac/tree/main/webportal/app/Filament)</sub>
+<sub>Implementasi: `SystemSettings.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/SystemSettings.php#L137-L149)</sub>
 
 ```php
 // Penjelasan: Metadata proyek divalidasi sebelum disimpan.
@@ -98,7 +98,7 @@ Pengaturan proyek dan akun Admin, terdiri dari tab Overview dan Account & Securi
 
 ### 3.4 Detail Teknologi, Infrastruktur dan Software
 
-<sub>Implementasi: `system-settings.blade.php` — [buka source asli](https://github.com/Alief1150/imnehnet-iac/tree/main/webportal/app/Filament)</sub>
+<sub>Implementasi: `system-settings.blade.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/system-settings.blade.php#L17-L29)</sub>
 
 ```blade
 {{-- Penjelasan: Form pengeditan mengirim data ke method PHP, bukan menyimpan dari HTML. --}}
@@ -123,7 +123,7 @@ Pengaturan proyek dan akun Admin, terdiri dari tab Overview dan Account & Securi
 
 ### 3.5 Pengunggahan dan Pembaruan Foto Profil
 
-<sub>Implementasi: `SystemSettings.php` — [buka source asli](https://github.com/Alief1150/imnehnet-iac/tree/main/webportal/app/Filament)</sub>
+<sub>Implementasi: `SystemSettings.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/SystemSettings.php#L179-L191)</sub>
 
 ```php
 // Penjelasan: Perubahan nama/email dan foto dijalankan setelah pemeriksaan akun.
@@ -148,7 +148,7 @@ Pengaturan proyek dan akun Admin, terdiri dari tab Overview dan Account & Securi
 
 ### 3.6 Validasi Perubahan Password
 
-<sub>Implementasi: `SystemSettings.php` — [buka source asli](https://github.com/Alief1150/imnehnet-iac/tree/main/webportal/app/Filament)</sub>
+<sub>Implementasi: `SystemSettings.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/SystemSettings.php#L228-L240)</sub>
 
 ```php
 // Penjelasan: Password baru diproses melalui validasi backend.

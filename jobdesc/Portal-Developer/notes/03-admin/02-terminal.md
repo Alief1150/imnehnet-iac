@@ -15,7 +15,7 @@ Modul dibuat dengan **Filament/Livewire PHP** untuk state, pengambilan data, oto
 
 ### 2.1 Pemilihan Target Terminal
 
-<sub>Implementasi: `Terminal.php` — [buka source asli](https://github.com/Alief1150/imnehnet-iac/tree/main/webportal/app/Filament)</sub>
+<sub>Implementasi: `Terminal.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Terminal.php#L67-L79)</sub>
 
 ```php
 // PENJELASAN: State node pilihan dapat dipertahankan melalui URL.
@@ -40,7 +40,7 @@ Modul dibuat dengan **Filament/Livewire PHP** untuk state, pengambilan data, oto
 
 ### 2.2 Tampilan Terminal Admin dan Panel Target
 
-<sub>Implementasi: `terminal-admin.blade.php` — [buka source asli](https://github.com/Alief1150/imnehnet-iac/tree/main/webportal/app/Filament)</sub>
+<sub>Implementasi: `terminal-admin.blade.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/terminal-admin.blade.php#L13-L25)</sub>
 
 ```blade
 {{-- PENJELASAN: Blade membaca daftar target, sesi dan alamat terminal dari PHP. --}}
@@ -65,7 +65,7 @@ Modul dibuat dengan **Filament/Livewire PHP** untuk state, pengambilan data, oto
 
 ### 2.3 Status Sesi dan Embedded Terminal
 
-<sub>Implementasi: `terminal-admin.blade.php` — [buka source asli](https://github.com/Alief1150/imnehnet-iac/tree/main/webportal/app/Filament)</sub>
+<sub>Implementasi: `terminal-admin.blade.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/terminal-admin.blade.php#L95-L107)</sub>
 
 ```blade
 {{-- PENJELASAN: Tombol Open memanggil Livewire, bukan membuka shell langsung. --}}
@@ -90,7 +90,7 @@ Modul dibuat dengan **Filament/Livewire PHP** untuk state, pengambilan data, oto
 
 ### 2.4 Membuka Sesi Terminal yang Terotorisasi
 
-<sub>Implementasi: `Terminal.php` — [buka source asli](https://github.com/Alief1150/imnehnet-iac/tree/main/webportal/app/Filament)</sub>
+<sub>Implementasi: `Terminal.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Terminal.php#L90-L102)</sub>
 
 ```php
 // PENJELASAN: Handler PHP menyiapkan pembukaan sesi dan pemeriksaan target.
@@ -115,7 +115,7 @@ Modul dibuat dengan **Filament/Livewire PHP** untuk state, pengambilan data, oto
 
 ### 2.5 Menutup atau Mengakhiri Sesi Terminal
 
-<sub>Implementasi: `Terminal.php` — [buka source asli](https://github.com/Alief1150/imnehnet-iac/tree/main/webportal/app/Filament)</sub>
+<sub>Implementasi: `Terminal.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Terminal.php#L317-L329)</sub>
 
 ```php
 // PENJELASAN: Sumber iframe ditentukan berdasarkan sesi backend.

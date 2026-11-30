@@ -18,7 +18,7 @@ Filament Resource/Page mendefinisikan data dan action di PHP; Blade (untuk halam
 
 ### 3.1 Resource Pengelolaan Akun Admin/Student
 
-<sub>Implementasi: `UserResource.php` — [buka source asli](https://github.com/Alief1150/imnehnet-iac/tree/main/webportal/app/Filament)</sub>
+<sub>Implementasi: `UserResource.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Users/UserResource.php#L22-L34)</sub>
 
 ```php
 // Penjelasan: Resource diikat ke model akun User.
@@ -43,7 +43,7 @@ Filament Resource/Page mendefinisikan data dan action di PHP; Blade (untuk halam
 
 ### 3.2 Tabel Pengguna dan Hak Akses
 
-<sub>Implementasi: `UsersTable.php` — [buka source asli](https://github.com/Alief1150/imnehnet-iac/tree/main/webportal/app/Filament)</sub>
+<sub>Implementasi: `UsersTable.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Users/Tables/UsersTable.php#L38-L50)</sub>
 
 ```php
 // Penjelasan: Email disajikan dalam kolom tabel dan dapat dicari/disalin.
@@ -68,7 +68,7 @@ Filament Resource/Page mendefinisikan data dan action di PHP; Blade (untuk halam
 
 ### 3.3 Filter Role dan Status Pengguna
 
-<sub>Implementasi: `UsersTable.php` — [buka source asli](https://github.com/Alief1150/imnehnet-iac/tree/main/webportal/app/Filament)</sub>
+<sub>Implementasi: `UsersTable.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Users/Tables/UsersTable.php#L67-L79)</sub>
 
 ```php
 // Penjelasan: Status Presence berasal dari user presence backend; patch Last Seen server perlu sinkron GitHub.
@@ -93,7 +93,7 @@ Filament Resource/Page mendefinisikan data dan action di PHP; Blade (untuk halam
 
 ### 3.4 Form Pembuatan atau Pengeditan User
 
-<sub>Implementasi: `UserForm.php` — [buka source asli](https://github.com/Alief1150/imnehnet-iac/tree/main/webportal/app/Filament)</sub>
+<sub>Implementasi: `UserForm.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Users/Schemas/UserForm.php#L21-L33)</sub>
 
 ```php
 // Penjelasan: Input Email menggunakan validasi email serta unique record.
@@ -118,7 +118,7 @@ Filament Resource/Page mendefinisikan data dan action di PHP; Blade (untuk halam
 
 ### 3.5 Aksi Pengguna: View, Edit dan Delete
 
-<sub>Implementasi: `UsersTable.php` — [buka source asli](https://github.com/Alief1150/imnehnet-iac/tree/main/webportal/app/Filament)</sub>
+<sub>Implementasi: `UsersTable.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Users/Tables/UsersTable.php#L109-L121)</sub>
 
 ```php
 // Penjelasan: Hapus akun harus ditangani di sisi PHP, bukan hanya menghapus row.
@@ -143,7 +143,7 @@ Filament Resource/Page mendefinisikan data dan action di PHP; Blade (untuk halam
 
 ### 3.6 Status Presence, Last Seen dan Lab yang Dimiliki
 
-<sub>Implementasi: `UsersTable.php` — [buka source asli](https://github.com/Alief1150/imnehnet-iac/tree/main/webportal/app/Filament)</sub>
+<sub>Implementasi: `UsersTable.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Users/Tables/UsersTable.php#L97-L109)</sub>
 
 ```php
 // Penjelasan: Aksi View dibuat oleh Filament sesuai resource.

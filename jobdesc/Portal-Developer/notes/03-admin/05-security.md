@@ -18,7 +18,7 @@ Filament Resource/Page mendefinisikan data dan action di PHP; Blade (untuk halam
 
 ### 3.1 Ringkasan Kesehatan dan Telemetri Security
 
-<sub>Implementasi: `Security.php` — [buka source asli](https://github.com/Alief1150/imnehnet-iac/tree/main/webportal/app/Filament)</sub>
+<sub>Implementasi: `Security.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Security.php#L30-L42)</sub>
 
 ```php
 // Penjelasan: Properti Livewire menyimpan pilihan periode default 24 jam.
@@ -43,7 +43,7 @@ Filament Resource/Page mendefinisikan data dan action di PHP; Blade (untuk halam
 
 ### 3.2 Tren dan Grafik Security Alerts
 
-<sub>Implementasi: `Security.php` — [buka source asli](https://github.com/Alief1150/imnehnet-iac/tree/main/webportal/app/Filament)</sub>
+<sub>Implementasi: `Security.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Security.php#L41-L53)</sub>
 
 ```php
 // Penjelasan: Range URL dicek ulang terhadap daftar nilai yang diizinkan.
@@ -68,7 +68,7 @@ Filament Resource/Page mendefinisikan data dan action di PHP; Blade (untuk halam
 
 ### 3.3 Distribusi Severity dan Filter
 
-<sub>Implementasi: `Security.php` — [buka source asli](https://github.com/Alief1150/imnehnet-iac/tree/main/webportal/app/Filament)</sub>
+<sub>Implementasi: `Security.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Security.php#L51-L63)</sub>
 
 ```php
 // Penjelasan: KPI berasal dari SecurityDashboard dan collector.
@@ -93,7 +93,7 @@ Filament Resource/Page mendefinisikan data dan action di PHP; Blade (untuk halam
 
 ### 3.4 Penyaringan Alert berdasarkan Severity
 
-<sub>Implementasi: `Security.php` — [buka source asli](https://github.com/Alief1150/imnehnet-iac/tree/main/webportal/app/Filament)</sub>
+<sub>Implementasi: `Security.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Security.php#L127-L139)</sub>
 
 ```php
 // Penjelasan: Tombol severity memicu perubahan filter.
@@ -118,7 +118,7 @@ Filament Resource/Page mendefinisikan data dan action di PHP; Blade (untuk halam
 
 ### 3.5 Integrasi Monitoring Keamanan
 
-<sub>Implementasi: `Security.php` — [buka source asli](https://github.com/Alief1150/imnehnet-iac/tree/main/webportal/app/Filament)</sub>
+<sub>Implementasi: `Security.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Security.php#L142-L154)</sub>
 
 ```php
 // Penjelasan: Server menyiapkan daftar alert terkini.
@@ -143,7 +143,7 @@ Filament Resource/Page mendefinisikan data dan action di PHP; Blade (untuk halam
 
 ### 3.6 Daftar Alert dan Detail Kejadian
 
-<sub>Implementasi: `security.blade.php` — [buka source asli](https://github.com/Alief1150/imnehnet-iac/tree/main/webportal/app/Filament)</sub>
+<sub>Implementasi: `security.blade.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/security.blade.php#L270-L282)</sub>
 
 ```blade
 {{-- Penjelasan: Interaksi Blade memanggil handler Livewire untuk elemen keamanan. --}}
