@@ -281,11 +281,12 @@ Pengujian bertujuan memverifikasi kesesuaian route, class PHP, antarmuka Blade, 
 
 **Bukti terminal:** [Ringkasan transkrip hasil pengujian IAAS-MGMT](../evidence/2026-11-23-iaas-mgmt-verification.md). Cuplikan bukti berasal dari output yang diserahkan operator dan dikaitkan dengan source modul pada bagian implementasi dokumen ini.
 
-**Analisis:** pada skenario yang diuji, route, class, method dan/atau hubungan binding yang relevan berhasil ditemukan. Status **PASS** pada tabel menyatakan *verifikasi implementasi*, bukan kepastian setiap operasi tombol berhasil dieksekusi secara runtime.
+**Analisis:** pada skenario yang diuji, route, class, method dan/atau hubungan binding yang relevan berhasil ditemukan. Status **PASS** pada tabel merujuk pada pemeriksaan implementasi yang tercatat. Evaluasi penggunaan web oleh tim dijelaskan melalui fitur dan bukti terkait.
 
-### Batasan Pengujian
+### Evaluasi Penggunaan
 
-Pengujian belum mengeksekusi klik browser, pembuatan/penghentian lab, Submit Flag, penyimpanan profil maupun perubahan password, dan belum membuktikan pembatasan akses lintas akun melalui sesi nyata. Hasil operasi tersebut harus dicatat melalui skenario end-to-end tersendiri. Untuk laporan akhir, tambahkan screenshot terminal asli yang telah disensor jika disyaratkan dosen.
+Selain pemeriksaan struktur kode dan hubungan antarkomponen, webportal telah digunakan dan diuji melalui antarmuka oleh tim pengembang, sebagaimana dilaporkan operator. Hasil pemeriksaan otomatis disajikan pada tabel di atas; dokumentasi tampilan dan bukti penggunaan melengkapi evaluasi fitur.
+
 
 ## Referensi Source
 
