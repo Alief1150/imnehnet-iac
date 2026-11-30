@@ -17,6 +17,13 @@ Documentation menyediakan panduan pengguna dan tautan Manual Book PDF secara kon
 
 ## 3. Analisis Implementasi PHP dan Blade
 
+**Bukti tampilan — documentation overview**
+
+![Gambar 1 — Documentation / Manual Book](../../images/04-student/05-documentation/01-documentation-overview.png)
+
+<sub>File: `01-documentation-overview.png` · gambaran umum halaman; gambar ditampilkan jika sudah diunggah.</sub>
+
+
 Cuplikan memuat source asli dan komentar dokumentasi yang ditandai secara eksplisit, dan tautan pada setiap blok menunjuk ke baris kode asli (tanpa komentar tambahan).
 
 ### 3.1 Hak Akses Halaman Dokumentasi
@@ -85,6 +92,25 @@ Kode di bawah menangani bagian method php — getslug(). Perhatikan argumen, val
 
 ### 3.3 Lokasi File Buku Panduan
 
+**Bukti tampilan — documentation main**
+
+![Gambar 2 — Documentation / Manual Book](../../images/04-student/05-documentation/02-documentation-main.png)
+
+<sub>File: `02-documentation-main.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
+
+**Bukti tampilan — documentation first lab**
+
+![05-documentation-first-lab.png](../../images/04-student/05-documentation/05-documentation-first-lab.png)
+
+<sub>File: `05-documentation-first-lab.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
+
+**Bukti tampilan — documentation containers**
+
+![06-documentation-containers.png](../../images/04-student/05-documentation/06-documentation-containers.png)
+
+<sub>File: `06-documentation-containers.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
+
+
 <sub>Implementasi: `student-documentation.blade.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-documentation.blade.php#L58-L79)</sub>
 
 Kode di bawah menangani bagian blade — $manualbookpath. Perhatikan argumen, validasi, pengembalian status, dan dependensi. Kode PHP menjalankan logika domain sedangkan Blade hanya menyusun tampilan serta interaksi yang disediakan.
@@ -121,6 +147,13 @@ Kode di bawah menangani bagian blade — $manualbookpath. Perhatikan argumen, va
 
 ### 3.4 Pemeriksaan Ketersediaan Panduan
 
+**Bukti tampilan — documentation interaction**
+
+![Gambar 3 — Documentation / Manual Book](../../images/04-student/05-documentation/03-documentation-interaction.png)
+
+<sub>File: `03-documentation-interaction.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
+
+
 <sub>Implementasi: `student-documentation.blade.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-documentation.blade.php#L60-L81)</sub>
 
 Kode di bawah menangani bagian blade — $manualbookready. Perhatikan argumen, validasi, pengembalian status, dan dependensi. Kode PHP menjalankan logika domain sedangkan Blade hanya menyusun tampilan serta interaksi yang disediakan.
@@ -156,6 +189,31 @@ Kode di bawah menangani bagian blade — $manualbookready. Perhatikan argumen, v
 - **Mengenal Container Attacker dan Victim** — Bagian containers menjelaskan peran Attacker/Victim; implementasi harus dikonfirmasi dengan LabSession dan environment model. <sub>[Source lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-documentation.blade.php)</sub>
 
 ### 3.5 Tampilan File Panduan Bila Tersedia
+
+**Bukti tampilan — documentation result**
+
+![Gambar 4 — Documentation / Manual Book](../../images/04-student/05-documentation/04-documentation-result.png)
+
+<sub>File: `04-documentation-result.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
+
+**Bukti tampilan — documentation pentest flag**
+
+![07-documentation-pentest-flag.png](../../images/04-student/05-documentation/07-documentation-pentest-flag.png)
+
+<sub>File: `07-documentation-pentest-flag.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
+
+**Bukti tampilan — documentation session lifecycle**
+
+![08-documentation-session-lifecycle.png](../../images/04-student/05-documentation/08-documentation-session-lifecycle.png)
+
+<sub>File: `08-documentation-session-lifecycle.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
+
+**Bukti tampilan — documentation troubleshooting**
+
+![09-documentation-troubleshooting.png](../../images/04-student/05-documentation/09-documentation-troubleshooting.png)
+
+<sub>File: `09-documentation-troubleshooting.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
+
 
 <sub>Implementasi: `student-documentation.blade.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-documentation.blade.php#L72-L93)</sub>
 
@@ -234,41 +292,6 @@ Pengujian bertujuan memverifikasi kesesuaian route, class PHP, antarmuka Blade, 
 ### Batasan Pengujian
 
 Pengujian belum mengeksekusi klik browser, pembuatan/penghentian lab, Submit Flag, penyimpanan profil maupun perubahan password, dan belum membuktikan pembatasan akses lintas akun melalui sesi nyata. Hasil operasi tersebut harus dicatat melalui skenario end-to-end tersendiri. Untuk laporan akhir, tambahkan screenshot terminal asli yang telah disensor jika disyaratkan dosen.
-
-
-## 5. Screenshot
-
-Upload ke [`images/04-student/05-documentation/`](../../images/04-student/05-documentation/).
-
-![Gambar 1 — Documentation / Manual Book](../../images/04-student/05-documentation/01-documentation-overview.png)
-
-![Gambar 2 — Documentation / Manual Book](../../images/04-student/05-documentation/02-documentation-main.png)
-
-![Gambar 3 — Documentation / Manual Book](../../images/04-student/05-documentation/03-documentation-interaction.png)
-
-![Gambar 4 — Documentation / Manual Book](../../images/04-student/05-documentation/04-documentation-result.png)
-
-### Screenshot tambahan
-
-- **05-documentation-first-lab.png**
-
-  ![05-documentation-first-lab.png](../../images/04-student/05-documentation/05-documentation-first-lab.png)
-
-- **06-documentation-containers.png**
-
-  ![06-documentation-containers.png](../../images/04-student/05-documentation/06-documentation-containers.png)
-
-- **07-documentation-pentest-flag.png**
-
-  ![07-documentation-pentest-flag.png](../../images/04-student/05-documentation/07-documentation-pentest-flag.png)
-
-- **08-documentation-session-lifecycle.png**
-
-  ![08-documentation-session-lifecycle.png](../../images/04-student/05-documentation/08-documentation-session-lifecycle.png)
-
-- **09-documentation-troubleshooting.png**
-
-  ![09-documentation-troubleshooting.png](../../images/04-student/05-documentation/09-documentation-troubleshooting.png)
 
 ## Referensi Source
 

@@ -15,6 +15,13 @@ History menampilkan histori sesi laboratorium berdasarkan kepemilikan akun dan f
 
 ## 3. Cuplikan Kode, Variabel dan Logika
 
+**Bukti tampilan — history overview**
+
+![Gambar 1 — History](../../images/04-student/04-history/01-history-overview.png)
+
+<sub>File: `01-history-overview.png` · gambaran umum halaman; gambar ditampilkan jika sudah diunggah.</sub>
+
+
 Baris source pada cuplikan berasal dari file yang di-commit; komentar bertanda PENJELASAN DOKUMENTASI adalah anotasi tambahan. Penjelasan diberikan di luar cuplikan, sedangkan tautan tepat di bawahnya menunjuk ke baris source.
 
 ### 3.1 Otorisasi Akses History Student
@@ -81,6 +88,19 @@ Fungsi `getSlug` dipanggil dalam konteks page Filament. Pemeriksaan akses, data,
 
 ### 3.3 Filter Status dan Permintaan Pengguna
 
+**Bukti tampilan — history action**
+
+![Gambar 4 — History](../../images/04-student/04-history/04-history-action.png)
+
+<sub>File: `04-history-action.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
+
+**Bukti tampilan — history status filter**
+
+![05-history-status-filter.png](../../images/04-student/04-history/05-history-status-filter.png)
+
+<sub>File: `05-history-status-filter.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
+
+
 <sub>Implementasi: `student-history.blade.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-history.blade.php#L56-L75)</sub>
 
 Blade mengimplementasikan bagian antarmuka `$filter = request()`; interaksi dinamis dikaitkan dengan action PHP atau state hasil query.
@@ -113,6 +133,13 @@ Blade mengimplementasikan bagian antarmuka `$filter = request()`; interaksi dina
 
 ### 3.4 Membaca Data LabSession Milik Student
 
+**Bukti tampilan — history details**
+
+![Gambar 3 — History](../../images/04-student/04-history/03-history-details.png)
+
+<sub>File: `03-history-details.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
+
+
 <sub>Implementasi: `student-history.blade.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-history.blade.php#L72-L91)</sub>
 
 Blade mengimplementasikan bagian antarmuka `LabSession`; interaksi dinamis dikaitkan dengan action PHP atau state hasil query.
@@ -142,6 +169,19 @@ Blade mengimplementasikan bagian antarmuka `LabSession`; interaksi dinamis dikai
 **[Buka kode asli `resources/views/filament/pages/student-history.blade.php` — baris 72–91](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-history.blade.php#L72-L91)**
 
 ### 3.5 Menyusun Daftar dan Durasi Sesi
+
+**Bukti tampilan — history status**
+
+![Gambar 2 — History](../../images/04-student/04-history/02-history-status.png)
+
+<sub>File: `02-history-status.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
+
+**Bukti tampilan — history records**
+
+![06-history-records.png](../../images/04-student/04-history/06-history-records.png)
+
+<sub>File: `06-history-records.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
+
 
 <sub>Implementasi: `student-history.blade.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-history.blade.php#L64-L83)</sub>
 
@@ -218,29 +258,6 @@ Pengujian bertujuan memverifikasi kesesuaian route, class PHP, antarmuka Blade, 
 ### Batasan Pengujian
 
 Pengujian belum mengeksekusi klik browser, pembuatan/penghentian lab, Submit Flag, penyimpanan profil maupun perubahan password, dan belum membuktikan pembatasan akses lintas akun melalui sesi nyata. Hasil operasi tersebut harus dicatat melalui skenario end-to-end tersendiri. Untuk laporan akhir, tambahkan screenshot terminal asli yang telah disensor jika disyaratkan dosen.
-
-
-## 5. Screenshot
-
-Simpan di [`images/04-student/04-history`](../../images/04-student/04-history/). Nama file yang disarankan:
-
-![Gambar 1 — History](../../images/04-student/04-history/01-history-overview.png)
-
-![Gambar 2 — History](../../images/04-student/04-history/02-history-status.png)
-
-![Gambar 3 — History](../../images/04-student/04-history/03-history-details.png)
-
-![Gambar 4 — History](../../images/04-student/04-history/04-history-action.png)
-
-### Screenshot tambahan
-
-- **05-history-status-filter.png**
-
-  ![05-history-status-filter.png](../../images/04-student/04-history/05-history-status-filter.png)
-
-- **06-history-records.png**
-
-  ![06-history-records.png](../../images/04-student/04-history/06-history-records.png)
 
 ## Referensi
 

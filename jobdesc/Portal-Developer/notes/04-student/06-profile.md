@@ -17,9 +17,29 @@ Profile menangani pemutakhiran nama/email, avatar, dan password. Validasi dan ot
 
 ## 3. Analisis Implementasi PHP dan Blade
 
+**Bukti tampilan — profile overview**
+
+![Gambar 1 — Profile](../../images/04-student/06-profile/01-profile-overview.png)
+
+<sub>File: `01-profile-overview.png` · gambaran umum halaman; gambar ditampilkan jika sudah diunggah.</sub>
+
+
 Cuplikan memuat source asli dan komentar dokumentasi yang ditandai secara eksplisit, dan tautan pada setiap blok menunjuk ke baris kode asli (tanpa komentar tambahan).
 
 ### 3.1 Menyimpan Informasi Profil Student
+
+**Bukti tampilan — profile main**
+
+![Gambar 2 — Profile](../../images/04-student/06-profile/02-profile-main.png)
+
+<sub>File: `02-profile-main.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
+
+**Bukti tampilan — profile result**
+
+![Gambar 4 — Profile](../../images/04-student/06-profile/04-profile-result.png)
+
+<sub>File: `04-profile-result.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
+
 
 <sub>Implementasi: `StudentProfile.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Student/Pages/StudentProfile.php#L44-L67)</sub>
 
@@ -60,6 +80,13 @@ Kode di bawah menangani bagian method php — saveprofile(). Perhatikan argumen,
 
 ### 3.2 Mengunggah atau Mengganti Avatar
 
+**Bukti tampilan — profile avatar**
+
+![05-profile-avatar.png](../../images/04-student/06-profile/05-profile-avatar.png)
+
+<sub>File: `05-profile-avatar.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
+
+
 <sub>Implementasi: `StudentProfile.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Student/Pages/StudentProfile.php#L84-L107)</sub>
 
 Kode di bawah menangani bagian method php — saveavatar(). Perhatikan argumen, validasi, pengembalian status, dan dependensi. Kode PHP menjalankan logika domain sedangkan Blade hanya menyusun tampilan serta interaksi yang disediakan.
@@ -96,6 +123,13 @@ Kode di bawah menangani bagian method php — saveavatar(). Perhatikan argumen, 
 
 ### 3.3 Validasi dan Perubahan Password
 
+**Bukti tampilan — profile change password**
+
+![06-profile-change-password.png](../../images/04-student/06-profile/06-profile-change-password.png)
+
+<sub>File: `06-profile-change-password.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
+
+
 <sub>Implementasi: `StudentProfile.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Student/Pages/StudentProfile.php#L167-L188)</sub>
 
 Kode di bawah menangani bagian method php — changepassword(). Perhatikan argumen, validasi, pengembalian status, dan dependensi. Kode PHP menjalankan logika domain sedangkan Blade hanya menyusun tampilan serta interaksi yang disediakan.
@@ -129,6 +163,19 @@ Kode di bawah menangani bagian method php — changepassword(). Perhatikan argum
 - **Validasi dan Perubahan Password** — Change Password memuat field rahasia; tampil/sembunyikan password hanya perilaku UI, bukan pengganti validasi server. <sub>[Source lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-profile.blade.php)</sub>
 
 ### 3.4 Binding Form Profil dengan Livewire
+
+**Bukti tampilan — profile interaction**
+
+![Gambar 3 — Profile](../../images/04-student/06-profile/03-profile-interaction.png)
+
+<sub>File: `03-profile-interaction.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
+
+**Bukti tampilan — profile validation**
+
+![07-profile-validation.png](../../images/04-student/06-profile/07-profile-validation.png)
+
+<sub>File: `07-profile-validation.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
+
 
 <sub>Implementasi: `student-profile.blade.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-profile.blade.php#L90-L111)</sub>
 
@@ -239,33 +286,6 @@ Pengujian bertujuan memverifikasi kesesuaian route, class PHP, antarmuka Blade, 
 ### Batasan Pengujian
 
 Pengujian belum mengeksekusi klik browser, pembuatan/penghentian lab, Submit Flag, penyimpanan profil maupun perubahan password, dan belum membuktikan pembatasan akses lintas akun melalui sesi nyata. Hasil operasi tersebut harus dicatat melalui skenario end-to-end tersendiri. Untuk laporan akhir, tambahkan screenshot terminal asli yang telah disensor jika disyaratkan dosen.
-
-
-## 5. Screenshot
-
-Upload ke [`images/04-student/06-profile/`](../../images/04-student/06-profile/).
-
-![Gambar 1 — Profile](../../images/04-student/06-profile/01-profile-overview.png)
-
-![Gambar 2 — Profile](../../images/04-student/06-profile/02-profile-main.png)
-
-![Gambar 3 — Profile](../../images/04-student/06-profile/03-profile-interaction.png)
-
-![Gambar 4 — Profile](../../images/04-student/06-profile/04-profile-result.png)
-
-### Screenshot tambahan
-
-- **05-profile-avatar.png**
-
-  ![05-profile-avatar.png](../../images/04-student/06-profile/05-profile-avatar.png)
-
-- **06-profile-change-password.png**
-
-  ![06-profile-change-password.png](../../images/04-student/06-profile/06-profile-change-password.png)
-
-- **07-profile-validation.png**
-
-  ![07-profile-validation.png](../../images/04-student/06-profile/07-profile-validation.png)
 
 ## Referensi Source
 

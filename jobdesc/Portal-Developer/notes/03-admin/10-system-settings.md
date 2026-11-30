@@ -21,7 +21,27 @@ Pengaturan proyek dan akun Admin, terdiri dari tab Overview dan Account & Securi
 
 ## 3. Penjelasan Fungsi Halaman dan Implementasi Kode
 
+**Bukti tampilan — system settings overview**
+
+![Gambar 1 — System Settings](../../images/03-admin/10-system-settings/01-system-settings-overview.png)
+
+<sub>File: `01-system-settings-overview.png` · gambaran umum halaman; gambar ditampilkan jika sudah diunggah.</sub>
+
+
 ### 3.1 Pengaturan Proyek dan Profil Admin
+
+**Bukti tampilan — team developers**
+
+![07-team-developers.png](../../images/03-admin/10-system-settings/07-team-developers.png)
+
+<sub>File: `07-team-developers.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
+
+**Bukti tampilan — project objectives**
+
+![08-project-objectives.png](../../images/03-admin/10-system-settings/08-project-objectives.png)
+
+<sub>File: `08-project-objectives.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
+
 
 <sub>Implementasi: `SystemSettings.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/SystemSettings.php#L26-L38)</sub>
 
@@ -75,6 +95,13 @@ Pengaturan proyek dan akun Admin, terdiri dari tab Overview dan Account & Securi
 
 ### 3.3 Form Penyuntingan Overview
 
+**Bukti tampilan — edit overview**
+
+![Gambar 2 — System Settings](../../images/03-admin/10-system-settings/02-edit-overview.png)
+
+<sub>File: `02-edit-overview.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
+
+
 <sub>Implementasi: `SystemSettings.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/SystemSettings.php#L137-L149)</sub>
 
 ```php
@@ -103,6 +130,19 @@ Pengaturan proyek dan akun Admin, terdiri dari tab Overview dan Account & Securi
 
 ### 3.4 Detail Teknologi, Infrastruktur dan Software
 
+**Bukti tampilan — software versions**
+
+![05-software-versions.png](../../images/03-admin/10-system-settings/05-software-versions.png)
+
+<sub>File: `05-software-versions.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
+
+**Bukti tampilan — infrastructure architecture**
+
+![06-infrastructure-architecture.png](../../images/03-admin/10-system-settings/06-infrastructure-architecture.png)
+
+<sub>File: `06-infrastructure-architecture.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
+
+
 <sub>Implementasi: `system-settings.blade.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/system-settings.blade.php#L17-L29)</sub>
 
 ```blade
@@ -129,6 +169,13 @@ Pengaturan proyek dan akun Admin, terdiri dari tab Overview dan Account & Securi
 - **Kelompok Teknologi dan Versi Software** — `getTechnologyGroups()` membentuk grup technology/software yang ditampilkan dalam overview. <sub>[Source lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/SystemSettings.php)</sub>
 
 ### 3.5 Pengunggahan dan Pembaruan Foto Profil
+
+**Bukti tampilan — account profile**
+
+![Gambar 3 — System Settings](../../images/03-admin/10-system-settings/03-account-profile.png)
+
+<sub>File: `03-account-profile.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
+
 
 <sub>Implementasi: `SystemSettings.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/SystemSettings.php#L179-L191)</sub>
 
@@ -159,6 +206,13 @@ Pengaturan proyek dan akun Admin, terdiri dari tab Overview dan Account & Securi
 
 ### 3.6 Validasi Perubahan Password
 
+**Bukti tampilan — change password**
+
+![Gambar 4 — System Settings](../../images/03-admin/10-system-settings/04-change-password.png)
+
+<sub>File: `04-change-password.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
+
+
 <sub>Implementasi: `SystemSettings.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/SystemSettings.php#L228-L240)</sub>
 
 ```php
@@ -182,44 +236,6 @@ public function changePassword(): void
 **Pembahasan:** Password baru diproses melalui validasi backend. Method/properti PHP menerima state, melakukan pemeriksaan dan mengolah data sesuai kebutuhan modul. Validasi backend tetap diperlukan walaupun UI menyediakan indikator visual.
 
 - **Validasi dan Pembaruan Password** — `changePassword()` melakukan validasi dan pembaruan sandi; jangan pernah menampilkan password/secret dalam lampiran. <sub>[Source lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/SystemSettings.php)</sub>
-
-## 4. Nama screenshot dan lokasi penyimpanan
-
-Folder: `jobdesc/Portal-Developer/images/03-admin/10-system-settings/`
-
-![Gambar 1 — System Settings](../../images/03-admin/10-system-settings/01-system-settings-overview.png)
-
-*Gambar 1. System Settings — system settings overview.*
-
-![Gambar 2 — System Settings](../../images/03-admin/10-system-settings/02-edit-overview.png)
-
-*Gambar 2. System Settings — edit overview.*
-
-![Gambar 3 — System Settings](../../images/03-admin/10-system-settings/03-account-profile.png)
-
-*Gambar 3. System Settings — account profile.*
-
-![Gambar 4 — System Settings](../../images/03-admin/10-system-settings/04-change-password.png)
-
-*Gambar 4. System Settings — change password.*
-
-### Screenshot tambahan
-
-- **05-software-versions.png**
-
-  ![05-software-versions.png](../../images/03-admin/10-system-settings/05-software-versions.png)
-
-- **06-infrastructure-architecture.png**
-
-  ![06-infrastructure-architecture.png](../../images/03-admin/10-system-settings/06-infrastructure-architecture.png)
-
-- **07-team-developers.png**
-
-  ![07-team-developers.png](../../images/03-admin/10-system-settings/07-team-developers.png)
-
-- **08-project-objectives.png**
-
-  ![08-project-objectives.png](../../images/03-admin/10-system-settings/08-project-objectives.png)
 
 ## 5. Pemeriksaan dan pengujian
 

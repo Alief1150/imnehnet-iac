@@ -21,6 +21,13 @@ Halaman log aktivitas untuk audit event akun, user dan infrastruktur. Filament T
 
 ## 3. Penjelasan Fungsi Halaman dan Implementasi Kode
 
+**Bukti tampilan — activity logs overview**
+
+![Gambar 1 — Activity Logs](../../images/03-admin/09-activity-logs/01-activity-logs-overview.png)
+
+<sub>File: `01-activity-logs-overview.png` · gambaran umum halaman; gambar ditampilkan jika sudah diunggah.</sub>
+
+
 ### 3.1 Resource Audit Trail Aktivitas
 
 <sub>Implementasi: `ActivityLogResource.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/ActivityLogs/ActivityLogResource.php#L23-L35)</sub>
@@ -48,6 +55,13 @@ Halaman log aktivitas untuk audit event akun, user dan infrastruktur. Filament T
 
 ### 3.2 Tabel Waktu, Actor, Action dan Status
 
+**Bukti tampilan — logs status resource**
+
+![05-logs-status-resource.png](../../images/03-admin/09-activity-logs/05-logs-status-resource.png)
+
+<sub>File: `05-logs-status-resource.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
+
+
 <sub>Implementasi: `ActivityLogsTable.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/ActivityLogs/Tables/ActivityLogsTable.php#L15-L27)</sub>
 
 ```php
@@ -74,6 +88,13 @@ Halaman log aktivitas untuk audit event akun, user dan infrastruktur. Filament T
 - **Kolom Audit Trail, Filter dan View Detail** — `configure()` menampilkan created_at, action, actor.name, description, status, resource_type, ip_address, pencarian pada kolom tertentu, filter status dan ViewAction. Read-only audit trail harus dibedakan dari perubahan yang dilakukan oleh actor. Kode yang diperiksa tidak membuktikan adanya tombol ekspor sehingga `04-logs-export.png` hanya berlaku  <sub>[Source lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/ActivityLogs/Tables/ActivityLogsTable.php)</sub>
 
 ### 3.3 Filter Status serta Pencarian Log
+
+**Bukti tampilan — logs search filters**
+
+![Gambar 2 — Activity Logs](../../images/03-admin/09-activity-logs/02-logs-search-filters.png)
+
+<sub>File: `02-logs-search-filters.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
+
 
 <sub>Implementasi: `ActivityLogsTable.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/ActivityLogs/Tables/ActivityLogsTable.php#L28-L40)</sub>
 
@@ -125,6 +146,19 @@ Halaman log aktivitas untuk audit event akun, user dan infrastruktur. Filament T
 
 ### 3.5 Detail Riwayat Aktivitas dan Metadata
 
+**Bukti tampilan — logs view detail**
+
+![Gambar 3 — Activity Logs](../../images/03-admin/09-activity-logs/03-logs-view-detail.png)
+
+<sub>File: `03-logs-view-detail.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
+
+**Bukti tampilan — logs export**
+
+![Gambar 4 — Activity Logs](../../images/03-admin/09-activity-logs/04-logs-export.png)
+
+<sub>File: `04-logs-export.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
+
+
 <sub>Implementasi: `ListActivityLogs.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/ActivityLogs/Pages/ListActivityLogs.php#L44-L56)</sub>
 
 ```php
@@ -147,32 +181,6 @@ Halaman log aktivitas untuk audit event akun, user dan infrastruktur. Filament T
 <sub>Kode asli:</sub> [ListActivityLogs.php — baris 44–56](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/ActivityLogs/Pages/ListActivityLogs.php#L44-L56).
 
 **Pembahasan:** Pilihan XLSX atau CSV dibaca oleh handler PHP. Method/properti PHP menerima state, melakukan pemeriksaan dan mengolah data sesuai kebutuhan modul. Validasi backend tetap diperlukan walaupun UI menyediakan indikator visual.
-
-## 4. Nama screenshot dan lokasi penyimpanan
-
-Folder: `jobdesc/Portal-Developer/images/03-admin/09-activity-logs/`
-
-![Gambar 1 — Activity Logs](../../images/03-admin/09-activity-logs/01-activity-logs-overview.png)
-
-*Gambar 1. Activity Logs — activity logs overview.*
-
-![Gambar 2 — Activity Logs](../../images/03-admin/09-activity-logs/02-logs-search-filters.png)
-
-*Gambar 2. Activity Logs — logs search filters.*
-
-![Gambar 3 — Activity Logs](../../images/03-admin/09-activity-logs/03-logs-view-detail.png)
-
-*Gambar 3. Activity Logs — logs view detail.*
-
-![Gambar 4 — Activity Logs](../../images/03-admin/09-activity-logs/04-logs-export.png)
-
-*Gambar 4. Activity Logs — logs export.*
-
-### Screenshot tambahan
-
-- **05-logs-status-resource.png**
-
-  ![05-logs-status-resource.png](../../images/03-admin/09-activity-logs/05-logs-status-resource.png)
 
 ## 5. Pemeriksaan dan pengujian
 

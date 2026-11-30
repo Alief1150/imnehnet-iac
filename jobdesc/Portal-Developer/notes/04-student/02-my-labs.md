@@ -17,9 +17,41 @@ My Labs mengatur sesi lab mahasiswa dengan state Livewire dan antrian pekerjaan;
 
 ## 3. Pembahasan Fitur dan Implementasi Backend/Frontend
 
+**Bukti tampilan — my labs overview**
+
+![Tampilan keseluruhan halaman](../../images/04-student/02-my-labs/01-my-labs-overview.png)
+
+<sub>File: `01-my-labs-overview.png` · gambaran umum halaman; gambar ditampilkan jika sudah diunggah.</sub>
+
+
 Komentar penjelas berada di luar cuplikan agar baris kode tetap persis sama dengan source yang di-commit.
 
 ### 3.1 Memulai Lab dan Mengantrikan Provisioning
+
+**Bukti tampilan — my labs main**
+
+![Komponen KPI/daftar utama](../../images/04-student/02-my-labs/02-my-labs-main.png)
+
+<sub>File: `02-my-labs-main.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
+
+**Bukti tampilan — create lab start**
+
+![05-create-lab-start.png](../../images/04-student/02-my-labs/05-create-lab-start.png)
+
+<sub>File: `05-create-lab-start.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
+
+**Bukti tampilan — provisioning queue**
+
+![06-provisioning-queue.png](../../images/04-student/02-my-labs/06-provisioning-queue.png)
+
+<sub>File: `06-provisioning-queue.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
+
+**Bukti tampilan — lab provisioning progress**
+
+![07-lab-provisioning-progress.png](../../images/04-student/02-my-labs/07-lab-provisioning-progress.png)
+
+<sub>File: `07-lab-provisioning-progress.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
+
 
 <sub>Implementasi: `MyLabs.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/MyLabs.php#L106-L124)</sub>
 
@@ -63,6 +95,25 @@ Administrator dapat membuat lab untuk Student dari **Admin → Environments → 
 
 ### 3.2 Konfirmasi dan Alur Delete Lab
 
+**Bukti tampilan — stop resume controls**
+
+![09-stop-resume-controls.png](../../images/04-student/02-my-labs/09-stop-resume-controls.png)
+
+<sub>File: `09-stop-resume-controls.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
+
+**Bukti tampilan — admin reset notification**
+
+![10-admin-reset-notification.png](../../images/04-student/02-my-labs/10-admin-reset-notification.png)
+
+<sub>File: `10-admin-reset-notification.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
+
+**Bukti tampilan — reset delete confirmation**
+
+![12-reset-delete-confirmation.png](../../images/04-student/02-my-labs/12-reset-delete-confirmation.png)
+
+<sub>File: `12-reset-delete-confirmation.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
+
+
 <sub>Implementasi: `MyLabs.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/MyLabs.php#L170-L188)</sub>
 
 Method `requestDelete()` perlu dibaca bersama validasi, state, dan pemanggilan service setelah cuplikan; perhatikan parameter, guard, serta pemutakhiran state.
@@ -101,6 +152,13 @@ Reset Student Pair memulihkan scenario dan objective, bukan factory reset filesy
 
 ### 3.3 Menghubungkan Dua Terminal Attacker dan Victim
 
+**Bukti tampilan — dual terminal**
+
+![11-dual-terminal.png](../../images/04-student/02-my-labs/11-dual-terminal.png)
+
+<sub>File: `11-dual-terminal.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
+
+
 <sub>Implementasi: `MyLabs.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/MyLabs.php#L396-L414)</sub>
 
 Method `connectLabTerminals()` perlu dibaca bersama validasi, state, dan pemanggilan service setelah cuplikan; perhatikan parameter, guard, serta pemutakhiran state.
@@ -133,6 +191,25 @@ Method `connectLabTerminals()` perlu dibaca bersama validasi, state, dan pemangg
 - **Dua Terminal Attacker dan Victim** — `connectLabTerminals()` memverifikasi pemilik sesi dan status terminal; setiap environment Attacker/Victim memperoleh embed ticket sendiri atau pesan kegagalan. <sub>[Source lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/MyLabs.php)</sub>
 
 ### 3.4 Halaman My Labs: Queue, Progress dan Workspace
+
+**Bukti tampilan — my labs interaction**
+
+![Kontrol dan status alur](../../images/04-student/02-my-labs/03-my-labs-interaction.png)
+
+<sub>File: `03-my-labs-interaction.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
+
+**Bukti tampilan — my labs detail**
+
+![Detail atau hasil pada data uji](../../images/04-student/02-my-labs/04-my-labs-detail.png)
+
+<sub>File: `04-my-labs-detail.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
+
+**Bukti tampilan — student pair ready**
+
+![08-student-pair-ready.png](../../images/04-student/02-my-labs/08-student-pair-ready.png)
+
+<sub>File: `08-student-pair-ready.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
+
 
 <sub>Implementasi: `my-labs.blade.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/my-labs.blade.php#L153-L172)</sub>
 
@@ -211,61 +288,6 @@ Pengujian bertujuan memverifikasi kesesuaian route, class PHP, antarmuka Blade, 
 ### Batasan Pengujian
 
 Pengujian belum mengeksekusi klik browser, pembuatan/penghentian lab, Submit Flag, penyimpanan profil maupun perubahan password, dan belum membuktikan pembatasan akses lintas akun melalui sesi nyata. Hasil operasi tersebut harus dicatat melalui skenario end-to-end tersendiri. Untuk laporan akhir, tambahkan screenshot terminal asli yang telah disensor jika disyaratkan dosen.
-
-
-## 5. Screenshot
-
-Folder: [`images/04-student/02-my-labs/`](../../images/04-student/02-my-labs/)
-
-**Gambar 1 — Tampilan keseluruhan halaman.**
-
-![Tampilan keseluruhan halaman](../../images/04-student/02-my-labs/01-my-labs-overview.png)
-
-**Gambar 2 — Komponen KPI/daftar utama.**
-
-![Komponen KPI/daftar utama](../../images/04-student/02-my-labs/02-my-labs-main.png)
-
-**Gambar 3 — Kontrol dan status alur.**
-
-![Kontrol dan status alur](../../images/04-student/02-my-labs/03-my-labs-interaction.png)
-
-**Gambar 4 — Detail atau hasil pada data uji.**
-
-![Detail atau hasil pada data uji](../../images/04-student/02-my-labs/04-my-labs-detail.png)
-
-### Screenshot tambahan
-
-- **05-create-lab-start.png**
-
-  ![05-create-lab-start.png](../../images/04-student/02-my-labs/05-create-lab-start.png)
-
-- **06-provisioning-queue.png**
-
-  ![06-provisioning-queue.png](../../images/04-student/02-my-labs/06-provisioning-queue.png)
-
-- **07-lab-provisioning-progress.png**
-
-  ![07-lab-provisioning-progress.png](../../images/04-student/02-my-labs/07-lab-provisioning-progress.png)
-
-- **08-student-pair-ready.png**
-
-  ![08-student-pair-ready.png](../../images/04-student/02-my-labs/08-student-pair-ready.png)
-
-- **09-stop-resume-controls.png**
-
-  ![09-stop-resume-controls.png](../../images/04-student/02-my-labs/09-stop-resume-controls.png)
-
-- **10-admin-reset-notification.png**
-
-  ![10-admin-reset-notification.png](../../images/04-student/02-my-labs/10-admin-reset-notification.png)
-
-- **11-dual-terminal.png**
-
-  ![11-dual-terminal.png](../../images/04-student/02-my-labs/11-dual-terminal.png)
-
-- **12-reset-delete-confirmation.png**
-
-  ![12-reset-delete-confirmation.png](../../images/04-student/02-my-labs/12-reset-delete-confirmation.png)
 
 ## Referensi Source
 

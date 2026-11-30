@@ -17,9 +17,23 @@ Dashboard Student menyajikan data ringkasan mahasiswa melalui StudentDashboard::
 
 ## 3. Pembahasan Fitur dan Implementasi Backend/Frontend
 
+**Bukti tampilan — dashboard overview**
+
+![Tampilan keseluruhan halaman](../../images/04-student/01-dashboard/01-dashboard-overview.png)
+
+<sub>File: `01-dashboard-overview.png` · gambaran umum halaman; gambar ditampilkan jika sudah diunggah.</sub>
+
+
 Komentar penjelas berada di luar cuplikan agar baris kode tetap persis sama dengan source yang di-commit.
 
 ### 3.1 Statistik Lab dan Aktivitas Student
+
+**Bukti tampilan — dashboard main**
+
+![Komponen KPI/daftar utama](../../images/04-student/01-dashboard/02-dashboard-main.png)
+
+<sub>File: `02-dashboard-main.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
+
 
 <sub>Implementasi: `StudentDashboard.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/StudentDashboard.php#L49-L67)</sub>
 
@@ -80,6 +94,43 @@ Method `canAccess()` perlu dibaca bersama validasi, state, dan pemanggilan servi
 - **Akses Dashboard Khusus Student** — `canAccess()` menjaga halaman berada pada panel/role yang tepat, sehingga menyembunyikan navigasi bukan satu-satunya pengaman. <sub>[Source lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/StudentDashboard.php)</sub>
 
 ### 3.3 Grafik dan Ringkasan Pemakaian Lab
+
+**Bukti tampilan — dashboard interaction**
+
+![Kontrol dan status alur](../../images/04-student/01-dashboard/03-dashboard-interaction.png)
+
+<sub>File: `03-dashboard-interaction.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
+
+**Bukti tampilan — dashboard detail**
+
+![Detail atau hasil pada data uji](../../images/04-student/01-dashboard/04-dashboard-detail.png)
+
+<sub>File: `04-dashboard-detail.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
+
+**Bukti tampilan — usage statistics**
+
+![05-usage-statistics.png](../../images/04-student/01-dashboard/05-usage-statistics.png)
+
+<sub>File: `05-usage-statistics.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
+
+**Bukti tampilan — lab session activity**
+
+![06-lab-session-activity.png](../../images/04-student/01-dashboard/06-lab-session-activity.png)
+
+<sub>File: `06-lab-session-activity.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
+
+**Bukti tampilan — pentest objective progress**
+
+![07-pentest-objective-progress.png](../../images/04-student/01-dashboard/07-pentest-objective-progress.png)
+
+<sub>File: `07-pentest-objective-progress.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
+
+**Bukti tampilan — pentest terminal usage**
+
+![08-pentest-terminal-usage.png](../../images/04-student/01-dashboard/08-pentest-terminal-usage.png)
+
+<sub>File: `08-pentest-terminal-usage.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
+
 
 <sub>Implementasi: `student-dashboard.blade.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-dashboard.blade.php#L46-L65)</sub>
 
@@ -158,45 +209,6 @@ Pengujian bertujuan memverifikasi kesesuaian route, class PHP, antarmuka Blade, 
 ### Batasan Pengujian
 
 Pengujian belum mengeksekusi klik browser, pembuatan/penghentian lab, Submit Flag, penyimpanan profil maupun perubahan password, dan belum membuktikan pembatasan akses lintas akun melalui sesi nyata. Hasil operasi tersebut harus dicatat melalui skenario end-to-end tersendiri. Untuk laporan akhir, tambahkan screenshot terminal asli yang telah disensor jika disyaratkan dosen.
-
-
-## 5. Screenshot
-
-Folder: [`images/04-student/01-dashboard/`](../../images/04-student/01-dashboard/)
-
-**Gambar 1 — Tampilan keseluruhan halaman.**
-
-![Tampilan keseluruhan halaman](../../images/04-student/01-dashboard/01-dashboard-overview.png)
-
-**Gambar 2 — Komponen KPI/daftar utama.**
-
-![Komponen KPI/daftar utama](../../images/04-student/01-dashboard/02-dashboard-main.png)
-
-**Gambar 3 — Kontrol dan status alur.**
-
-![Kontrol dan status alur](../../images/04-student/01-dashboard/03-dashboard-interaction.png)
-
-**Gambar 4 — Detail atau hasil pada data uji.**
-
-![Detail atau hasil pada data uji](../../images/04-student/01-dashboard/04-dashboard-detail.png)
-
-### Screenshot tambahan
-
-- **05-usage-statistics.png**
-
-  ![05-usage-statistics.png](../../images/04-student/01-dashboard/05-usage-statistics.png)
-
-- **06-lab-session-activity.png**
-
-  ![06-lab-session-activity.png](../../images/04-student/01-dashboard/06-lab-session-activity.png)
-
-- **07-pentest-objective-progress.png**
-
-  ![07-pentest-objective-progress.png](../../images/04-student/01-dashboard/07-pentest-objective-progress.png)
-
-- **08-pentest-terminal-usage.png**
-
-  ![08-pentest-terminal-usage.png](../../images/04-student/01-dashboard/08-pentest-terminal-usage.png)
 
 ## Referensi Source
 
