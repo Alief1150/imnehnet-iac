@@ -238,3 +238,63 @@ Modul ini telah dikaitkan dengan implementasi PHP/Blade pada commit final. Penil
 
 - [PHP](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/StudentDocumentation.php)
 - [Blade](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-documentation.blade.php)
+
+
+---
+
+## Audit kelengkapan UI & katalog screenshot — 30 November 2026
+
+> Addendum ini melengkapi audit sebelumnya dengan pembacaan source GitHub `main`. Nama PNG adalah target unggahan, bukan klaim file sudah ada. Patch server yang belum di-commit tidak diperlakukan sebagai source repository.
+
+### Komponen halaman, data dan handler
+
+Dokumentasi Student memuat panduan mulai lab, pengenalan Attacker/Victim, pentest dan pengiriman flag, lifecycle sesi serta troubleshooting; tombol pencarian/navigasi berasal dari Blade.
+
+**Rujukan implementasi:**
+
+- [`app/Filament/Pages/StudentDocumentation.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/StudentDocumentation.php)
+- [`resources/views/filament/pages/student-documentation.blade.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-documentation.blade.php)
+- [`app/Filament/Pages/StudentDocumentationTerms.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/StudentDocumentationTerms.php)
+- [`resources/views/filament/pages/student-documentation-terms.blade.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-documentation-terms.blade.php)
+
+### Screenshot lengkap dan path unggah
+
+Unggah ke `jobdesc/Portal-Developer/images/04-student/05-documentation/`:
+
+**1. Halaman Documentation** — `01-documentation-overview.png`
+
+![Halaman Documentation](../../images/04-student/05-documentation/01-documentation-overview.png)
+
+**2. Panduan penggunaan lab** — `02-documentation-main.png`
+
+![Panduan penggunaan lab](../../images/04-student/05-documentation/02-documentation-main.png)
+
+**3. Navigasi dan pencarian** — `03-documentation-interaction.png`
+
+![Navigasi dan pencarian](../../images/04-student/05-documentation/03-documentation-interaction.png)
+
+**4. Materi dokumentasi** — `04-documentation-result.png`
+
+![Materi dokumentasi](../../images/04-student/05-documentation/04-documentation-result.png)
+
+**5. Mulai lab pertama Anda** — `05-documentation-first-lab.png`
+
+![Mulai lab pertama Anda](../../images/04-student/05-documentation/05-documentation-first-lab.png)
+
+**6. Kenali containers Anda** — `06-documentation-containers.png`
+
+![Kenali containers Anda](../../images/04-student/05-documentation/06-documentation-containers.png)
+
+**7. Pentest dan Submit Flag** — `07-documentation-pentest-flag.png`
+
+![Pentest dan Submit Flag](../../images/04-student/05-documentation/07-documentation-pentest-flag.png)
+
+**8. Kelola sesi lab** — `08-documentation-session-lifecycle.png`
+
+![Kelola sesi lab](../../images/04-student/05-documentation/08-documentation-session-lifecycle.png)
+
+**9. Troubleshooting** — `09-documentation-troubleshooting.png`
+
+![Troubleshooting](../../images/04-student/05-documentation/09-documentation-troubleshooting.png)
+
+**Batasan:** semua screenshot harus sesuai halaman aktual dan menyensor token, IP privat, email pribadi, flag CTF, data akun, serta kredensial. Kehadiran method PHP tidak sama dengan lolos pengujian end-to-end.

@@ -244,3 +244,53 @@ Modul ini telah dikaitkan dengan implementasi PHP/Blade pada commit final. Penil
 
 - [PHP](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Student/Pages/StudentProfile.php)
 - [Blade](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-profile.blade.php)
+
+
+---
+
+## Audit kelengkapan UI & katalog screenshot — 30 November 2026
+
+> Addendum ini melengkapi audit sebelumnya dengan pembacaan source GitHub `main`. Nama PNG adalah target unggahan, bukan klaim file sudah ada. Patch server yang belum di-commit tidak diperlakukan sebagai source repository.
+
+### Komponen halaman, data dan handler
+
+Blade Student Profile memuat Profile Details, Upload Photo, Change Password dan show/hide password. Verifikasi action handler mengikuti komponen Livewire pada source, jangan menyalin data asli atau password.
+
+**Rujukan implementasi:**
+
+- [`resources/views/filament/pages/student-profile.blade.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-profile.blade.php)
+- [`app/Filament/Pages/SystemSettings.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/SystemSettings.php)
+
+### Screenshot lengkap dan path unggah
+
+Unggah ke `jobdesc/Portal-Developer/images/04-student/06-profile/`:
+
+**1. Student Profile** — `01-profile-overview.png`
+
+![Student Profile](../../images/04-student/06-profile/01-profile-overview.png)
+
+**2. Informasi profil** — `02-profile-main.png`
+
+![Informasi profil](../../images/04-student/06-profile/02-profile-main.png)
+
+**3. Interaksi form** — `03-profile-interaction.png`
+
+![Interaksi form](../../images/04-student/06-profile/03-profile-interaction.png)
+
+**4. Hasil pembaruan profil** — `04-profile-result.png`
+
+![Hasil pembaruan profil](../../images/04-student/06-profile/04-profile-result.png)
+
+**5. Upload foto/avatar** — `05-profile-avatar.png`
+
+![Upload foto/avatar](../../images/04-student/06-profile/05-profile-avatar.png)
+
+**6. Form ganti password (tanpa nilai rahasia)** — `06-profile-change-password.png`
+
+![Form ganti password (tanpa nilai rahasia)](../../images/04-student/06-profile/06-profile-change-password.png)
+
+**7. Validasi profil bila terlihat** — `07-profile-validation.png`
+
+![Validasi profil bila terlihat](../../images/04-student/06-profile/07-profile-validation.png)
+
+**Batasan:** semua screenshot harus sesuai halaman aktual dan menyensor token, IP privat, email pribadi, flag CTF, data akun, serta kredensial. Kehadiran method PHP tidak sama dengan lolos pengujian end-to-end.

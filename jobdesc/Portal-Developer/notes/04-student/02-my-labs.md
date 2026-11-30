@@ -243,3 +243,77 @@ Unggah ke `images/04-student/02-my-labs/` menggunakan nama berikut, di samping e
 - `10-admin-reset-notification.png` — banner reset dari Admin **hanya jika sempat terlihat saat pengujian**
 
 Jangan melakukan Reset hanya untuk menghasilkan screenshot jika lab sedang dipakai mahasiswa.
+
+
+---
+
+## Audit kelengkapan UI & katalog screenshot — 30 November 2026
+
+> Addendum ini melengkapi audit sebelumnya dengan pembacaan source GitHub `main`. Nama PNG adalah target unggahan, bukan klaim file sudah ada. Patch server yang belum di-commit tidak diperlakukan sebagai source repository.
+
+### Komponen halaman, data dan handler
+
+Start Lab membuat LabSession CREATING, enqueue diserialisasi memakai Cache lock dan ProvisionLabSession masuk queue; waiting room menampilkan queue position, requests ahead, jumlah provisioning. My Labs poll setiap 5 detik. Setelah READY, Student dapat membuka workspace, Stop/Resume, Reset/Delete, dan terminal ganda sesuai guard. Patch banner 'Lab Sedang Direset oleh Admin' hanya ada di server saat inspeksi, belum tercommit ke GitHub main; jangan klaim screenshot tersebut tersedia.
+
+**Rujukan implementasi:**
+
+- [`app/Filament/Pages/MyLabs.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/MyLabs.php)
+- [`resources/views/filament/pages/my-labs.blade.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/my-labs.blade.php)
+- [`resources/views/filament/pages/partials/imnehnet-queue-waiting-room.blade.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/partials/imnehnet-queue-waiting-room.blade.php)
+- [`resources/views/filament/pages/partials/my-labs-active.blade.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/partials/my-labs-active.blade.php)
+- [`app/Services/GuidedCtf/LabSessionManager.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Services/GuidedCtf/LabSessionManager.php)
+- [`app/Services/GuidedCtf/AdminStudentLabProvisioner.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Services/GuidedCtf/AdminStudentLabProvisioner.php)
+
+### Screenshot lengkap dan path unggah
+
+Unggah ke `jobdesc/Portal-Developer/images/04-student/02-my-labs/`:
+
+**1. Tampilan My Labs** — `01-my-labs-overview.png`
+
+![Tampilan My Labs](../../images/04-student/02-my-labs/01-my-labs-overview.png)
+
+**2. Daftar course dan kuota** — `02-my-labs-main.png`
+
+![Daftar course dan kuota](../../images/04-student/02-my-labs/02-my-labs-main.png)
+
+**3. Kontrol interaksi** — `03-my-labs-interaction.png`
+
+![Kontrol interaksi](../../images/04-student/02-my-labs/03-my-labs-interaction.png)
+
+**4. Detail lab** — `04-my-labs-detail.png`
+
+![Detail lab](../../images/04-student/02-my-labs/04-my-labs-detail.png)
+
+**5. Start Lab** — `05-create-lab-start.png`
+
+![Start Lab](../../images/04-student/02-my-labs/05-create-lab-start.png)
+
+**6. Waiting room, posisi antrean** — `06-provisioning-queue.png`
+
+![Waiting room, posisi antrean](../../images/04-student/02-my-labs/06-provisioning-queue.png)
+
+**7. Progress provisioning/configuring** — `07-lab-provisioning-progress.png`
+
+![Progress provisioning/configuring](../../images/04-student/02-my-labs/07-lab-provisioning-progress.png)
+
+**8. Attacker/Victim READY** — `08-student-pair-ready.png`
+
+![Attacker/Victim READY](../../images/04-student/02-my-labs/08-student-pair-ready.png)
+
+**9. Stop/Resume** — `09-stop-resume-controls.png`
+
+![Stop/Resume](../../images/04-student/02-my-labs/09-stop-resume-controls.png)
+
+**10. Banner reset dari Admin hanya jika tampil nyata** — `10-admin-reset-notification.png`
+
+![Banner reset dari Admin hanya jika tampil nyata](../../images/04-student/02-my-labs/10-admin-reset-notification.png)
+
+**11. Terminal Attacker/Victim** — `11-dual-terminal.png`
+
+![Terminal Attacker/Victim](../../images/04-student/02-my-labs/11-dual-terminal.png)
+
+**12. Konfirmasi Reset/Delete** — `12-reset-delete-confirmation.png`
+
+![Konfirmasi Reset/Delete](../../images/04-student/02-my-labs/12-reset-delete-confirmation.png)
+
+**Batasan:** semua screenshot harus sesuai halaman aktual dan menyensor token, IP privat, email pribadi, flag CTF, data akun, serta kredensial. Kehadiran method PHP tidak sama dengan lolos pengujian end-to-end.

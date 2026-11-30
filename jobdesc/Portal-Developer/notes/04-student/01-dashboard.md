@@ -178,3 +178,57 @@ Dokumen mengacu langsung ke implementasi pada commit final, dengan pemisahan tan
 
 - [PHP — app/Filament/Pages/StudentDashboard.php](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/StudentDashboard.php)
 - [Blade — resources/views/filament/pages/student-dashboard.blade.php](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-dashboard.blade.php)
+
+
+---
+
+## Audit kelengkapan UI & katalog screenshot — 30 November 2026
+
+> Addendum ini melengkapi audit sebelumnya dengan pembacaan source GitHub `main`. Nama PNG adalah target unggahan, bukan klaim file sudah ada. Patch server yang belum di-commit tidak diperlakukan sebagai source repository.
+
+### Komponen halaman, data dan handler
+
+StudentDashboard::dashboardData() menyediakan data; Blade memuat Your Lab Statistics, Usage Statistics/Charts, Lab Session Activity (Daily), Pentest Objective Progress dan Terminal Usage. Chart usage dibedakan dari progres objective; nilai mengikuti data user terautentikasi.
+
+**Rujukan implementasi:**
+
+- [`app/Filament/Pages/StudentDashboard.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/StudentDashboard.php)
+- [`resources/views/filament/pages/student-dashboard.blade.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-dashboard.blade.php)
+
+### Screenshot lengkap dan path unggah
+
+Unggah ke `jobdesc/Portal-Developer/images/04-student/01-dashboard/`:
+
+**1. Dashboard Student** — `01-dashboard-overview.png`
+
+![Dashboard Student](../../images/04-student/01-dashboard/01-dashboard-overview.png)
+
+**2. Statistik lab utama** — `02-dashboard-main.png`
+
+![Statistik lab utama](../../images/04-student/01-dashboard/02-dashboard-main.png)
+
+**3. Interaksi dashboard** — `03-dashboard-interaction.png`
+
+![Interaksi dashboard](../../images/04-student/01-dashboard/03-dashboard-interaction.png)
+
+**4. Detail ringkasan** — `04-dashboard-detail.png`
+
+![Detail ringkasan](../../images/04-student/01-dashboard/04-dashboard-detail.png)
+
+**5. Usage Statistics** — `05-usage-statistics.png`
+
+![Usage Statistics](../../images/04-student/01-dashboard/05-usage-statistics.png)
+
+**6. Lab Session Activity (Daily)** — `06-lab-session-activity.png`
+
+![Lab Session Activity (Daily)](../../images/04-student/01-dashboard/06-lab-session-activity.png)
+
+**7. Pentest Objective Progress** — `07-pentest-objective-progress.png`
+
+![Pentest Objective Progress](../../images/04-student/01-dashboard/07-pentest-objective-progress.png)
+
+**8. Pentest Terminal Usage (Hours)** — `08-pentest-terminal-usage.png`
+
+![Pentest Terminal Usage (Hours)](../../images/04-student/01-dashboard/08-pentest-terminal-usage.png)
+
+**Batasan:** semua screenshot harus sesuai halaman aktual dan menyensor token, IP privat, email pribadi, flag CTF, data akun, serta kredensial. Kehadiran method PHP tidak sama dengan lolos pengujian end-to-end.

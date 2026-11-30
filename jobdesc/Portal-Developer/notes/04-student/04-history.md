@@ -224,3 +224,49 @@ Dokumentasi dibuat dari implementasi PHP/Blade final, termasuk alur data, pengam
 
 - [PHP](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/StudentHistory.php)
 - [Blade](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-history.blade.php)
+
+
+---
+
+## Audit kelengkapan UI & katalog screenshot — 30 November 2026
+
+> Addendum ini melengkapi audit sebelumnya dengan pembacaan source GitHub `main`. Nama PNG adalah target unggahan, bukan klaim file sudah ada. Patch server yang belum di-commit tidak diperlakukan sebagai source repository.
+
+### Komponen halaman, data dan handler
+
+Halaman Student History menyajikan riwayat lab dengan filter status. Jangan mengklaim tombol hapus/export apabila tidak terlihat dalam UI.
+
+**Rujukan implementasi:**
+
+- [`app/Filament/Pages/StudentHistory.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/StudentHistory.php)
+- [`resources/views/filament/pages/student-history.blade.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-history.blade.php)
+
+### Screenshot lengkap dan path unggah
+
+Unggah ke `jobdesc/Portal-Developer/images/04-student/04-history/`:
+
+**1. Lab History** — `01-history-overview.png`
+
+![Lab History](../../images/04-student/04-history/01-history-overview.png)
+
+**2. Status sesi** — `02-history-status.png`
+
+![Status sesi](../../images/04-student/04-history/02-history-status.png)
+
+**3. Detail riwayat** — `03-history-details.png`
+
+![Detail riwayat](../../images/04-student/04-history/03-history-details.png)
+
+**4. Aksi history jika tersedia** — `04-history-action.png`
+
+![Aksi history jika tersedia](../../images/04-student/04-history/04-history-action.png)
+
+**5. Filter status** — `05-history-status-filter.png`
+
+![Filter status](../../images/04-student/04-history/05-history-status-filter.png)
+
+**6. Daftar sesi historis** — `06-history-records.png`
+
+![Daftar sesi historis](../../images/04-student/04-history/06-history-records.png)
+
+**Batasan:** semua screenshot harus sesuai halaman aktual dan menyensor token, IP privat, email pribadi, flag CTF, data akun, serta kredensial. Kehadiran method PHP tidak sama dengan lolos pengujian end-to-end.
