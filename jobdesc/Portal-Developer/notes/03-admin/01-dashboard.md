@@ -38,7 +38,7 @@ Halaman menggunakan **Filament Dashboard** untuk struktur panel, **widget PHP** 
 6. Blade menerima variabel dan merender kartu ringkasan, grafik, dan tabel.
 7. Pemilihan periode grafik melalui Livewire memicu pembaruan data.
 
-### 3.1 Pemilihan widget di halaman Dashboard — PHP
+### 3.1 Menentukan Kartu KPI dan Widget Dashboard
 
 ```php
 // Dashboard.php — cuplikan dari method getWidgets().
@@ -65,7 +65,7 @@ public function getWidgets(): array
 
 **Penjelasan:** `auth()->user()` mengambil akun yang login, `?->` menghindari error jika tidak ada user, dan `isAdmin()` menguji role. Daftar class widget memberi tahu Filament komponen yang harus ditampilkan. Pada Student Panel, halaman dashboard aktual didaftarkan terpisah melalui `StudentPanelProvider` dan `StudentDashboard`, sehingga percabangan ini tidak boleh dianggap sebagai keseluruhan implementasi dashboard Student.
 
-## 4. Pengolahan Data pada AdminDashboardOverview.php
+## 4. Sumber Data KPI: Running Containers, Total Users dan Aktivitas Lab
 
 ### 4.1 Statistik Running Containers dan Total Users
 
@@ -89,7 +89,7 @@ $runningContainers = $containersAvailable
 $totalUsers = User::query()->count();
 ```
 
-<sub>Kode asli:</sub> [AdminDashboardOverview.php — getViewData()](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Widgets/AdminDashboardOverview.php).
+<sub>Kode asli:</sub> [AdminDashboardOverview.php — getViewData()](https://github.com/Alief1150/imnehnet-iac/tree/main/webportal/app/Filament/WidgetsAdminDashboardOverview.php).
 
 | Variabel | Fungsi |
 |---|---|
@@ -123,7 +123,7 @@ return [
 
 Contohnya, key `'totalUsers'` membuat variabel `$totalUsers` tersedia pada file Blade widget. Blade tidak perlu melakukan query MySQL sendiri untuk menampilkan jumlah pengguna.
 
-## 5. Implementasi Antarmuka — Blade
+## 5. Tampilan Dashboard: KPI, Grafik Aktivitas dan Course Status
 
 ### 5.1 Kartu Running Containers
 
@@ -202,7 +202,7 @@ Kartu **Total Users** menampilkan `number_format($totalUsers)`. Di bagian bawah,
 Kartu **Course Status** mengambil array dari method `courseProgress()`, dengan empat nilai: `completed`, `inProgress`, `notStarted`, dan `total`. Grafik menggunakan `window.createImnehnetCourseChart()`. Method menghitung status **berdasarkan mahasiswa**, bukan jumlah semua percobaan lab: pengguna dianggap completed jika minimal satu sesinya selesai, in progress jika memiliki sesi tanpa completed, dan not started jika belum memiliki sesi terkait course.
 
 
-### 5.4.1 Penjelasan kode Course Status — PHP
+### 5.4.1 Pengambilan Status Course dan Progres Mahasiswa
 
 ```php
 // Penjelasan: menghitung progres per student, bukan sekadar total sesi.
@@ -230,7 +230,7 @@ Kartu **Course Status** mengambil array dari method `courseProgress()`, dengan e
 
 **Logika:** method `courseProgress()` mengambil course, lalu daftar `user_id` yang berperan sebagai Student. Untuk setiap akun yang mempunyai sesi, status dibedakan menjadi `completed`, `inProgress`, dan `notStarted` berdasarkan riwayat `LabSession`. Variabel `$total` adalah jumlah mahasiswa yang diperiksa; `$sessionsByStudent` berisi sesi yang dikelompokkan berdasarkan pemilik.
 
-### 5.4.2 Penjelasan kode Course Status — Blade
+### 5.4.2 Kartu dan Visualisasi Course Status
 
 ```blade
 {{-- Penjelasan: data PHP dikirim ke pembuat grafik Course Status di JavaScript. --}}
