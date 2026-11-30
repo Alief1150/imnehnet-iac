@@ -66,6 +66,8 @@ Filament Resource/Page mendefinisikan data dan action di PHP; Blade (untuk halam
 
 **Fungsi:** Email disajikan dalam kolom tabel dan dapat dicari/disalin. Deklarasi di PHP digunakan Filament/Livewire untuk data dan tindakan. Perhatikan validasi, callback, serta nilai status dari model/service saat menguji.
 
+- **Tabel Users, Filter dan Lifecycle Akun** — `configure()` mengatur kolom nama, email, role, status, ringkasan environment, presence, last_login, filter role/status serta action View, Edit, Delete. Role/status merupakan data model yang diformat badge, bukan hasil prediksi UI. <sub>[Source lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Users/Tables/UsersTable.php)</sub>
+
 ### 3.3 Filter Role dan Status Pengguna
 
 <sub>Implementasi: `UsersTable.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Users/Tables/UsersTable.php#L67-L79)</sub>
@@ -90,6 +92,8 @@ Filament Resource/Page mendefinisikan data dan action di PHP; Blade (untuk halam
 <sub>Kode asli:</sub> [UsersTable.php, baris 67–79](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Users/Tables/UsersTable.php#L67-L79).
 
 **Fungsi:** Status Presence berasal dari user presence backend; patch Last Seen server perlu sinkron GitHub. Deklarasi di PHP digunakan Filament/Livewire untuk data dan tindakan. Perhatikan validasi, callback, serta nilai status dari model/service saat menguji.
+
+- **Format Enum Role dan Status untuk Tampilan** — `asString()` mengubah nilai enum/string untuk penampilan, tanpa mengubah field role/status pada database. <sub>[Source lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Users/Tables/UsersTable.php)</sub>
 
 ### 3.4 Form Pembuatan atau Pengeditan User
 
@@ -193,6 +197,20 @@ Upload ke `jobdesc/Portal-Developer/images/03-admin/07-users/`. Nama file di baw
 
 *Gambar 4. Users — users detail edit.*
 
+### Screenshot tambahan
+
+- **05-users-create.png**
+
+  ![05-users-create.png](../../images/03-admin/07-users/05-users-create.png)
+
+- **06-users-environments-summary.png**
+
+  ![06-users-environments-summary.png](../../images/03-admin/07-users/06-users-environments-summary.png)
+
+- **07-users-delete-confirmation.png**
+
+  ![07-users-delete-confirmation.png](../../images/03-admin/07-users/07-users-delete-confirmation.png)
+
 ## 6. Pengujian dan evaluasi
 
 ### Tujuan dan Lingkungan Pengujian
@@ -221,130 +239,6 @@ Memastikan implementasi modul dapat ditelusuri dari route Laravel/Filament ke cl
 
 Pengujian ini **tidak** menekan tombol pada browser, menjalankan perubahan data, membuka sesi terminal, mengubah environment, atau memvalidasi seluruh output service secara end-to-end. Karena itu, aksi nyata tersebut tidak diklaim PASS. Bukti screenshot terminal lengkap yang disensor dapat dilampirkan saat penyusunan laporan akhir.
 
-
 ## 7. Kesimpulan
 
 Source Users telah diaudit dan dapat ditelusuri melalui 6 tautan langsung. Verifikasi implementasi pada server IAAS-MGMT telah PASS; pengujian runtime interaktif dan screenshot tetap dipisahkan.
-
-
----
-
-
----
-
-## Audit kelengkapan UI dan sumber kode — 30 November 2026
-
-> Addendum ini melengkapi screenshot dan pemetaan komponen terhadap source GitHub `main`. Dokumen audit 23 November di atas dipertahankan sebagai bukti historis. Screenshot baru adalah **rencana bukti**, bukan bukti yang sudah diunggah. UI produksi dapat berbeda apabila server memiliki patch lokal yang belum dipush.
-
-### Pemetaan fitur dan implementasi
-
-Kolom name, email, role, status, environments_summary, presence, last_login_at dan filter role/status mengikuti UsersTable. Aksi edit/delete wajib diperiksa izin dan konsekuensi kepemilikan environment.
-
-**Source terkait:**
-
-- [`app/Filament/Resources/Users/Tables/UsersTable.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Users/Tables/UsersTable.php)
-- [`app/Filament/Resources/Users/Schemas/UserForm.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Users/Schemas/UserForm.php)
-- [`app/Filament/Resources/Users/Pages/ListUsers.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Users/Pages/ListUsers.php)
-- [`app/Filament/Resources/Users/Pages/EditUser.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Users/Pages/EditUser.php)
-
-### Checklist screenshot lengkap
-
-Simpan pada `jobdesc/Portal-Developer/images/03-admin/07-users/`. Nama di bawah sudah dibuat sebagai tautan gambar agar otomatis termuat jika berkas diunggah pada path yang tepat.
-
-**1. Tabel Users** — `01-users-overview.png`
-
-![ Tabel Users ](../../images/03-admin/07-users/01-users-overview.png)
-
-**2. Presence dan last seen** — `02-users-presence-last-seen.png`
-
-![ Presence dan last seen ](../../images/03-admin/07-users/02-users-presence-last-seen.png)
-
-**3. Filter role/status** — `03-users-filter.png`
-
-![ Filter role/status ](../../images/03-admin/07-users/03-users-filter.png)
-
-**4. Detail/edit User** — `04-users-detail-edit.png`
-
-![ Detail/edit User ](../../images/03-admin/07-users/04-users-detail-edit.png)
-
-**5. Create User jika tersedia** — `05-users-create.png`
-
-![ Create User jika tersedia ](../../images/03-admin/07-users/05-users-create.png)
-
-**6. Kepemilikan environment** — `06-users-environments-summary.png`
-
-![ Kepemilikan environment ](../../images/03-admin/07-users/06-users-environments-summary.png)
-
-**7. Konfirmasi Delete jika tersedia** — `07-users-delete-confirmation.png`
-
-![ Konfirmasi Delete jika tersedia ](../../images/03-admin/07-users/07-users-delete-confirmation.png)
-
-**Batasan:** Screenshot wajib berasal dari UI asli yang sesuai, bukan rekayasa; sensor data sensitif. Ketersediaan handler/source tidak otomatis membuktikan eksekusi end-to-end.
-
-
----
-
-## Lampiran teknis: pembacaan kode PHP asli dan hubungan UI (30 November 2026)
-
-Cuplikan berasal dari sumber `main`, menunjukkan awal method dan dipakai untuk menjelaskan variabel serta dependency. **Bukan pengganti file lengkap**: tautan ke source asli ditempatkan setelah setiap cuplikan. Status server yang hanya dipatch lokal belum otomatis ada pada GitHub.
-
-### 1. Tabel Users, Filter dan Lifecycle Akun
-
-<sub>Method PHP: `configure()` · [Buka kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Users/Tables/UsersTable.php)</sub>
-
-`configure()` mengatur kolom nama, email, role, status, ringkasan environment, presence, last_login, filter role/status serta action View, Edit, Delete. Role/status merupakan data model yang diformat badge, bukan hasil prediksi UI.
-
-```php
-{
-    public static function configure(Table $table): Table
-    {
-        return $table
-            ->columns([
-                ImageColumn::make('avatar')
-
-                    ->label('Avatar')
-
-                    ->state(fn (User $record): string => \Filament\Facades\Filament::getUserAvatarUrl($record))
-
-                    ->circular()
-
-```
-
-**[Baca method dalam file kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Users/Tables/UsersTable.php#L20)** — lanjutkan hingga penutupan method untuk seluruh cabang kondisi, error handling dan penulisan data.
-
-### 2. Format Enum Role dan Status untuk Tampilan
-
-<sub>Method PHP: `asString()` · [Buka kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Users/Tables/UsersTable.php)</sub>
-
-`asString()` mengubah nilai enum/string untuk penampilan, tanpa mengubah field role/status pada database.
-
-```php
-     */
-    private static function asString(mixed $state): string
-    {
-        $value = $state instanceof \BackedEnum ? (string) $state->value : (is_scalar($state) ? (string) $state : '');
-
-        return strtoupper($value);
-    }
-}
-
-```
-
-**[Baca method dalam file kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Users/Tables/UsersTable.php#L191)** — lanjutkan hingga penutupan method untuk seluruh cabang kondisi, error handling dan penulisan data.
-
-### Hubungan UI, backend dan verifikasi
-
-1. **PHP Filament** menentukan query, action, validasi dan otorisasi berdasarkan aktor yang masuk.
-2. **Table/Form atau Blade** mengikat state, event, dan tampilan, tetapi tidak boleh dipakai sebagai satu-satunya guard keamanan.
-3. **Model, service, job dan queue** menyimpan perubahan/menjalankan tugas; status backend dan hasil kerja tidak selalu sinkron dalam satu request.
-4. **Pengujian end-to-end** memerlukan data uji, hasil job, serta screenshot yang sesuai. Method yang tersedia tidak otomatis berarti operasi sukses.
-
-### Link kode asli lengkap semua komponen
-
-- **[Kode utama: `webportal/app/Filament/Resources/Users/Tables/UsersTable.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Users/Tables/UsersTable.php)**
-- **[Buka file asli lengkap: `webportal/app/Filament/Resources/Users/Pages/CreateUser.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Users/Pages/CreateUser.php)**
-- **[Buka file asli lengkap: `webportal/app/Filament/Resources/Users/Pages/EditUser.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Users/Pages/EditUser.php)**
-- **[Buka file asli lengkap: `webportal/app/Filament/Resources/Users/Pages/ViewUser.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Users/Pages/ViewUser.php)**
-- **[Buka file asli lengkap: `webportal/app/Filament/Resources/Users/Schemas/UserForm.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Users/Schemas/UserForm.php)**
-- **[Buka file asli lengkap: `webportal/app/Filament/Resources/Users/Schemas/UserInfolist.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Users/Schemas/UserInfolist.php)**
-

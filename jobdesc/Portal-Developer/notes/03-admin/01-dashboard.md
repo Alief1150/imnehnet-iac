@@ -155,9 +155,13 @@ Contohnya, key `'totalUsers'` membuat variabel `$totalUsers` tersedia pada file 
 
 Cuplikan di atas disederhanakan dari markup lengkap agar logika mudah dipahami. **`{{ ... }}` melakukan output ter-escape**, sedangkan `@if` merupakan percabangan kondisional pada Blade. Nilai berasal dari widget PHP, bukan dari perhitungan browser.
 
+- **Penyusunan Widget Statistik, Aktivitas dan Kebutuhan Tindakan** — `getWidgets()` merakit kartu dan widget dari kelas Filament; kartu statistik bukan angka hardcoded di Markdown. Buka sumber setiap widget untuk query asli dan format nilai. <sub>[Source lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Dashboard.php)</sub>
+
 ### 5.2 Kartu Total Users dan tren pertumbuhan
 
 Kartu **Total Users** menampilkan `number_format($totalUsers)`. Di bagian bawah, Blade membaca `$userGrowthTrend['direction']` dan `$userGrowthTrend['value']` untuk menampilkan tren naik, turun, datar, atau keterangan tidak ada baseline sebelumnya. Tren dihitung dari selisih jumlah akun baru dalam periode berjalan dibanding periode sebelumnya.
+
+- **Kontrol Aksi Dashboard** — `getHeaderActions()` mendefinisikan kontrol bagian atas, bila aktif; cek callback dan kebijakan akses sebelum menyatakan aksi berhasil. <sub>[Source lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Dashboard.php)</sub>
 
 ### 5.3 Grafik Lab Activity dan filter periode
 
@@ -197,10 +201,13 @@ Kartu **Total Users** menampilkan `number_format($totalUsers)`. Di bagian bawah,
 
 **Arti direktif:** `wire:model.live` mengirim pembaruan property Livewire, `wire:key` membantu mengidentifikasi ulang elemen ketika periode berubah, `x-init` menjalankan inisialisasi JavaScript dari Alpine, `x-ref` menandai node grafik, dan `wire:ignore` menghindari Livewire menimpa DOM yang dikelola pustaka grafik.
 
+- **Susunan Widget Header Dashboard** — `getHeaderWidgets()` dan `getFooterWidgets()` menentukan penempatan widget; data dapat memiliki waktu pembaruan yang berbeda. <sub>[Source lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Dashboard.php)</sub>
+
 ### 5.4 Course Status
 
 Kartu **Course Status** mengambil array dari method `courseProgress()`, dengan empat nilai: `completed`, `inProgress`, `notStarted`, dan `total`. Grafik menggunakan `window.createImnehnetCourseChart()`. Method menghitung status **berdasarkan mahasiswa**, bukan jumlah semua percobaan lab: pengguna dianggap completed jika minimal satu sesinya selesai, in progress jika memiliki sesi tanpa completed, dan not started jika belum memiliki sesi terkait course.
 
+- **Susunan Widget Footer Dashboard** — **[Buka implementasi method dan kode lengkap di GitHub](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Dashboard.php#L69)**. Baca lanjutan body method untuk nilai return, dependency dan pengendalian error. <sub>[Source lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Dashboard.php)</sub>
 
 ### 5.4.1 Pengambilan Status Course dan Progres Mahasiswa
 
@@ -412,14 +419,6 @@ Berdasarkan inspeksi source, Admin Dashboard telah memiliki struktur KPI, grafik
 
 Hal yang perlu dilanjutkan adalah pengumpulan screenshot aktual, pengujian fungsi filter serta grafik, dan sinkronisasi source versi System Health empat status dari server ke GitHub. Selain itu, klaim *real-time* perlu dipakai hati-hati: Recent Activity menggunakan polling 10 detik, sedangkan kesehatan infrastruktur menggunakan cache/probe yang mempunyai interval sendiri.
 
-## 10. Kesimpulan
-
-Halaman **Admin Dashboard** berfungsi sebagai titik ringkasan aktivitas dan kondisi Webportal IMNEHNET. Komponen utamanya adalah Filament Page, widget PHP, Blade, Eloquent, service monitoring, serta JavaScript grafik. Dokumentasi ini mencatat keterkaitan setiap komponen, variabel utama, cara kerja filter, dan logika pengambilan data, sekaligus menjaga perbedaan antara source yang telah masuk repository dan pembaruan terbaru yang sudah masuk commit `b3370b5`.
-
-**Dokumentasi berikutnya:** `03-admin/02-terminal.md`, setelah screenshot dan verifikasi Dashboard dilengkapi.
-
----
-
 ## Referensi
 
 - [Dashboard.php](../../../../webportal/app/Filament/Pages/Dashboard.php)
@@ -427,168 +426,10 @@ Halaman **Admin Dashboard** berfungsi sebagai titik ringkasan aktivitas dan kond
 - [admin-dashboard-overview.blade.php](../../../../webportal/resources/views/filament/widgets/admin-dashboard-overview.blade.php)
 - [InfrastructureStatusService.php](../../../../webportal/app/Services/InfrastructureStatusService.php)
 
+## 10. Kesimpulan
+
+Halaman **Admin Dashboard** berfungsi sebagai titik ringkasan aktivitas dan kondisi Webportal IMNEHNET. Komponen utamanya adalah Filament Page, widget PHP, Blade, Eloquent, service monitoring, serta JavaScript grafik. Dokumentasi ini mencatat keterkaitan setiap komponen, variabel utama, cara kerja filter, dan logika pengambilan data, sekaligus menjaga perbedaan antara source yang telah masuk repository dan pembaruan terbaru yang sudah masuk commit `b3370b5`.
+
+**Dokumentasi berikutnya:** `03-admin/02-terminal.md`, setelah screenshot dan verifikasi Dashboard dilengkapi.
 
 ---
-
-
----
-
-## Audit kelengkapan UI dan sumber kode — 30 November 2026
-
-> Addendum ini melengkapi screenshot dan pemetaan komponen terhadap source GitHub `main`. Dokumen audit 23 November di atas dipertahankan sebagai bukti historis. Screenshot baru adalah **rencana bukti**, bukan bukti yang sudah diunggah. UI produksi dapat berbeda apabila server memiliki patch lokal yang belum dipush.
-
-### Pemetaan fitur dan implementasi
-
-Widget Filament menyediakan KPI, aktivitas dan ringkasan; telusuri widget aktual sebelum menyatakan metrik telah teruji.
-
-**Source terkait:**
-
-- [`app/Filament/Pages/Dashboard.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Dashboard.php)
-- [`app/Filament/Widgets/`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Widgets/)
-
-### Checklist screenshot lengkap
-
-Simpan pada `jobdesc/Portal-Developer/images/03-admin/01-dashboard/`. Nama di bawah sudah dibuat sebagai tautan gambar agar otomatis termuat jika berkas diunggah pada path yang tepat.
-
-**1. Tampilan dashboard** — `01-dashboard-overview.png`
-
-![ Tampilan dashboard ](../../images/03-admin/01-dashboard/01-dashboard-overview.png)
-
-**2. Kartu KPI** — `02-kpi-cards.png`
-
-![ Kartu KPI ](../../images/03-admin/01-dashboard/02-kpi-cards.png)
-
-**3. Aktivitas lab** — `03-lab-activity.png`
-
-![ Aktivitas lab ](../../images/03-admin/01-dashboard/03-lab-activity.png)
-
-**4. Status course** — `04-course-status.png`
-
-![ Status course ](../../images/03-admin/01-dashboard/04-course-status.png)
-
-**5. Aktivitas terakhir** — `05-recent-activity.png`
-
-![ Aktivitas terakhir ](../../images/03-admin/01-dashboard/05-recent-activity.png)
-
-**Batasan:** Screenshot wajib berasal dari UI asli yang sesuai, bukan rekayasa; sensor data sensitif. Ketersediaan handler/source tidak otomatis membuktikan eksekusi end-to-end.
-
-
----
-
-## Lampiran teknis: pembacaan kode PHP asli dan hubungan UI (30 November 2026)
-
-**Metodologi:** setiap cuplikan PHP di bawah disalin langsung dari sumber `main` pada saat audit. Cuplikan adalah awal method (bukan keseluruhan implementasi); tautan **kode asli lengkap** berada tepat setelah penjelasan dan di indeks terakhir. Jangan menyamakan temuan kode dengan hasil uji end-to-end.
-
-### 1. Penyusunan Widget Statistik, Aktivitas dan Kebutuhan Tindakan
-
-<sub>Method PHP: `getWidgets()` · [Buka kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Dashboard.php)</sub>
-
-`getWidgets()` merakit kartu dan widget dari kelas Filament; kartu statistik bukan angka hardcoded di Markdown. Buka sumber setiap widget untuk query asli dan format nilai.
-
-**Cuplikan awal kode asli:**
-
-```php
-     */
-    public function getWidgets(): array
-    {
-        if (auth()->user()?->isAdmin() === true) {
-            return [
-                AdminDashboardOverview::class,
-            ];
-        }
-
-        return [
-            EnvironmentStatsOverview::class,
-            NeedsAttention::class,
-            RecentEnvironments::class,
-```
-
-**[Buka implementasi method dan kode lengkap di GitHub](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Dashboard.php#L40)**. Baca lanjutan body method untuk nilai return, dependency dan pengendalian error.
-
-### 2. Kontrol Aksi Dashboard
-
-<sub>Method PHP: `getHeaderActions()` · [Buka kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Dashboard.php)</sub>
-
-`getHeaderActions()` mendefinisikan kontrol bagian atas, bila aktif; cek callback dan kebijakan akses sebelum menyatakan aksi berhasil.
-
-**Cuplikan awal kode asli:**
-
-```php
-     */
-    protected function getHeaderActions(): array
-    {
-        // Paired labs are created exclusively through My Labs.
-        return [];
-    }
-
-    protected function getHeaderWidgets(): array
-    {
-        return [];
-    }
-
-    protected function getFooterWidgets(): array
-```
-
-**[Buka implementasi method dan kode lengkap di GitHub](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Dashboard.php#L58)**. Baca lanjutan body method untuk nilai return, dependency dan pengendalian error.
-
-### 3. Susunan Widget Header Dashboard
-
-<sub>Method PHP: `getHeaderWidgets()` · [Buka kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Dashboard.php)</sub>
-
-`getHeaderWidgets()` dan `getFooterWidgets()` menentukan penempatan widget; data dapat memiliki waktu pembaruan yang berbeda.
-
-**Cuplikan awal kode asli:**
-
-```php
-
-    protected function getHeaderWidgets(): array
-    {
-        return [];
-    }
-
-    protected function getFooterWidgets(): array
-    {
-        return [];
-    }
-}
-
-```
-
-**[Buka implementasi method dan kode lengkap di GitHub](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Dashboard.php#L64)**. Baca lanjutan body method untuk nilai return, dependency dan pengendalian error.
-
-### 4. Susunan Widget Footer Dashboard
-
-<sub>Method PHP: `getFooterWidgets()` · [Buka kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Dashboard.php)</sub>
-
-undefined
-
-**Cuplikan awal kode asli:**
-
-```php
-
-    protected function getFooterWidgets(): array
-    {
-        return [];
-    }
-}
-
-```
-
-**[Buka implementasi method dan kode lengkap di GitHub](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Dashboard.php#L69)**. Baca lanjutan body method untuk nilai return, dependency dan pengendalian error.
-
-### Alur antarlapisan dan validasi
-
-1. **Halaman PHP/Filament** memperoleh data atau menerima action dan memeriksa akses pada server.
-2. **Service/model** melakukan query atau operasi yang memang diperlukan; UI tidak boleh dianggap sumber kebenaran status.
-3. **Blade/Livewire atau widget** menampilkan data, binding aksi dan status loading; perhatikan bahwa refresh UI tidak selalu berarti refresh backend langsung.
-4. **Pembuktian fitur** memerlukan pemeriksaan output aktual dan screenshot; jangan memakai cuplikan metode sebagai bukti operasi sukses.
-
-### Tautan kode asli lengkap (bukan contoh ringkas)
-
-**File utama yang diaudit:** [`webportal/app/Filament/Pages/Dashboard.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Dashboard.php).
-
-- **[Buka kode asli lengkap: `webportal/app/Filament/Widgets/AdminDashboardOverview.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Widgets/AdminDashboardOverview.php)**
-- **[Buka kode asli lengkap: `webportal/app/Filament/Widgets/EnvironmentStatsOverview.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Widgets/EnvironmentStatsOverview.php)**
-- **[Buka kode asli lengkap: `webportal/app/Filament/Widgets/NeedsAttention.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Widgets/NeedsAttention.php)**
-- **[Buka kode asli lengkap: `webportal/app/Filament/Widgets/RecentEnvironments.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Widgets/RecentEnvironments.php)**
-

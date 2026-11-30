@@ -41,6 +41,19 @@ Filament Resource/Page mendefinisikan data dan action di PHP; Blade (untuk halam
 
 **Fungsi:** Resource terhubung dengan model LabEnvironment. Deklarasi di PHP digunakan Filament/Livewire untuk data dan tindakan. Perhatikan validasi, callback, serta nilai status dari model/service saat menguji.
 
+- **Create Lab untuk Admin dan Student** — `getHeaderActions()` mendeklarasikan modal Create Lab untuk For Admin dan For Student. State `target_type` mengatur field `pair_name` versus `student_id`; opsi mahasiswa datang dari eligibleStudents(), input resource Attacker dan Victim bersifat read-only. <sub>[Source lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Environments/Pages/ListEnvironments.php)</sub>
+
+Pada halaman **Admin → Environments**, action **Create Lab** didefinisikan di `ListEnvironments::getHeaderActions()` dan menawarkan dua tipe:
+
+| Tipe | Input utama | Backend | Hasil yang diharapkan |
+|---|---|---|---|
+| **For Admin** | `Pair Name` (format nama tervalidasi) | `AdminEnvironmentPairCreator::create()` | Admin Pair dijadwalkan untuk provisioning |
+| **For Student** | `Student Account` | `AdminStudentLabProvisioner::create()` | `LabSession` milik student dibuat dan `ProvisionLabSession` masuk queue |
+
+Form memperlihatkan resource Attacker di LAB-ATK dan Victim di LAB-ENV sebagai informasi read-only. Pilihan mahasiswa dibatasi ke akun **Student aktif** yang belum mempunyai lab atau environment teralokasi. Aksi create tidak berarti container langsung siap; status aktual harus diverifikasi pada worker, session, kedua environment, dan Incus.
+
+Referensi: [ListEnvironments.php](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Environments/Pages/ListEnvironments.php), [AdminStudentLabProvisioner.php](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Services/GuidedCtf/AdminStudentLabProvisioner.php).
+
 ### 3.2 Tabel Inventaris Container dan Identitas
 
 <sub>Implementasi: `EnvironmentsTable.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Environments/Tables/EnvironmentsTable.php#L36-L48)</sub>
@@ -91,6 +104,14 @@ tr.imnehnet-pair-student-victim > td {
 
 **Fungsi:** Runtime dibedakan dari provisioning status agar status tidak rancu. Deklarasi di PHP digunakan Filament/Livewire untuk data dan tindakan. Perhatikan validasi, callback, serta nilai status dari model/service saat menguji.
 
+- **Polling Otomatis Selama Provisioning dan Lifecycle** — `getPollingInterval()` mengaktifkan polling saat environment masih Provisioning, Configuring, Resetting atau Deleting; polling bukan sinyal bahwa operasi benar-benar berhasil. <sub>[Source lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Environments/Pages/ListEnvironments.php)</sub>
+
+Tabel Environments membedakan **Admin Pair**, **Student Pair**, dan environment independen; urutan tampilannya memprioritaskan Admin Pair, lalu Student yang masih provisioning, kemudian record lain berdasarkan waktu. Status lifecycle dan status runtime merupakan dua kolom yang berbeda.
+
+Pada Student Pair, action **Start/Stop** dimaksudkan bekerja pada **kedua container Attacker dan Victim** dari satu sesi, dengan pemeriksaan kepemilikan dan keanggotaan pasangan. Pembaruan source repository pada 29 November sudah mengizinkan status `COMPLETED` untuk operasi power. Verifikasi sinkronisasi `LabSession` dan `LabEnvironment` setelah operasi tetap menjadi bagian pengujian runtime.
+
+Referensi: [EnvironmentsTable.php](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Environments/Tables/EnvironmentsTable.php), [EnvironmentActions.php](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Environments/Tables/EnvironmentActions.php).
+
 ### 3.4 Aksi Start, Stop, Reset, Refresh dan Delete
 
 <sub>Implementasi: `EnvironmentActions.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Environments/Tables/EnvironmentActions.php#L37-L49)</sub>
@@ -115,6 +136,10 @@ tr.imnehnet-pair-student-victim > td {
 <sub>Kode asli:</sub> [EnvironmentActions.php, baris 37–49](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Environments/Tables/EnvironmentActions.php#L37-L49).
 
 **Fungsi:** Daftar aksi lifecycle dideklarasikan terpusat. Deklarasi di PHP digunakan Filament/Livewire untuk data dan tindakan. Perhatikan validasi, callback, serta nilai status dari model/service saat menguji.
+
+Reset Student Pair dipilih melalui record **Attacker** dan diarahkan ke `ResetLabSession` milik Student terkait. Berdasarkan source job, operasi ini menginisialisasi ulang evidence Attacker, menerapkan ulang skenario Victim, dan mengatur progres objective ke awal. **Ini bukan full rebuild/factory reset kedua container.** Reset memerlukan kondisi runtime dan firewall yang siap; jangan menyatakan operasi berhasil hanya karena job berstatus DONE tanpa memeriksa hasil sesi dan skenario.
+
+Pada server IAAS-MGMT, operator melaporkan pengujian Session #125 / Student #67 pada 29 November: `READY`, progres `0/6`, kedua container `RUNNING`, job Reset #912 `DONE` (~15 detik). Bukti tersebut khusus satu sesi, bukan pengujian seluruh Student Pair. Patch lokal notifikasi reset Admin telah dipasang dan berhasil dikompilasi Blade, tetapi **belum tersinkron ke source GitHub main** pada saat addendum ini disusun. Jangan mengutip baris kode patch lokal sebagai bagian dari repository.
 
 ### 3.5 Kontrol Start untuk Container atau Pair
 
@@ -193,6 +218,40 @@ Upload ke `jobdesc/Portal-Developer/images/03-admin/06-environments/`. Nama file
 
 *Gambar 4. Environments — environment details.*
 
+### Screenshot tambahan
+
+- **05-create-lab-modal.png**
+
+  ![05-create-lab-modal.png](../../images/03-admin/06-environments/05-create-lab-modal.png)
+
+- **06-create-admin-pair.png**
+
+  ![06-create-admin-pair.png](../../images/03-admin/06-environments/06-create-admin-pair.png)
+
+- **07-create-student-lab.png**
+
+  ![07-create-student-lab.png](../../images/03-admin/06-environments/07-create-student-lab.png)
+
+- **08-student-pair-runtime-actions.png**
+
+  ![08-student-pair-runtime-actions.png](../../images/03-admin/06-environments/08-student-pair-runtime-actions.png)
+
+- **09-admin-reset-confirmation.png**
+
+  ![09-admin-reset-confirmation.png](../../images/03-admin/06-environments/09-admin-reset-confirmation.png)
+
+- **10-environments-status-runtime.png**
+
+  ![10-environments-status-runtime.png](../../images/03-admin/06-environments/10-environments-status-runtime.png)
+
+- **11-admin-student-pair-grouping.png**
+
+  ![11-admin-student-pair-grouping.png](../../images/03-admin/06-environments/11-admin-student-pair-grouping.png)
+
+- **12-delete-pair-confirmation.png**
+
+  ![12-delete-pair-confirmation.png](../../images/03-admin/06-environments/12-delete-pair-confirmation.png)
+
 ## 6. Pengujian dan evaluasi
 
 ### Tujuan dan Lingkungan Pengujian
@@ -221,199 +280,9 @@ Memastikan implementasi modul dapat ditelusuri dari route Laravel/Filament ke cl
 
 Pengujian ini **tidak** menekan tombol pada browser, menjalankan perubahan data, membuka sesi terminal, mengubah environment, atau memvalidasi seluruh output service secara end-to-end. Karena itu, aksi nyata tersebut tidak diklaim PASS. Bukti screenshot terminal lengkap yang disensor dapat dilampirkan saat penyusunan laporan akhir.
 
-
 ## 7. Kesimpulan
 
 Source Environments telah diaudit dan dapat ditelusuri melalui 6 tautan langsung. Verifikasi implementasi pada server IAAS-MGMT telah PASS; pengujian runtime interaktif dan screenshot tetap dipisahkan.
 
 
 ---
-
-## 8. Pembaruan fitur — 30 November 2026
-
-Bagian ini memperbarui dokumentasi audit 23 November tanpa mengubah bukti pengujian historis.
-
-### 8.1 Create Lab untuk Admin dan Student
-
-Pada halaman **Admin → Environments**, action **Create Lab** didefinisikan di `ListEnvironments::getHeaderActions()` dan menawarkan dua tipe:
-
-| Tipe | Input utama | Backend | Hasil yang diharapkan |
-|---|---|---|---|
-| **For Admin** | `Pair Name` (format nama tervalidasi) | `AdminEnvironmentPairCreator::create()` | Admin Pair dijadwalkan untuk provisioning |
-| **For Student** | `Student Account` | `AdminStudentLabProvisioner::create()` | `LabSession` milik student dibuat dan `ProvisionLabSession` masuk queue |
-
-Form memperlihatkan resource Attacker di LAB-ATK dan Victim di LAB-ENV sebagai informasi read-only. Pilihan mahasiswa dibatasi ke akun **Student aktif** yang belum mempunyai lab atau environment teralokasi. Aksi create tidak berarti container langsung siap; status aktual harus diverifikasi pada worker, session, kedua environment, dan Incus.
-
-Referensi: [ListEnvironments.php](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Environments/Pages/ListEnvironments.php), [AdminStudentLabProvisioner.php](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Services/GuidedCtf/AdminStudentLabProvisioner.php).
-
-### 8.2 Urutan tabel dan operasi Student Pair
-
-Tabel Environments membedakan **Admin Pair**, **Student Pair**, dan environment independen; urutan tampilannya memprioritaskan Admin Pair, lalu Student yang masih provisioning, kemudian record lain berdasarkan waktu. Status lifecycle dan status runtime merupakan dua kolom yang berbeda.
-
-Pada Student Pair, action **Start/Stop** dimaksudkan bekerja pada **kedua container Attacker dan Victim** dari satu sesi, dengan pemeriksaan kepemilikan dan keanggotaan pasangan. Pembaruan source repository pada 29 November sudah mengizinkan status `COMPLETED` untuk operasi power. Verifikasi sinkronisasi `LabSession` dan `LabEnvironment` setelah operasi tetap menjadi bagian pengujian runtime.
-
-Referensi: [EnvironmentsTable.php](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Environments/Tables/EnvironmentsTable.php), [EnvironmentActions.php](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Environments/Tables/EnvironmentActions.php).
-
-### 8.3 Reset dari Admin: perilaku sebenarnya
-
-Reset Student Pair dipilih melalui record **Attacker** dan diarahkan ke `ResetLabSession` milik Student terkait. Berdasarkan source job, operasi ini menginisialisasi ulang evidence Attacker, menerapkan ulang skenario Victim, dan mengatur progres objective ke awal. **Ini bukan full rebuild/factory reset kedua container.** Reset memerlukan kondisi runtime dan firewall yang siap; jangan menyatakan operasi berhasil hanya karena job berstatus DONE tanpa memeriksa hasil sesi dan skenario.
-
-Pada server IAAS-MGMT, operator melaporkan pengujian Session #125 / Student #67 pada 29 November: `READY`, progres `0/6`, kedua container `RUNNING`, job Reset #912 `DONE` (~15 detik). Bukti tersebut khusus satu sesi, bukan pengujian seluruh Student Pair. Patch lokal notifikasi reset Admin telah dipasang dan berhasil dikompilasi Blade, tetapi **belum tersinkron ke source GitHub main** pada saat addendum ini disusun. Jangan mengutip baris kode patch lokal sebagai bagian dari repository.
-
-### 8.4 Screenshot tambahan untuk versi baru
-
-Simpan screenshot baru di folder yang sama, tanpa mengganti keempat tautan gambar lama:
-
-- `05-create-lab-modal.png` — modal pilihan **For Admin / For Student**
-- `06-create-admin-pair.png` — form Admin Pair dengan Pair Name
-- `07-create-student-lab.png` — pilihan Student aktif dan spesifikasi Attacker/Victim
-- `08-student-pair-runtime-actions.png` — baris pair dan aksi Start/Stop/Reset
-- `09-admin-reset-confirmation.png` — konfirmasi Reset Student Pair dan penjelasan pemulihan skenario
-
-Setiap gambar harus berasal dari tampilan nyata; sensor email mahasiswa, alamat sensitif, token, IP internal jika diperlukan, serta informasi pribadi.
-
-
----
-
-## Audit kelengkapan UI dan sumber kode — 30 November 2026
-
-> Addendum ini melengkapi screenshot dan pemetaan komponen terhadap source GitHub `main`. Dokumen audit 23 November di atas dipertahankan sebagai bukti historis. Screenshot baru adalah **rencana bukti**, bukan bukti yang sudah diunggah. UI produksi dapat berbeda apabila server memiliki patch lokal yang belum dipush.
-
-### Pemetaan fitur dan implementasi
-
-Create Lab: Admin Pair via AdminEnvironmentPairCreator, Student via AdminStudentLabProvisioner dan ProvisionLabSession. Source lifecycle Start/Stop/Refresh/Reset/Delete ada pada EnvironmentActions; status desired dan runtime perlu diperiksa terpisah. Reset Student Pair di repo memulihkan evidence/skenario, BUKAN full rebuild. Patch sinkronisasi serta banner reset yang terpasang di server belum semuanya tercommit ke main.
-
-**Source terkait:**
-
-- [`app/Filament/Resources/Environments/Pages/ListEnvironments.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Environments/Pages/ListEnvironments.php)
-- [`app/Filament/Resources/Environments/Tables/EnvironmentsTable.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Environments/Tables/EnvironmentsTable.php)
-- [`app/Filament/Resources/Environments/Tables/EnvironmentActions.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Environments/Tables/EnvironmentActions.php)
-- [`app/Services/AdminEnvironmentPairCreator.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Services/AdminEnvironmentPairCreator.php)
-- [`app/Services/GuidedCtf/AdminStudentLabProvisioner.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Services/GuidedCtf/AdminStudentLabProvisioner.php)
-- [`app/Jobs/ResetLabSession.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Jobs/ResetLabSession.php)
-
-### Checklist screenshot lengkap
-
-Simpan pada `jobdesc/Portal-Developer/images/03-admin/06-environments/`. Nama di bawah sudah dibuat sebagai tautan gambar agar otomatis termuat jika berkas diunggah pada path yang tepat.
-
-**1. Tabel environment dan pembeda pasangan** — `01-environments-overview.png`
-
-![ Tabel environment dan pembeda pasangan ](../../images/03-admin/06-environments/01-environments-overview.png)
-
-**2. Filter dan pencarian** — `02-environments-filters.png`
-
-![ Filter dan pencarian ](../../images/03-admin/06-environments/02-environments-filters.png)
-
-**3. Lifecycle action** — `03-environments-actions.png`
-
-![ Lifecycle action ](../../images/03-admin/06-environments/03-environments-actions.png)
-
-**4. Environment detail/infolist** — `04-environment-details.png`
-
-![ Environment detail/infolist ](../../images/03-admin/06-environments/04-environment-details.png)
-
-**5. Create Lab: For Admin / For Student** — `05-create-lab-modal.png`
-
-![ Create Lab: For Admin / For Student ](../../images/03-admin/06-environments/05-create-lab-modal.png)
-
-**6. Form Pair Name Admin** — `06-create-admin-pair.png`
-
-![ Form Pair Name Admin ](../../images/03-admin/06-environments/06-create-admin-pair.png)
-
-**7. Pemilihan akun Student** — `07-create-student-lab.png`
-
-![ Pemilihan akun Student ](../../images/03-admin/06-environments/07-create-student-lab.png)
-
-**8. Operasi Start/Stop/Reset pair** — `08-student-pair-runtime-actions.png`
-
-![ Operasi Start/Stop/Reset pair ](../../images/03-admin/06-environments/08-student-pair-runtime-actions.png)
-
-**9. Konfirmasi reset skenario CTF** — `09-admin-reset-confirmation.png`
-
-![ Konfirmasi reset skenario CTF ](../../images/03-admin/06-environments/09-admin-reset-confirmation.png)
-
-**10. Status lifecycle vs runtime** — `10-environments-status-runtime.png`
-
-![ Status lifecycle vs runtime ](../../images/03-admin/06-environments/10-environments-status-runtime.png)
-
-**11. Pengelompokan Admin Pair dan Student Pair** — `11-admin-student-pair-grouping.png`
-
-![ Pengelompokan Admin Pair dan Student Pair ](../../images/03-admin/06-environments/11-admin-student-pair-grouping.png)
-
-**12. Konfirmasi delete pair bila tersedia** — `12-delete-pair-confirmation.png`
-
-![ Konfirmasi delete pair bila tersedia ](../../images/03-admin/06-environments/12-delete-pair-confirmation.png)
-
-**Batasan:** Screenshot wajib berasal dari UI asli yang sesuai, bukan rekayasa; sensor data sensitif. Ketersediaan handler/source tidak otomatis membuktikan eksekusi end-to-end.
-
-
----
-
-## Lampiran teknis: pembacaan kode PHP asli dan hubungan UI (30 November 2026)
-
-Cuplikan berasal dari sumber `main`, menunjukkan awal method dan dipakai untuk menjelaskan variabel serta dependency. **Bukan pengganti file lengkap**: tautan ke source asli ditempatkan setelah setiap cuplikan. Status server yang hanya dipatch lokal belum otomatis ada pada GitHub.
-
-### 1. Create Lab untuk Admin dan Student
-
-<sub>Method PHP: `getHeaderActions()` · [Buka kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Environments/Pages/ListEnvironments.php)</sub>
-
-`getHeaderActions()` mendeklarasikan modal Create Lab untuk For Admin dan For Student. State `target_type` mengatur field `pair_name` versus `student_id`; opsi mahasiswa datang dari eligibleStudents(), input resource Attacker dan Victim bersifat read-only.
-
-```php
-
-    protected function getHeaderActions(): array
-    {
-        return [
-            Action::make('createLab')
-                ->label('Create Lab')
-                ->icon(Lucide::icon('plus'))
-                ->color('primary')
-                ->modalHeading('Create Lab')
-                ->modalDescription(
-                    'Create an Admin Pair or assign a Guided CTF lab '
-                    .'to an eligible Student.'
-                )
-```
-
-**[Baca method dalam file kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Environments/Pages/ListEnvironments.php#L30)** — lanjutkan hingga penutupan method untuk seluruh cabang kondisi, error handling dan penulisan data.
-
-### 2. Polling Otomatis Selama Provisioning dan Lifecycle
-
-<sub>Method PHP: `getPollingInterval()` · [Buka kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Environments/Pages/ListEnvironments.php)</sub>
-
-`getPollingInterval()` mengaktifkan polling saat environment masih Provisioning, Configuring, Resetting atau Deleting; polling bukan sinyal bahwa operasi benar-benar berhasil.
-
-```php
-     */
-    protected function getPollingInterval(): ?string
-    {
-        // Read the flag from the query string the table already sends, so the
-        // page does not need its own query.
-        $busy = LabEnvironment::query()
-            ->whereIn('status', [
-                EnvironmentStatus::Provisioning->value,
-                EnvironmentStatus::Configuring->value,
-                EnvironmentStatus::Resetting->value,
-                EnvironmentStatus::Deleting->value,
-            ])
-            ->exists();
-```
-
-**[Baca method dalam file kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Environments/Pages/ListEnvironments.php#L215)** — lanjutkan hingga penutupan method untuk seluruh cabang kondisi, error handling dan penulisan data.
-
-### Hubungan UI, backend dan verifikasi
-
-1. **PHP Filament** menentukan query, action, validasi dan otorisasi berdasarkan aktor yang masuk.
-2. **Table/Form atau Blade** mengikat state, event, dan tampilan, tetapi tidak boleh dipakai sebagai satu-satunya guard keamanan.
-3. **Model, service, job dan queue** menyimpan perubahan/menjalankan tugas; status backend dan hasil kerja tidak selalu sinkron dalam satu request.
-4. **Pengujian end-to-end** memerlukan data uji, hasil job, serta screenshot yang sesuai. Method yang tersedia tidak otomatis berarti operasi sukses.
-
-### Link kode asli lengkap semua komponen
-
-- **[Kode utama: `webportal/app/Filament/Resources/Environments/Pages/ListEnvironments.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Environments/Pages/ListEnvironments.php)**
-- **[Buka file asli lengkap: `webportal/app/Filament/Resources/Environments/Tables/EnvironmentsTable.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Environments/Tables/EnvironmentsTable.php)**
-- **[Buka file asli lengkap: `webportal/app/Filament/Resources/Environments/Tables/EnvironmentActions.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Environments/Tables/EnvironmentActions.php)**
-- **[Buka file asli lengkap: `webportal/app/Services/AdminEnvironmentPairCreator.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Services/AdminEnvironmentPairCreator.php)**
-- **[Buka file asli lengkap: `webportal/app/Services/GuidedCtf/AdminStudentLabProvisioner.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Services/GuidedCtf/AdminStudentLabProvisioner.php)**
-- **[Buka file asli lengkap: `webportal/app/Jobs/ResetLabSession.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Jobs/ResetLabSession.php)**
-
