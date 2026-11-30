@@ -193,6 +193,80 @@
             padding: 1px 7px;
             border-radius: 6px;
         }
+    
+        /* IMNEHNET_SECURITY_DONUT_V3 */
+        .im-security .im-severity-layout {
+            display: grid;
+            grid-template-columns: 190px minmax(0, 1fr);
+            align-items: center;
+            gap: 18px;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .im-security .im-donut-wrap {
+            position: relative;
+            width: 190px;
+            max-width: 100%;
+            aspect-ratio: 1 / 1;
+            margin-inline: auto;
+        }
+
+        .im-security .im-donut-svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .im-security .im-donut-center strong {
+            font-size: 31px;
+            line-height: 1.15;
+            font-weight: 750;
+        }
+
+        .im-security .im-donut-center span {
+            font-size: 11px;
+            text-align: center;
+        }
+
+        .im-security .im-severity-item {
+            min-height: 42px;
+            padding: 9px 10px;
+            border-radius: 10px;
+        }
+
+        .im-security .im-severity-item[aria-pressed="true"] {
+            border-color: var(--sec-accent);
+            background: var(--sec-raised);
+            box-shadow: inset 3px 0 0 var(--sec-accent);
+        }
+
+        @media (max-width: 1199px) {
+            .im-security .im-severity-layout {
+                grid-template-columns: 190px minmax(0, 1fr);
+                max-width: 600px;
+            }
+
+            .im-security .im-donut-wrap {
+                width: 190px;
+            }
+        }
+
+        @media (max-width: 700px) {
+            .im-security .im-severity-layout {
+                grid-template-columns: minmax(0, 1fr);
+                gap: 15px;
+            }
+
+            .im-security .im-donut-wrap {
+                width: 190px;
+            }
+
+            .im-security .im-severity-list {
+                width: 100%;
+            }
+        }
+
     </style>
     @php
         $kpis = $this->kpis();
@@ -359,17 +433,38 @@
                 </h3>
                 <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Distribution of security alerts · last 24h</p>
                 @if ($donut['total'] > 0)
-                    @php $offset = 25; @endphp
+                    @php
+                        $offset = 25;
+
+                        $activeSeverity = in_array(
+                            $this->sev,
+                            ['low', 'medium', 'high'],
+                            true
+                        ) ? $this->sev : 'all';
+
+                        $activeSlice = collect($donut['slices'])
+                            ->firstWhere('key', $activeSeverity);
+
+                        $shownCount = $activeSeverity === 'all'
+                            ? (int) $donut['total']
+                            : (int) ($activeSlice['count'] ?? 0);
+                    @endphp
                     <div class="im-severity-layout">
                     <div class="im-donut-wrap">
                         <svg viewBox="0 0 42 42" class="im-donut-svg" role="img" aria-label="Alert severities, {{ $donut['total'] }} total">
                             <circle cx="21" cy="21" r="15.9155" fill="transparent" stroke-width="6" class="stroke-gray-100 dark:stroke-gray-800" />
                             @foreach ($donut['slices'] as $slice)
-                                @if ($slice['count'] > 0)
+                                @if (
+                                    $slice['count'] > 0
+                                    && (
+                                        $activeSeverity === 'all'
+                                        || $activeSeverity === $slice['key']
+                                    )
+                                )
                                     <circle cx="21" cy="21" r="15.9155" fill="transparent" stroke-width="6"
                                             pathLength="100"
                                             stroke="{{ $slice['color'] }}"
-                                            stroke-dasharray="{{ number_format($slice['share'], 1) }} {{ number_format(100 - $slice['share'], 1) }}"
+                                            stroke-dasharray="{{ $activeSeverity === 'all' ? number_format($slice['share'], 1) : '100' }} {{ $activeSeverity === 'all' ? number_format(100 - $slice['share'], 1) : '0' }}"
                                             stroke-dashoffset="{{ number_format($offset, 1) }}">
                                         <title>{{ $slice['label'] }}: {{ $slice['count'] }} ({{ number_format($slice['share'], 1) }}%)</title>
                                     </circle>
@@ -378,8 +473,12 @@
                             @endforeach
                         </svg>
                         <div class="im-donut-center">
-                            <strong>{{ number_format($donut['total']) }}</strong>
-                            <span class="text-[11px] text-gray-500 dark:text-gray-400">Total Alerts</span>
+                            <strong>{{ number_format($shownCount) }}</strong>
+                            <span class="text-[11px] text-gray-500 dark:text-gray-400">
+                                {{ $activeSeverity === 'all'
+                                    ? 'Total Alerts'
+                                    : ucfirst($activeSeverity).' Alerts' }}
+                            </span>
                         </div>
                     </div>
                     <div class="im-severity-list" role="group" aria-label="Filter alerts by severity">

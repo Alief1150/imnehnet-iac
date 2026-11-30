@@ -529,3 +529,30 @@ Simpan pada `jobdesc/Portal-Developer/images/03-admin/05-security/`. Nama di baw
 - **[Buka kode asli lengkap: `webportal/app/Services/SecurityDashboard.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Services/SecurityDashboard.php)**
 - **[Buka kode asli lengkap: `webportal/app/Services/SecurityTelemetryCollector.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Services/SecurityTelemetryCollector.php)**
 
+
+
+---
+
+## Security Alert Severity V3 dan pembaruan SIEM near-real-time — 30 November 2026
+
+### Alert Severity: visualisasi interaktif berdasarkan pilihan Low, Medium, High
+
+Panel **Alert Severity** menampilkan ring donat distribusi alert Wazuh dalam rolling window **24 jam**, bukan frekuensi refresh. Implementasi V3 memperbesar chart dari 142 px menjadi 190 px pada desktop, memperjelas label total, menandai severity yang dipilih, dan memperlihatkan **ring fokus penuh** dengan jumlah alert severity terpilih pada tengah grafik. Saat semua severity aktif, ring kembali menampilkan proporsi Low/Medium/High. Pemilihan severity juga memfilter tabel **Recent Security Alerts** lewat state Livewire `$sev`.
+
+**Sumber data:** `SecurityTelemetryCollector::telemetry()` → `SecurityDashboard::donut()` → `Security::severityDonut()` → Blade panel grafik. Angka jumlah alert tidak diubah oleh CSS; state grafik mengambil jumlah dari `$donut['slices']` yang dihitung service. Handler `Security::toggleSev()` dan `Security::setSev()` sudah ada sebelum V3. Tidak ada perubahan database maupun Wazuh.
+
+**Perilaku filter:** All = seluruh alert 24 jam; Low/Medium/High = jumlah bucket masing-masing dan ring fokus pada bucket itu; klik kembali severity yang sama = All. Bila bucket dipilih tidak memiliki alert, angka 0 dan ring latar kosong. Jumlah pada daftar severity tetap jumlah bucket asli untuk perbandingan.
+
+<sub>Source lengkap: [Blade Security (layout SVG/CSS dan filter)](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/security.blade.php) · [Security.php (handler Livewire)](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Security.php) · [SecurityDashboard.php (perhitungan donut)](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Services/SecurityDashboard.php)</sub>
+
+### Recent Security Alerts: pembaruan otomatis, bukan tunggu 24 jam
+
+Pengumpulan telemetry Wazuh menggunakan command `security:collect` yang terjadwal **setiap menit** melalui scheduler Laravel; host menjalankan `php artisan schedule:run` setiap menit. Security Blade menggunakan `wire:poll.15s` untuk membaca cache dan memperbarui halaman **setiap 15 detik**. Cache telemetry dinyatakan stale bila usia pembacaan melewati **180 detik**. Akibatnya data baru umumnya dapat dilihat pada polling setelah pengumpulan berikutnya, dengan tambahan latensi pemrosesan Wazuh. Ini **near-real-time**, bukan push streaming.
+
+Pemeriksaan terminal pada 30 November 2026 menunjukkan cron aktif, cache **FRESH**, dan `security:collect` sukses empat kali berturut-turut (01:53–01:56 UTC, masing-masing sekitar 4–6 detik). Ini membuktikan jadwal saat pengujian, bukan menjamin setiap pembacaan semua sumber selalu berhasil. Widget Recent Security Alerts menampilkan **alert terbaru per reporter/agent**, sehingga tidak identik dengan seluruh event; gunakan View all alerts untuk daftar lebih luas.
+
+<sub>Source lengkap: [Collector command](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Console/Commands/CollectSecurityTelemetryCommand.php) · [SecurityTelemetryCollector.php](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Services/SecurityTelemetryCollector.php) · [Security.php — recentAlerts](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Security.php) · [Security Blade — polling](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/security.blade.php)</sub>
+
+### Riwayat perbaikan dan validasi
+
+V2 menyebabkan HTTP 500 akibat `unexpected token "endif"` dan telah di-rollback. V3 menggunakan modifikasi minimal pada kondisional SVG dan CSS; kandidat diuji dengan **compile Blade → lint hasil PHP**, Blade cache dibangun ulang, kemudian operator mengonfirmasi hasil pengujian browser. Backup sumber V3 di server: `/home/iaas/imnehnet-backups/security-donut-v3-20261130-014957/security.blade.php`. Source GitHub V3 yang dicatat di sini merupakan rekonstruksi patch yang lolos pengujian berdasarkan source repository; bandingkan hash dengan file server sebelum melakukan deploy dari GitHub agar perbedaan lokal lain tidak tertimpa.
