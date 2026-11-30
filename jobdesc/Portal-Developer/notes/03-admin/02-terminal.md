@@ -387,3 +387,41 @@ Struktur dan alur utama **Terminal** telah dijelaskan dengan 5 cuplikan source t
 
 
 ---
+
+
+---
+
+## Audit kelengkapan UI dan sumber kode — 30 November 2026
+
+> Addendum ini melengkapi screenshot dan pemetaan komponen terhadap source GitHub `main`. Dokumen audit 23 November di atas dipertahankan sebagai bukti historis. Screenshot baru adalah **rencana bukti**, bukan bukti yang sudah diunggah. UI produksi dapat berbeda apabila server memiliki patch lokal yang belum dipush.
+
+### Pemetaan fitur dan implementasi
+
+Method openAdminSession, selectAdminTarget, closeAdminSession, rememberEmbedTicket dan statusFor mengatur target, izin dan state terminal.
+
+**Source terkait:**
+
+- [`app/Filament/Pages/Terminal.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Terminal.php)
+- [`resources/views/filament/pages/terminal-admin.blade.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/terminal-admin.blade.php)
+
+### Checklist screenshot lengkap
+
+Simpan pada `jobdesc/Portal-Developer/images/03-admin/02-terminal/`. Nama di bawah sudah dibuat sebagai tautan gambar agar otomatis termuat jika berkas diunggah pada path yang tepat.
+
+**1. Tampilan Terminal Admin** — `01-terminal-overview.png`
+
+![ Tampilan Terminal Admin ](../../images/03-admin/02-terminal/01-terminal-overview.png)
+
+**2. Pemilihan target** — `02-terminal-target.png`
+
+![ Pemilihan target ](../../images/03-admin/02-terminal/02-terminal-target.png)
+
+**3. Terminal aktif** — `03-terminal-session.png`
+
+![ Terminal aktif ](../../images/03-admin/02-terminal/03-terminal-session.png)
+
+**4. Status sesi** — `04-terminal-status.png`
+
+![ Status sesi ](../../images/03-admin/02-terminal/04-terminal-status.png)
+
+**Batasan:** Screenshot wajib berasal dari UI asli yang sesuai, bukan rekayasa; sensor data sensitif. Ketersediaan handler/source tidak otomatis membuktikan eksekusi end-to-end.

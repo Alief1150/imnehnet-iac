@@ -216,3 +216,55 @@ Source Users telah diaudit dan dapat ditelusuri melalui 6 tautan langsung. Verif
 
 
 ---
+
+
+---
+
+## Audit kelengkapan UI dan sumber kode — 30 November 2026
+
+> Addendum ini melengkapi screenshot dan pemetaan komponen terhadap source GitHub `main`. Dokumen audit 23 November di atas dipertahankan sebagai bukti historis. Screenshot baru adalah **rencana bukti**, bukan bukti yang sudah diunggah. UI produksi dapat berbeda apabila server memiliki patch lokal yang belum dipush.
+
+### Pemetaan fitur dan implementasi
+
+Kolom name, email, role, status, environments_summary, presence, last_login_at dan filter role/status mengikuti UsersTable. Aksi edit/delete wajib diperiksa izin dan konsekuensi kepemilikan environment.
+
+**Source terkait:**
+
+- [`app/Filament/Resources/Users/Tables/UsersTable.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Users/Tables/UsersTable.php)
+- [`app/Filament/Resources/Users/Schemas/UserForm.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Users/Schemas/UserForm.php)
+- [`app/Filament/Resources/Users/Pages/ListUsers.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Users/Pages/ListUsers.php)
+- [`app/Filament/Resources/Users/Pages/EditUser.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Users/Pages/EditUser.php)
+
+### Checklist screenshot lengkap
+
+Simpan pada `jobdesc/Portal-Developer/images/03-admin/07-users/`. Nama di bawah sudah dibuat sebagai tautan gambar agar otomatis termuat jika berkas diunggah pada path yang tepat.
+
+**1. Tabel Users** — `01-users-overview.png`
+
+![ Tabel Users ](../../images/03-admin/07-users/01-users-overview.png)
+
+**2. Presence dan last seen** — `02-users-presence-last-seen.png`
+
+![ Presence dan last seen ](../../images/03-admin/07-users/02-users-presence-last-seen.png)
+
+**3. Filter role/status** — `03-users-filter.png`
+
+![ Filter role/status ](../../images/03-admin/07-users/03-users-filter.png)
+
+**4. Detail/edit User** — `04-users-detail-edit.png`
+
+![ Detail/edit User ](../../images/03-admin/07-users/04-users-detail-edit.png)
+
+**5. Create User jika tersedia** — `05-users-create.png`
+
+![ Create User jika tersedia ](../../images/03-admin/07-users/05-users-create.png)
+
+**6. Kepemilikan environment** — `06-users-environments-summary.png`
+
+![ Kepemilikan environment ](../../images/03-admin/07-users/06-users-environments-summary.png)
+
+**7. Konfirmasi Delete jika tersedia** — `07-users-delete-confirmation.png`
+
+![ Konfirmasi Delete jika tersedia ](../../images/03-admin/07-users/07-users-delete-confirmation.png)
+
+**Batasan:** Screenshot wajib berasal dari UI asli yang sesuai, bukan rekayasa; sensor data sensitif. Ketersediaan handler/source tidak otomatis membuktikan eksekusi end-to-end.

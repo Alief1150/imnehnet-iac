@@ -259,3 +259,77 @@ Simpan screenshot baru di folder yang sama, tanpa mengganti keempat tautan gamba
 - `09-admin-reset-confirmation.png` — konfirmasi Reset Student Pair dan penjelasan pemulihan skenario
 
 Setiap gambar harus berasal dari tampilan nyata; sensor email mahasiswa, alamat sensitif, token, IP internal jika diperlukan, serta informasi pribadi.
+
+
+---
+
+## Audit kelengkapan UI dan sumber kode — 30 November 2026
+
+> Addendum ini melengkapi screenshot dan pemetaan komponen terhadap source GitHub `main`. Dokumen audit 23 November di atas dipertahankan sebagai bukti historis. Screenshot baru adalah **rencana bukti**, bukan bukti yang sudah diunggah. UI produksi dapat berbeda apabila server memiliki patch lokal yang belum dipush.
+
+### Pemetaan fitur dan implementasi
+
+Create Lab: Admin Pair via AdminEnvironmentPairCreator, Student via AdminStudentLabProvisioner dan ProvisionLabSession. Source lifecycle Start/Stop/Refresh/Reset/Delete ada pada EnvironmentActions; status desired dan runtime perlu diperiksa terpisah. Reset Student Pair di repo memulihkan evidence/skenario, BUKAN full rebuild. Patch sinkronisasi serta banner reset yang terpasang di server belum semuanya tercommit ke main.
+
+**Source terkait:**
+
+- [`app/Filament/Resources/Environments/Pages/ListEnvironments.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Environments/Pages/ListEnvironments.php)
+- [`app/Filament/Resources/Environments/Tables/EnvironmentsTable.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Environments/Tables/EnvironmentsTable.php)
+- [`app/Filament/Resources/Environments/Tables/EnvironmentActions.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Environments/Tables/EnvironmentActions.php)
+- [`app/Services/AdminEnvironmentPairCreator.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Services/AdminEnvironmentPairCreator.php)
+- [`app/Services/GuidedCtf/AdminStudentLabProvisioner.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Services/GuidedCtf/AdminStudentLabProvisioner.php)
+- [`app/Jobs/ResetLabSession.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Jobs/ResetLabSession.php)
+
+### Checklist screenshot lengkap
+
+Simpan pada `jobdesc/Portal-Developer/images/03-admin/06-environments/`. Nama di bawah sudah dibuat sebagai tautan gambar agar otomatis termuat jika berkas diunggah pada path yang tepat.
+
+**1. Tabel environment dan pembeda pasangan** — `01-environments-overview.png`
+
+![ Tabel environment dan pembeda pasangan ](../../images/03-admin/06-environments/01-environments-overview.png)
+
+**2. Filter dan pencarian** — `02-environments-filters.png`
+
+![ Filter dan pencarian ](../../images/03-admin/06-environments/02-environments-filters.png)
+
+**3. Lifecycle action** — `03-environments-actions.png`
+
+![ Lifecycle action ](../../images/03-admin/06-environments/03-environments-actions.png)
+
+**4. Environment detail/infolist** — `04-environment-details.png`
+
+![ Environment detail/infolist ](../../images/03-admin/06-environments/04-environment-details.png)
+
+**5. Create Lab: For Admin / For Student** — `05-create-lab-modal.png`
+
+![ Create Lab: For Admin / For Student ](../../images/03-admin/06-environments/05-create-lab-modal.png)
+
+**6. Form Pair Name Admin** — `06-create-admin-pair.png`
+
+![ Form Pair Name Admin ](../../images/03-admin/06-environments/06-create-admin-pair.png)
+
+**7. Pemilihan akun Student** — `07-create-student-lab.png`
+
+![ Pemilihan akun Student ](../../images/03-admin/06-environments/07-create-student-lab.png)
+
+**8. Operasi Start/Stop/Reset pair** — `08-student-pair-runtime-actions.png`
+
+![ Operasi Start/Stop/Reset pair ](../../images/03-admin/06-environments/08-student-pair-runtime-actions.png)
+
+**9. Konfirmasi reset skenario CTF** — `09-admin-reset-confirmation.png`
+
+![ Konfirmasi reset skenario CTF ](../../images/03-admin/06-environments/09-admin-reset-confirmation.png)
+
+**10. Status lifecycle vs runtime** — `10-environments-status-runtime.png`
+
+![ Status lifecycle vs runtime ](../../images/03-admin/06-environments/10-environments-status-runtime.png)
+
+**11. Pengelompokan Admin Pair dan Student Pair** — `11-admin-student-pair-grouping.png`
+
+![ Pengelompokan Admin Pair dan Student Pair ](../../images/03-admin/06-environments/11-admin-student-pair-grouping.png)
+
+**12. Konfirmasi delete pair bila tersedia** — `12-delete-pair-confirmation.png`
+
+![ Konfirmasi delete pair bila tersedia ](../../images/03-admin/06-environments/12-delete-pair-confirmation.png)
+
+**Batasan:** Screenshot wajib berasal dari UI asli yang sesuai, bukan rekayasa; sensor data sensitif. Ketersediaan handler/source tidak otomatis membuktikan eksekusi end-to-end.

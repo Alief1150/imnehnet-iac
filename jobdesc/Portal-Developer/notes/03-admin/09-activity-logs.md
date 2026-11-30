@@ -191,3 +191,46 @@ Source modul Activity Logs telah diaudit dan terdokumentasi menggunakan 5 cuplik
 
 
 ---
+
+
+---
+
+## Audit kelengkapan UI dan sumber kode — 30 November 2026
+
+> Addendum ini melengkapi screenshot dan pemetaan komponen terhadap source GitHub `main`. Dokumen audit 23 November di atas dipertahankan sebagai bukti historis. Screenshot baru adalah **rencana bukti**, bukan bukti yang sudah diunggah. UI produksi dapat berbeda apabila server memiliki patch lokal yang belum dipush.
+
+### Pemetaan fitur dan implementasi
+
+Kolom created_at, action, actor.name, description, status, resource_type dan ip_address ada pada ActivityLogsTable. Jangan klaim export tanpa bukti tombol UI.
+
+**Source terkait:**
+
+- [`app/Filament/Resources/ActivityLogs/Tables/ActivityLogsTable.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/ActivityLogs/Tables/ActivityLogsTable.php)
+- [`app/Filament/Resources/ActivityLogs/Pages/ViewActivityLog.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/ActivityLogs/Pages/ViewActivityLog.php)
+- [`app/Filament/Resources/ActivityLogs/Schemas/ActivityLogInfolist.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/ActivityLogs/Schemas/ActivityLogInfolist.php)
+
+### Checklist screenshot lengkap
+
+Simpan pada `jobdesc/Portal-Developer/images/03-admin/09-activity-logs/`. Nama di bawah sudah dibuat sebagai tautan gambar agar otomatis termuat jika berkas diunggah pada path yang tepat.
+
+**1. Tabel activity log** — `01-activity-logs-overview.png`
+
+![ Tabel activity log ](../../images/03-admin/09-activity-logs/01-activity-logs-overview.png)
+
+**2. Search dan filter** — `02-logs-search-filters.png`
+
+![ Search dan filter ](../../images/03-admin/09-activity-logs/02-logs-search-filters.png)
+
+**3. Detail log** — `03-logs-view-detail.png`
+
+![ Detail log ](../../images/03-admin/09-activity-logs/03-logs-view-detail.png)
+
+**4. Ekspor log hanya jika benar-benar tersedia** — `04-logs-export.png`
+
+![ Ekspor log hanya jika benar-benar tersedia ](../../images/03-admin/09-activity-logs/04-logs-export.png)
+
+**5. Kolom status dan jenis resource** — `05-logs-status-resource.png`
+
+![ Kolom status dan jenis resource ](../../images/03-admin/09-activity-logs/05-logs-status-resource.png)
+
+**Batasan:** Screenshot wajib berasal dari UI asli yang sesuai, bukan rekayasa; sensor data sensitif. Ketersediaan handler/source tidak otomatis membuktikan eksekusi end-to-end.

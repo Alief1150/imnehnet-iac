@@ -213,3 +213,45 @@ Struktur dan alur utama **Infrastructure** telah dijelaskan dengan 6 cuplikan so
 
 
 ---
+
+
+---
+
+## Audit kelengkapan UI dan sumber kode — 30 November 2026
+
+> Addendum ini melengkapi screenshot dan pemetaan komponen terhadap source GitHub `main`. Dokumen audit 23 November di atas dipertahankan sebagai bukti historis. Screenshot baru adalah **rencana bukti**, bukan bukti yang sudah diunggah. UI produksi dapat berbeda apabila server memiliki patch lokal yang belum dipush.
+
+### Pemetaan fitur dan implementasi
+
+Halaman memuat Host and VM Overview, Network Segments, Provisioning Stack, Service Probes melalui statusSummary, topology dan service infrastructure.
+
+**Source terkait:**
+
+- [`app/Filament/Pages/Infrastructure.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Infrastructure.php)
+- [`resources/views/filament/pages/infrastructure.blade.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/infrastructure.blade.php)
+
+### Checklist screenshot lengkap
+
+Simpan pada `jobdesc/Portal-Developer/images/03-admin/03-infrastructure/`. Nama di bawah sudah dibuat sebagai tautan gambar agar otomatis termuat jika berkas diunggah pada path yang tepat.
+
+**1. Host and VM Overview** — `01-infrastructure-overview.png`
+
+![ Host and VM Overview ](../../images/03-admin/03-infrastructure/01-infrastructure-overview.png)
+
+**2. Topologi host/VM** — `02-host-topology.png`
+
+![ Topologi host/VM ](../../images/03-admin/03-infrastructure/02-host-topology.png)
+
+**3. Network Segments** — `03-network-segments.png`
+
+![ Network Segments ](../../images/03-admin/03-infrastructure/03-network-segments.png)
+
+**4. Service Probes** — `04-service-probes.png`
+
+![ Service Probes ](../../images/03-admin/03-infrastructure/04-service-probes.png)
+
+**5. Provisioning Stack** — `05-provisioning-stack.png`
+
+![ Provisioning Stack ](../../images/03-admin/03-infrastructure/05-provisioning-stack.png)
+
+**Batasan:** Screenshot wajib berasal dari UI asli yang sesuai, bukan rekayasa; sensor data sensitif. Ketersediaan handler/source tidak otomatis membuktikan eksekusi end-to-end.

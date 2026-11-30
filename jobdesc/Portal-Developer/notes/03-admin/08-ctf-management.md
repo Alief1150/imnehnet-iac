@@ -232,3 +232,54 @@ Source modul CTF Management telah diaudit dan terdokumentasi menggunakan 6 cupli
 
 
 **Cara membaca interaksi:** atribut `wire:click` menjalankan method komponen Livewire melalui request server; `wire:model` mengikat input dan properti; `wire:loading` hanya mencerminkan request masih diproses. Jika terjadi error, status aktual harus mengikuti respons backend, bukan hanya perubahan tampilan.
+
+
+---
+
+## Audit kelengkapan UI dan sumber kode — 30 November 2026
+
+> Addendum ini melengkapi screenshot dan pemetaan komponen terhadap source GitHub `main`. Dokumen audit 23 November di atas dipertahankan sebagai bukti historis. Screenshot baru adalah **rencana bukti**, bukan bukti yang sudah diunggah. UI produksi dapat berbeda apabila server memiliki patch lokal yang belum dipush.
+
+### Pemetaan fitur dan implementasi
+
+Handler inspect, switchView, selectInspectorTab, editCourse/saveCourse, editObjective/saveObjective, deleteHistorySession serta paginasi menyusun pengelolaan CTF.
+
+**Source terkait:**
+
+- [`app/Filament/Pages/CtfControlCenter.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/CtfControlCenter.php)
+- [`resources/views/filament/pages/ctf-control-center.blade.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/ctf-control-center.blade.php)
+- [`resources/views/filament/pages/partials/ctf-inspector-v38.blade.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/partials/ctf-inspector-v38.blade.php)
+
+### Checklist screenshot lengkap
+
+Simpan pada `jobdesc/Portal-Developer/images/03-admin/08-ctf-management/`. Nama di bawah sudah dibuat sebagai tautan gambar agar otomatis termuat jika berkas diunggah pada path yang tepat.
+
+**1. Dashboard CTF Management** — `01-ctf-management-overview.png`
+
+![ Dashboard CTF Management ](../../images/03-admin/08-ctf-management/01-ctf-management-overview.png)
+
+**2. Current sessions dan history** — `02-ctf-current-history.png`
+
+![ Current sessions dan history ](../../images/03-admin/08-ctf-management/02-ctf-current-history.png)
+
+**3. Inspector detail lab** — `03-ctf-session-inspector.png`
+
+![ Inspector detail lab ](../../images/03-admin/08-ctf-management/03-ctf-session-inspector.png)
+
+**4. Course dan Objective** — `04-ctf-course-objective.png`
+
+![ Course dan Objective ](../../images/03-admin/08-ctf-management/04-ctf-course-objective.png)
+
+**5. Edit Course** — `05-ctf-edit-course.png`
+
+![ Edit Course ](../../images/03-admin/08-ctf-management/05-ctf-edit-course.png)
+
+**6. Edit Challenge/Objective** — `06-ctf-edit-challenge.png`
+
+![ Edit Challenge/Objective ](../../images/03-admin/08-ctf-management/06-ctf-edit-challenge.png)
+
+**7. Delete history dan konfirmasi bila tersedia** — `07-ctf-history-delete.png`
+
+![ Delete history dan konfirmasi bila tersedia ](../../images/03-admin/08-ctf-management/07-ctf-history-delete.png)
+
+**Batasan:** Screenshot wajib berasal dari UI asli yang sesuai, bukan rekayasa; sensor data sensitif. Ketersediaan handler/source tidak otomatis membuktikan eksekusi end-to-end.

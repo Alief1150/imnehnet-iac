@@ -233,3 +233,56 @@ Source Security telah diaudit dan dapat ditelusuri melalui 6 tautan langsung. Ve
 
 
 ---
+
+
+---
+
+## Audit kelengkapan UI dan sumber kode — 30 November 2026
+
+> Addendum ini melengkapi screenshot dan pemetaan komponen terhadap source GitHub `main`. Dokumen audit 23 November di atas dipertahankan sebagai bukti historis. Screenshot baru adalah **rencana bukti**, bukan bukti yang sudah diunggah. UI produksi dapat berbeda apabila server memiliki patch lokal yang belum dipush.
+
+### Pemetaan fitur dan implementasi
+
+Method selectedRange, kpis, alertTrend, severityDonut, setSev/toggleSev, recentAlerts, integrations, liveLabs dan openAlerts menghubungkan KPI, grafik, filter, coverage serta modal alert ke backend.
+
+**Source terkait:**
+
+- [`app/Filament/Pages/Security.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Security.php)
+- [`resources/views/filament/pages/security.blade.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/security.blade.php)
+- [`app/Services/SecurityDashboard.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Services/SecurityDashboard.php)
+- [`app/Services/SecurityMonitoringService.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Services/SecurityMonitoringService.php)
+- [`app/Services/SecurityTelemetryCollector.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Services/SecurityTelemetryCollector.php)
+
+### Checklist screenshot lengkap
+
+Simpan pada `jobdesc/Portal-Developer/images/03-admin/05-security/`. Nama di bawah sudah dibuat sebagai tautan gambar agar otomatis termuat jika berkas diunggah pada path yang tepat.
+
+**1. Security overview dan KPI** — `01-security-overview.png`
+
+![ Security overview dan KPI ](../../images/03-admin/05-security/01-security-overview.png)
+
+**2. Alert counts over time** — `02-security-alert-trend.png`
+
+![ Alert counts over time ](../../images/03-admin/05-security/02-security-alert-trend.png)
+
+**3. Filter severity** — `03-severity-filter.png`
+
+![ Filter severity ](../../images/03-admin/05-security/03-severity-filter.png)
+
+**4. Security Integrations** — `04-security-integrations.png`
+
+![ Security Integrations ](../../images/03-admin/05-security/04-security-integrations.png)
+
+**5. Environment coverage** — `05-security-environment-coverage.png`
+
+![ Environment coverage ](../../images/03-admin/05-security/05-security-environment-coverage.png)
+
+**6. Recent Security Alerts dan detail** — `06-recent-security-alerts.png`
+
+![ Recent Security Alerts dan detail ](../../images/03-admin/05-security/06-recent-security-alerts.png)
+
+**7. Time range keamanan** — `07-security-time-range.png`
+
+![ Time range keamanan ](../../images/03-admin/05-security/07-security-time-range.png)
+
+**Batasan:** Screenshot wajib berasal dari UI asli yang sesuai, bukan rekayasa; sensor data sensitif. Ketersediaan handler/source tidak otomatis membuktikan eksekusi end-to-end.

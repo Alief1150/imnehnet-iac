@@ -429,3 +429,45 @@ Halaman **Admin Dashboard** berfungsi sebagai titik ringkasan aktivitas dan kond
 
 
 ---
+
+
+---
+
+## Audit kelengkapan UI dan sumber kode — 30 November 2026
+
+> Addendum ini melengkapi screenshot dan pemetaan komponen terhadap source GitHub `main`. Dokumen audit 23 November di atas dipertahankan sebagai bukti historis. Screenshot baru adalah **rencana bukti**, bukan bukti yang sudah diunggah. UI produksi dapat berbeda apabila server memiliki patch lokal yang belum dipush.
+
+### Pemetaan fitur dan implementasi
+
+Widget Filament menyediakan KPI, aktivitas dan ringkasan; telusuri widget aktual sebelum menyatakan metrik telah teruji.
+
+**Source terkait:**
+
+- [`app/Filament/Pages/Dashboard.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Dashboard.php)
+- [`app/Filament/Widgets/`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Widgets/)
+
+### Checklist screenshot lengkap
+
+Simpan pada `jobdesc/Portal-Developer/images/03-admin/01-dashboard/`. Nama di bawah sudah dibuat sebagai tautan gambar agar otomatis termuat jika berkas diunggah pada path yang tepat.
+
+**1. Tampilan dashboard** — `01-dashboard-overview.png`
+
+![ Tampilan dashboard ](../../images/03-admin/01-dashboard/01-dashboard-overview.png)
+
+**2. Kartu KPI** — `02-kpi-cards.png`
+
+![ Kartu KPI ](../../images/03-admin/01-dashboard/02-kpi-cards.png)
+
+**3. Aktivitas lab** — `03-lab-activity.png`
+
+![ Aktivitas lab ](../../images/03-admin/01-dashboard/03-lab-activity.png)
+
+**4. Status course** — `04-course-status.png`
+
+![ Status course ](../../images/03-admin/01-dashboard/04-course-status.png)
+
+**5. Aktivitas terakhir** — `05-recent-activity.png`
+
+![ Aktivitas terakhir ](../../images/03-admin/01-dashboard/05-recent-activity.png)
+
+**Batasan:** Screenshot wajib berasal dari UI asli yang sesuai, bukan rekayasa; sensor data sensitif. Ketersediaan handler/source tidak otomatis membuktikan eksekusi end-to-end.

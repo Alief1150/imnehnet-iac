@@ -232,3 +232,57 @@ Source modul System Settings telah diaudit dan terdokumentasi menggunakan 6 cupl
 
 
 **Cara membaca interaksi:** atribut `wire:click` menjalankan method komponen Livewire melalui request server; `wire:model` mengikat input dan properti; `wire:loading` hanya mencerminkan request masih diproses. Jika terjadi error, status aktual harus mengikuti respons backend, bukan hanya perubahan tampilan.
+
+
+---
+
+## Audit kelengkapan UI dan sumber kode — 30 November 2026
+
+> Addendum ini melengkapi screenshot dan pemetaan komponen terhadap source GitHub `main`. Dokumen audit 23 November di atas dipertahankan sebagai bukti historis. Screenshot baru adalah **rencana bukti**, bukan bukti yang sudah diunggah. UI produksi dapat berbeda apabila server memiliki patch lokal yang belum dipush.
+
+### Pemetaan fitur dan implementasi
+
+Method selectTab, editOverview/saveOverview, addSoftware/removeSoftware, updateProfile/removePhoto, changePassword, logout memetakan tab dan form; password/credential tidak boleh muncul dalam screenshot.
+
+**Source terkait:**
+
+- [`app/Filament/Pages/SystemSettings.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/SystemSettings.php)
+- [`resources/views/filament/pages/system-settings.blade.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/system-settings.blade.php)
+
+### Checklist screenshot lengkap
+
+Simpan pada `jobdesc/Portal-Developer/images/03-admin/10-system-settings/`. Nama di bawah sudah dibuat sebagai tautan gambar agar otomatis termuat jika berkas diunggah pada path yang tepat.
+
+**1. System Settings overview** — `01-system-settings-overview.png`
+
+![ System Settings overview ](../../images/03-admin/10-system-settings/01-system-settings-overview.png)
+
+**2. Edit Overview** — `02-edit-overview.png`
+
+![ Edit Overview ](../../images/03-admin/10-system-settings/02-edit-overview.png)
+
+**3. Profile details** — `03-account-profile.png`
+
+![ Profile details ](../../images/03-admin/10-system-settings/03-account-profile.png)
+
+**4. Change Password** — `04-change-password.png`
+
+![ Change Password ](../../images/03-admin/10-system-settings/04-change-password.png)
+
+**5. Software & versions** — `05-software-versions.png`
+
+![ Software & versions ](../../images/03-admin/10-system-settings/05-software-versions.png)
+
+**6. Infrastructure Architecture & Topology** — `06-infrastructure-architecture.png`
+
+![ Infrastructure Architecture & Topology ](../../images/03-admin/10-system-settings/06-infrastructure-architecture.png)
+
+**7. Tim pengembang** — `07-team-developers.png`
+
+![ Tim pengembang ](../../images/03-admin/10-system-settings/07-team-developers.png)
+
+**8. Tujuan proyek dan fitur utama** — `08-project-objectives.png`
+
+![ Tujuan proyek dan fitur utama ](../../images/03-admin/10-system-settings/08-project-objectives.png)
+
+**Batasan:** Screenshot wajib berasal dari UI asli yang sesuai, bukan rekayasa; sensor data sensitif. Ketersediaan handler/source tidak otomatis membuktikan eksekusi end-to-end.

@@ -212,3 +212,101 @@ Struktur dan alur utama **Monitoring** telah dijelaskan dengan 6 cuplikan source
 
 
 ---
+
+
+---
+
+## Audit kelengkapan UI dan sumber kode — 30 November 2026
+
+> Addendum ini melengkapi screenshot dan pemetaan komponen terhadap source GitHub `main`. Dokumen audit 23 November di atas dipertahankan sebagai bukti historis. Screenshot baru adalah **rencana bukti**, bukan bukti yang sudah diunggah. UI produksi dapat berbeda apabila server memiliki patch lokal yang belum dipush.
+
+### Pemetaan fitur dan implementasi
+
+Physical Host berasal dari MonitoringHostService::summary() + MonitoringHostDetailsService::summary(); tiga VM/grafik berasal dari MonitoringVmSeriesService::series(); Container State berasal dari IncusInventoryMonitoringService::summary() (snapshot cache hasil CLI incus list untuk LAB-ENV dan LAB-ATK, stale >180 detik); endpoint dari MonitoringService::backends() dan InfrastructureStatusService::summary(). Tombol CPU/Memory/Storage memilih dataset grafik, bukan mengubah metrik server. Halaman polling 10 detik; missing/stale ditampilkan No Data.
+
+**Source terkait:**
+
+- [`app/Filament/Pages/Monitoring.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Monitoring.php)
+- [`resources/views/filament/pages/monitoring.blade.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/monitoring.blade.php)
+- [`app/Services/MonitoringHostService.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Services/MonitoringHostService.php)
+- [`app/Services/MonitoringHostDetailsService.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Services/MonitoringHostDetailsService.php)
+- [`app/Services/MonitoringVmSeriesService.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Services/MonitoringVmSeriesService.php)
+- [`app/Services/IncusInventoryMonitoringService.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Services/IncusInventoryMonitoringService.php)
+- [`app/Services/InfrastructureStatusService.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Services/InfrastructureStatusService.php)
+- [`app/Services/MonitoringService.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Services/MonitoringService.php)
+
+### Checklist screenshot lengkap
+
+Simpan pada `jobdesc/Portal-Developer/images/03-admin/04-monitoring/`. Nama di bawah sudah dibuat sebagai tautan gambar agar otomatis termuat jika berkas diunggah pada path yang tepat.
+
+**1. Ringkasan halaman Monitoring** — `01-monitoring-overview.png`
+
+![ Ringkasan halaman Monitoring ](../../images/03-admin/04-monitoring/01-monitoring-overview.png)
+
+**2. Physical Host: CPU/RAM/Storage, uptime dan storage/swap health** — `02-physical-host.png`
+
+![ Physical Host: CPU/RAM/Storage, uptime dan storage/swap health ](../../images/03-admin/04-monitoring/02-physical-host.png)
+
+**3. Tiga kartu Virtual Machines: IAAS-MGMT, LAB-ENV, LAB-ATK** — `03-vm-metrics.png`
+
+![ Tiga kartu Virtual Machines: IAAS-MGMT, LAB-ENV, LAB-ATK ](../../images/03-admin/04-monitoring/03-vm-metrics.png)
+
+**4. Telemetry Endpoints dan status service health** — `04-telemetry-endpoints.png`
+
+![ Telemetry Endpoints dan status service health ](../../images/03-admin/04-monitoring/04-telemetry-endpoints.png)
+
+**5. Container State: Running/Stopped/Other dari LAB-ENV dan LAB-ATK** — `05-container-state.png`
+
+![ Container State: Running/Stopped/Other dari LAB-ENV dan LAB-ATK ](../../images/03-admin/04-monitoring/05-container-state.png)
+
+**6. Infrastructure Performance: grafik CPU/Memory/Storage untuk tiga VM** — `06-infrastructure-performance.png`
+
+![ Infrastructure Performance: grafik CPU/Memory/Storage untuk tiga VM ](../../images/03-admin/04-monitoring/06-infrastructure-performance.png)
+
+**7. Live Data Integrity: timestamp, freshness, validitas telemetri** — `07-live-data-integrity.png`
+
+![ Live Data Integrity: timestamp, freshness, validitas telemetri ](../../images/03-admin/04-monitoring/07-live-data-integrity.png)
+
+**8. Detail Physical Storage & Swap Health** — `08-physical-storage-swap.png`
+
+![ Detail Physical Storage & Swap Health ](../../images/03-admin/04-monitoring/08-physical-storage-swap.png)
+
+**Batasan:** Screenshot wajib berasal dari UI asli yang sesuai, bukan rekayasa; sensor data sensitif. Ketersediaan handler/source tidak otomatis membuktikan eksekusi end-to-end.
+
+### Cuplikan kode asli: asal data Container State
+
+Dari `Monitoring.php`:
+
+```php
+public function containerInventory(): array
+{
+    return app(IncusInventoryMonitoringService::class)->summary();
+}
+```
+
+Dari `IncusInventoryMonitoringService.php`, pembacaan halaman bersifat read-only:
+
+```php
+public function summary(): array
+{
+    $snapshot = Cache::get(self::CACHE_KEY);
+    if (! is_array($snapshot) || ! isset($snapshot['updated_at'])) {
+        return $this->unavailable('missing');
+    }
+```
+
+Refresh CLI menghitung status setiap instance dari `incus list <remote>: --format=json`, lalu menyimpan jumlah `running`, `stopped`, `other`, dan `total` ke cache. Grafik Container State menggunakan hasil snapshot ini; polling browser tidak menjalankan perintah Incus langsung. Rentang freshness snapshot 180 detik, sedangkan polling UI 10 detik. Bila stale/partial, UI mengindikasikan keterbatasan data.
+
+### Pemetaan lengkap komponen Monitoring
+
+| Section UI | Method halaman | Backend sumber | Screenshot |
+|---|---|---|---|
+| Physical Host (CPU, RAM, Storage) | `physicalHost()`, `hostDetails()` | `MonitoringHostService`, `MonitoringHostDetailsService` | `02-physical-host.png` |
+| Physical Storage & Swap Health | `hostDetails()` dan status telemetri | `MonitoringHostDetailsService` | `08-physical-storage-swap.png` |
+| Virtual Machines (3 kartu) | `vmSeries()` | `MonitoringVmSeriesService` | `03-vm-metrics.png` |
+| Infrastructure Performance (CPU/Memory/Storage graph) | `vmSeries()` | `MonitoringVmSeriesService` + ApexCharts Blade/JS | `06-infrastructure-performance.png` |
+| Container State (Running/Stopped/Other) | `containerInventory()` | `IncusInventoryMonitoringService` (cache inventaris CLI) | `05-container-state.png` |
+| Telemetry Endpoints | `backends()`, `health()` | `MonitoringService`, `InfrastructureStatusService` | `04-telemetry-endpoints.png` |
+| Live Data Integrity | Timestamp host, VM, inventaris, endpoint | Perhitungan freshness pada Blade + service di atas | `07-live-data-integrity.png` |
+
+**Penjelasan aksi:** Pilihan CPU/Memory/Storage pada grafik mengganti dataset yang ditampilkan; itu bukan perintah perubahan resource VM. Telemetry Endpoints dan Live Data Integrity menandai data unavailable/stale alih-alih mengarang nilai. Bukti screenshot sebaiknya menangkap seluruh section tanpa memotong judul dan satuan.
