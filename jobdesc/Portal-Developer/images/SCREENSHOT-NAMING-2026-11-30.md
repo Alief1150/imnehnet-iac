@@ -52,3 +52,6 @@ Gambar antrean harus menampilkan posisi queue yang nyata; jangan mengarang angka
 ## Cakupan bukti
 
 Dokumentasi source, screenshot antarmuka, dan pengujian runtime adalah tiga bukti terpisah. Label **PASS** pada pemeriksaan struktur/route tidak berarti seluruh tindakan di UI sudah terbukti berjalan. Status lokal server yang belum dipush ke GitHub ditandai terpisah dalam catatan fitur terbaru.
+
+
+> **Katalog mutakhir (16 halaman, 119 nama PNG):** [SCREENSHOT-NAMING-COMPLETE-2026-11-30.md](SCREENSHOT-NAMING-COMPLETE-2026-11-30.md). Katalog lama di bawah adalah arsip rancangan awal, bukan daftar lengkap.

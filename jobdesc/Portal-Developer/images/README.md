@@ -11,3 +11,6 @@ Progres bukti gambar di repository: screenshot Admin Dashboard, Terminal, dan In
 **Mulai dari Monitoring:** lihat [katalog nama file dan urutan unggah](SCREENSHOT-NAMING-2026-11-30.md). Nama file PNG yang dirujuk dokumen lama dipertahankan agar gambar otomatis tampil setelah diunggah. Katalog juga memuat screenshot tambahan fitur Create Lab, waiting room, serta notifikasi reset.
 
 **Catatan:** perubahan README/dokumentasi tidak memindahkan atau mengubah nama gambar yang belum diterima dari File Manager. Rename fisik dilakukan setelah gambar aslinya tersedia.
+
+
+**Manifest lengkap setelah audit UI:** [119 screenshot, Admin + Student](SCREENSHOT-NAMING-COMPLETE-2026-11-30.md).
