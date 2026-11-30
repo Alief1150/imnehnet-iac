@@ -317,3 +317,223 @@ Unggah ke `jobdesc/Portal-Developer/images/04-student/02-my-labs/`:
 ![Konfirmasi Reset/Delete](../../images/04-student/02-my-labs/12-reset-delete-confirmation.png)
 
 **Batasan:** semua screenshot harus sesuai halaman aktual dan menyensor token, IP privat, email pribadi, flag CTF, data akun, serta kredensial. Kehadiran method PHP tidak sama dengan lolos pengujian end-to-end.
+
+
+---
+
+## Lampiran teknis: penelusuran kode asli lengkap (30 November 2026)
+
+**Cakupan:** code walkthrough ini berdasarkan file aktual pada GitHub `main`. Cuplikan adalah potongan autentik dari source, bukan contoh rekaan atau keseluruhan file. Setiap potongan langsung diikuti tautan **kode asli lengkap** beserta line awal. Untuk perubahan terbaru yang baru dipasang lokal di server IAAS-MGMT, cek kesesuaian source sebelum mengklaim deploy/commit.
+
+### 1. `currentSession()`
+
+`currentSession()` membaca lab aktif milik user dari course; kuota 1/1 dan tombol berasal dari status LabSession tersebut.
+
+**Cuplikan kode asli:**
+
+```php
+
+    public function currentSession(): ?LabSession
+    {
+        $user = auth()->user();
+        $course = $this->course();
+
+        if (! $user || ! $course) {
+            return null;
+        }
+
+        return app(LabSessionManager::class)
+            ->activeSessionFor($user, $course);
+    }
+```
+
+**[Buka file kode asli lengkap pada baris terkait](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/MyLabs.php#L95)**. Untuk validasi dan alur yang berlanjut, baca kode di bawah baris tersebut sampai selesai.
+
+### 2. `startLab()`
+
+`startLab()` memeriksa autentikasi/course, mencegah request duplikat, memakai lock untuk serialisasi enqueue, mencatat timeline, dan mendorong ProvisionLabSession ke database queue. Status CREATING berarti menunggu, bukan container sudah terbuat.
+
+**Cuplikan kode asli:**
+
+```php
+
+    public function startLab(): void
+    {
+        $user = auth()->user();
+        $course = $this->course();
+
+        if (! $user || ! $course) {
+            Notification::make()
+                ->title('Course unavailable')
+                ->danger()
+                ->send();
+            return;
+        }
+```
+
+**[Buka file kode asli lengkap pada baris terkait](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/MyLabs.php#L108)**. Untuk validasi dan alur yang berlanjut, baca kode di bawah baris tersebut sampai selesai.
+
+### 3. `requestStop()`
+
+`requestStop()` mengatur state konfirmasi hanya saat status yang diizinkan; event dialog tidak langsung mematikan Incus.
+
+**Cuplikan kode asli:**
+
+```php
+
+    public function requestStop(): void
+    {
+        $session = $this->currentSession();
+
+        if ($session && in_array($session->status, [
+            LabSessionStatus::Ready,
+            LabSessionStatus::Running,
+        ], true)) {
+            $this->showStopConfirmation = true;
+        }
+    }
+
+```
+
+**[Buka file kode asli lengkap pada baris terkait](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/MyLabs.php#L278)**. Untuk validasi dan alur yang berlanjut, baca kode di bawah baris tersebut sampai selesai.
+
+### 4. `queuePower()`
+
+`queuePower()` mengirim Stop/Resume melalui TerminalService; backend memverifikasi kedua container sebelum perubahan status final.
+
+**Cuplikan kode asli:**
+
+```php
+
+    private function queuePower(bool $start): void
+    {
+        $lab = $this->currentSession();
+        if (! $lab) {
+            return;
+        }
+        try {
+            app(TerminalService::class)->queueOwnedLabPower($lab, $start);
+            Notification::make()->title(($start ? 'Resume' : 'Stop').' dijadwalkan')
+                ->body('Status berubah setelah kedua container diverifikasi.')->info()->send();
+        } catch (Throwable $error) {
+            $message = LifecycleFailure::record((int) $lab->id, $start ? 'Resume Lab' : 'Stop Lab', $error);
+```
+
+**[Buka file kode asli lengkap pada baris terkait](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/MyLabs.php#L306)**. Untuk validasi dan alur yang berlanjut, baca kode di bawah baris tersebut sampai selesai.
+
+### 5. `confirmReset()`
+
+`confirmReset()` memperoleh lifecycle lock, memeriksa state, menutup terminal, menandai Resetting, lalu enqueue ResetLabSession. Reset memulihkan scenario/evidence dan progres, bukan full rebuild.
+
+**Cuplikan kode asli:**
+
+```php
+
+    public function confirmReset(): void
+    {
+        $this->showResetConfirmation = false;
+
+        $user = auth()->user();
+        $session = $this->currentSession();
+
+        if (! $user || ! $session) {
+            return;
+        }
+
+        try {
+```
+
+**[Buka file kode asli lengkap pada baris terkait](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/MyLabs.php#L340)**. Untuk validasi dan alur yang berlanjut, baca kode di bawah baris tersebut sampai selesai.
+
+### 6. `confirmDelete()`
+
+`confirmDelete()` memakai lock dan status Deleting untuk mencegah penghapusan ganda; kuota tidak bebas sebelum teardown berhasil.
+
+**Cuplikan kode asli:**
+
+```php
+
+    public function confirmDelete(): void
+    {
+        $this->showDeleteConfirmation = false;
+
+        $user = auth()->user();
+
+        if ($user === null) {
+            return;
+        }
+
+        try {
+            $sessionId = Cache::lock(
+```
+
+**[Buka file kode asli lengkap pada baris terkait](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/MyLabs.php#L196)**. Untuk validasi dan alur yang berlanjut, baca kode di bawah baris tersebut sampai selesai.
+
+### 7. `connectLabTerminals()`
+
+`connectLabTerminals()` memverifikasi pemilik sesi dan status terminal; setiap environment Attacker/Victim memperoleh embed ticket sendiri atau pesan kegagalan.
+
+**Cuplikan kode asli:**
+
+```php
+
+    public function connectLabTerminals(): void
+    {
+        $lab = $this->currentSession();
+        $user = auth()->user();
+        if (! $user || ! $user->isActive() || ! $lab
+            || (int) $lab->user_id !== (int) $user->getKey()
+            || ! $lab->status->allowsTerminal()
+            || Cache::has('imnehnet:terminal-hold:'.$lab->id)) {
+            $this->dualTerminal = [];
+            $this->dualTerminalErrors = ['general' => 'Lab belum siap untuk terminal.'];
+
+            return;
+```
+
+**[Buka file kode asli lengkap pada baris terkait](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/MyLabs.php#L408)**. Untuk validasi dan alur yang berlanjut, baca kode di bawah baris tersebut sampai selesai.
+
+### 8. `openWorkspace()`
+
+`openWorkspace()` memeriksa status yang mengizinkan terminal sebelum redirect ke Pentest/GuidedCtf.
+
+**Cuplikan kode asli:**
+
+```php
+
+    public function openWorkspace(): void
+    {
+        $session = $this->currentSession();
+
+        if (! $session || ! $session->status->allowsTerminal()) {
+            return;
+        }
+
+        $this->redirect(GuidedCtf::getUrl(panel: 'student'));
+    }
+}
+
+```
+
+**[Buka file kode asli lengkap pada baris terkait](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/MyLabs.php#L457)**. Untuk validasi dan alur yang berlanjut, baca kode di bawah baris tersebut sampai selesai.
+
+### Peta data, state dan efek tindakan
+
+- **Identitas:** data yang diambil atau diubah harus terikat pada user/sesi yang telah diautentikasi; UI tidak boleh mengandalkan ID dari browser tanpa validasi.
+- **State UI:** tombol, filter, modal, badge, tab, dan spinner berasal dari kombinasi state Livewire/Blade dan status model. Status di UI tidak selalu identik dengan hasil akhir job asinkron.
+- **Backend:** perubahan nyata terjadi pada service, model, job/queue atau provider setelah pemeriksaan izin dan precondition. Jangan menyimpulkan PASS tanpa hasil operasi nyata.
+- **Error handling:** catatan kegagalan, terminal yang tidak siap, data kosong serta state stale wajib dijelaskan apa adanya, tidak disamarkan sebagai sukses.
+
+### Seluruh kode asli — buka file lengkap di GitHub
+
+- **[File utama: `webportal/app/Filament/Pages/MyLabs.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/MyLabs.php)**
+- **[Buka kode asli lengkap: `webportal/resources/views/filament/pages/my-labs.blade.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/my-labs.blade.php)**
+- **[Buka kode asli lengkap: `webportal/resources/views/filament/pages/partials/imnehnet-queue-waiting-room.blade.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/partials/imnehnet-queue-waiting-room.blade.php)**
+- **[Buka kode asli lengkap: `webportal/resources/views/filament/pages/partials/my-labs-active.blade.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/partials/my-labs-active.blade.php)**
+- **[Buka kode asli lengkap: `webportal/app/Services/GuidedCtf/LabSessionManager.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Services/GuidedCtf/LabSessionManager.php)**
+- **[Buka kode asli lengkap: `webportal/app/Services/TerminalService.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Services/TerminalService.php)**
+- **[Buka kode asli lengkap: `webportal/app/Jobs/ProvisionLabSession.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Jobs/ProvisionLabSession.php)**
+- **[Buka kode asli lengkap: `webportal/app/Jobs/ResetLabSession.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Jobs/ResetLabSession.php)**
+- **[Buka kode asli lengkap: `webportal/app/Jobs/DeleteLabSession.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Jobs/DeleteLabSession.php)**
+- **[Buka kode asli lengkap: `webportal/app/Jobs/ChangePairedLabPower.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Jobs/ChangePairedLabPower.php)**
+

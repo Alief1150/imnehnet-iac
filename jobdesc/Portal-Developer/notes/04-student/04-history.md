@@ -270,3 +270,96 @@ Unggah ke `jobdesc/Portal-Developer/images/04-student/04-history/`:
 ![Daftar sesi historis](../../images/04-student/04-history/06-history-records.png)
 
 **Batasan:** semua screenshot harus sesuai halaman aktual dan menyensor token, IP privat, email pribadi, flag CTF, data akun, serta kredensial. Kehadiran method PHP tidak sama dengan lolos pengujian end-to-end.
+
+
+---
+
+## Lampiran teknis: penelusuran kode asli lengkap (30 November 2026)
+
+**Cakupan:** code walkthrough ini berdasarkan file aktual pada GitHub `main`. Cuplikan adalah potongan autentik dari source, bukan contoh rekaan atau keseluruhan file. Setiap potongan langsung diikuti tautan **kode asli lengkap** beserta line awal. Untuk perubahan terbaru yang baru dipasang lokal di server IAAS-MGMT, cek kesesuaian source sebelum mengklaim deploy/commit.
+
+### 1. Bagian `Lab History`
+
+Judul Lab History merupakan titik entry antarmuka riwayat; list yang terlihat berasal dari data sesi milik user.
+
+**Cuplikan kode asli:**
+
+```blade
+            <span class="imh-kicker">STUDENT / LAB HISTORY</span>
+
+            <h1>Lab History</h1>
+
+            <p>Riwayat lab dan status penyelesaian Anda.</p>
+
+        </div>
+```
+
+**[Buka file kode asli lengkap pada baris terkait](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-history.blade.php#L254)**. Untuk validasi dan alur yang berlanjut, baca kode di bawah baris tersebut sampai selesai.
+
+### 2. Bagian `Filter status`
+
+Filter status menentukan subset histori yang ditampilkan. Pastikan state dan query/filter sinkron agar filter tidak hanya mengganti label.
+
+**Cuplikan kode asli:**
+
+```blade
+            </svg>
+
+            <select name="status" aria-label="Filter status"
+
+                    onchange="this.form.submit()">
+
+                <option value="all" @selected($filter==='all')>All Status</option>
+```
+
+**[Buka file kode asli lengkap pada baris terkait](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-history.blade.php#L270)**. Untuk validasi dan alur yang berlanjut, baca kode di bawah baris tersebut sampai selesai.
+
+### 3. Bagian `$state = function`
+
+Closure `$state` memformat status sesi untuk badge/label; itu logika presentasi dan tidak melakukan perubahan status di database.
+
+**Cuplikan kode asli:**
+
+```blade
+
+
+    $state = function($s) {
+
+        $rawStatus = $s->status ?? null;
+
+        $statusValue = $rawStatus instanceof \BackedEnum
+```
+
+**[Buka file kode asli lengkap pada baris terkait](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-history.blade.php#L140)**. Untuk validasi dan alur yang berlanjut, baca kode di bawah baris tersebut sampai selesai.
+
+### 4. Bagian `$duration = function`
+
+Closure `$duration` memformat durasi sesi; perhitungan tampilan berbeda dari penyimpanan timestamp asli.
+
+**Cuplikan kode asli:**
+
+```blade
+
+
+    $duration = function($s) {
+
+        try {
+
+            $seconds = $s->durationSeconds();
+```
+
+**[Buka file kode asli lengkap pada baris terkait](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-history.blade.php#L210)**. Untuk validasi dan alur yang berlanjut, baca kode di bawah baris tersebut sampai selesai.
+
+### Peta data, state dan efek tindakan
+
+- **Identitas:** data yang diambil atau diubah harus terikat pada user/sesi yang telah diautentikasi; UI tidak boleh mengandalkan ID dari browser tanpa validasi.
+- **State UI:** tombol, filter, modal, badge, tab, dan spinner berasal dari kombinasi state Livewire/Blade dan status model. Status di UI tidak selalu identik dengan hasil akhir job asinkron.
+- **Backend:** perubahan nyata terjadi pada service, model, job/queue atau provider setelah pemeriksaan izin dan precondition. Jangan menyimpulkan PASS tanpa hasil operasi nyata.
+- **Error handling:** catatan kegagalan, terminal yang tidak siap, data kosong serta state stale wajib dijelaskan apa adanya, tidak disamarkan sebagai sukses.
+
+### Seluruh kode asli — buka file lengkap di GitHub
+
+- **[File utama: `webportal/resources/views/filament/pages/student-history.blade.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-history.blade.php)**
+- **[Buka kode asli lengkap: `webportal/app/Filament/Pages/StudentHistory.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/StudentHistory.php)**
+- **[Buka kode asli lengkap: `webportal/app/Models/LabSession.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Models/LabSession.php)**
+

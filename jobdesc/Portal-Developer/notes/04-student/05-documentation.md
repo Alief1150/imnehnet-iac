@@ -298,3 +298,115 @@ Unggah ke `jobdesc/Portal-Developer/images/04-student/05-documentation/`:
 ![Troubleshooting](../../images/04-student/05-documentation/09-documentation-troubleshooting.png)
 
 **Batasan:** semua screenshot harus sesuai halaman aktual dan menyensor token, IP privat, email pribadi, flag CTF, data akun, serta kredensial. Kehadiran method PHP tidak sama dengan lolos pengujian end-to-end.
+
+
+---
+
+## Lampiran teknis: penelusuran kode asli lengkap (30 November 2026)
+
+**Cakupan:** code walkthrough ini berdasarkan file aktual pada GitHub `main`. Cuplikan adalah potongan autentik dari source, bukan contoh rekaan atau keseluruhan file. Setiap potongan langsung diikuti tautan **kode asli lengkap** beserta line awal. Untuk perubahan terbaru yang baru dipasang lokal di server IAAS-MGMT, cek kesesuaian source sebelum mengklaim deploy/commit.
+
+### 1. Bagian `Panduan Penggunaan Lab`
+
+Panduan Penggunaan Lab adalah halaman pembelajaran, bukan pemicu langsung provisioning.
+
+**Cuplikan kode asli:**
+
+```blade
+<b>MULAI DI SINI</b>
+
+<a href="{{ url('/student/documentation') }}">Panduan Penggunaan Lab</a>
+
+<a href="{{ url('/student/documentation') }}#about">Mengenal IMNEHNET</a>
+
+<b>PANDUAN LAB</b>
+```
+
+**[Buka file kode asli lengkap pada baris terkait](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-documentation.blade.php#L148)**. Untuk validasi dan alur yang berlanjut, baca kode di bawah baris tersebut sampai selesai.
+
+### 2. Bagian `Mulai lab pertama Anda`
+
+Materi Mulai Lab menjelaskan penggunaan Start Lab; metode backend sebenarnya berada pada MyLabs::startLab().
+
+**Cuplikan kode asli:**
+
+```blade
+<div class="imd-note" id="about"><strong>Sebelum memulai</strong><div>Masuk ke akun Anda dan gunakan koneksi internet yang stabil. Lakukan pengujian hanya pada target lab yang disediakan.</div></div>
+
+<section id="first"><h2>Mulai lab pertama Anda</h2>
+
+<ol>
+
+<li><strong>Pilih course di My Labs.</strong><p>Buka My Labs dan pilih course yang tersedia.</p></li>
+```
+
+**[Buka file kode asli lengkap pada baris terkait](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-documentation.blade.php#L180)**. Untuk validasi dan alur yang berlanjut, baca kode di bawah baris tersebut sampai selesai.
+
+### 3. Bagian `Kenali containers Anda`
+
+Bagian containers menjelaskan peran Attacker/Victim; implementasi harus dikonfirmasi dengan LabSession dan environment model.
+
+**Cuplikan kode asli:**
+
+```blade
+</ol></section>
+
+<section id="containers"><h2>Kenali containers Anda</h2><p>Satu lab menggunakan container dengan peran berbeda. Selalu gunakan alamat target dari sesi lab aktif.</p>
+
+<div class="imd-cards"><div><strong>LAB-ATK · Attacker</strong><p>Lingkungan untuk menjalankan pengujian.</p></div><div><strong>LAB-ENV · Victim</strong><p>Target latihan yang boleh diuji sesuai course.</p></div></div></section>
+
+<section id="pentest"><h2>Selesaikan Pentest & kirim flag</h2><p>Kerjakan objective secara berurutan. Gunakan format jawaban sesuai instruksi. Jika jawaban ditolak, periksa kapitalisasi, spasi, dan karakter khusus.</p></section>
+```
+
+**[Buka file kode asli lengkap pada baris terkait](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-documentation.blade.php#L194)**. Untuk validasi dan alur yang berlanjut, baca kode di bawah baris tersebut sampai selesai.
+
+### 4. Bagian `Selesaikan Pentest`
+
+Materi Pentest dan Submit Flag adalah panduan; validasi benar-benar dilakukan server-side oleh GuidedCtf dan LabSessionManager.
+
+**Cuplikan kode asli:**
+
+```blade
+<div class="imd-cards"><div><strong>LAB-ATK · Attacker</strong><p>Lingkungan untuk menjalankan pengujian.</p></div><div><strong>LAB-ENV · Victim</strong><p>Target latihan yang boleh diuji sesuai course.</p></div></div></section>
+
+<section id="pentest"><h2>Selesaikan Pentest & kirim flag</h2><p>Kerjakan objective secara berurutan. Gunakan format jawaban sesuai instruksi. Jika jawaban ditolak, periksa kapitalisasi, spasi, dan karakter khusus.</p></section>
+
+<section id="session"><h2>Kelola sesi lab dengan aman</h2><p><strong>Stop:</strong> hentikan lab yang sedang berjalan. <strong>Reset:</strong> ulangi environment sesuai ketentuan. <strong>Hapus Lab:</strong> menghapus sesi dan data terkait; simpan catatan penting terlebih dahulu.</p></section>
+
+<section id="troubleshooting"><h2>Troubleshooting</h2><p>Jika kuota penuh, periksa sesi aktif di My Labs. Jika terminal tidak terhubung, pastikan lab Running lalu coba kembali. Jika pembuatan lab gagal, catat Lab ID dan pesan error untuk pengelola.</p></section>
+```
+
+**[Buka file kode asli lengkap pada baris terkait](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-documentation.blade.php#L198)**. Untuk validasi dan alur yang berlanjut, baca kode di bawah baris tersebut sampai selesai.
+
+### 5. Bagian `Troubleshooting`
+
+Troubleshooting menampilkan langkah pengguna ketika state provisioning atau terminal bermasalah; ini tidak menggantikan log backend.
+
+**Cuplikan kode asli:**
+
+```blade
+<b>BANTUAN & KEBIJAKAN</b>
+
+<a href="{{ url('/student/documentation') }}#troubleshooting">Troubleshooting</a>
+
+<a href="{{ url('/student/documentation/terms') }}">Ketentuan Penggunaan</a>
+
+</aside>
+```
+
+**[Buka file kode asli lengkap pada baris terkait](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-documentation.blade.php#L164)**. Untuk validasi dan alur yang berlanjut, baca kode di bawah baris tersebut sampai selesai.
+
+### Peta data, state dan efek tindakan
+
+- **Identitas:** data yang diambil atau diubah harus terikat pada user/sesi yang telah diautentikasi; UI tidak boleh mengandalkan ID dari browser tanpa validasi.
+- **State UI:** tombol, filter, modal, badge, tab, dan spinner berasal dari kombinasi state Livewire/Blade dan status model. Status di UI tidak selalu identik dengan hasil akhir job asinkron.
+- **Backend:** perubahan nyata terjadi pada service, model, job/queue atau provider setelah pemeriksaan izin dan precondition. Jangan menyimpulkan PASS tanpa hasil operasi nyata.
+- **Error handling:** catatan kegagalan, terminal yang tidak siap, data kosong serta state stale wajib dijelaskan apa adanya, tidak disamarkan sebagai sukses.
+
+### Seluruh kode asli — buka file lengkap di GitHub
+
+- **[File utama: `webportal/resources/views/filament/pages/student-documentation.blade.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-documentation.blade.php)**
+- **[Buka kode asli lengkap: `webportal/app/Filament/Pages/StudentDocumentation.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/StudentDocumentation.php)**
+- **[Buka kode asli lengkap: `webportal/app/Filament/Pages/MyLabs.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/MyLabs.php)**
+- **[Buka kode asli lengkap: `webportal/app/Filament/Pages/GuidedCtf.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/GuidedCtf.php)**
+

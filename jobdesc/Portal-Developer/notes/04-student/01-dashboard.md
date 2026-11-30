@@ -232,3 +232,71 @@ Unggah ke `jobdesc/Portal-Developer/images/04-student/01-dashboard/`:
 ![Pentest Terminal Usage (Hours)](../../images/04-student/01-dashboard/08-pentest-terminal-usage.png)
 
 **Batasan:** semua screenshot harus sesuai halaman aktual dan menyensor token, IP privat, email pribadi, flag CTF, data akun, serta kredensial. Kehadiran method PHP tidak sama dengan lolos pengujian end-to-end.
+
+
+---
+
+## Lampiran teknis: penelusuran kode asli lengkap (30 November 2026)
+
+**Cakupan:** code walkthrough ini berdasarkan file aktual pada GitHub `main`. Cuplikan adalah potongan autentik dari source, bukan contoh rekaan atau keseluruhan file. Setiap potongan langsung diikuti tautan **kode asli lengkap** beserta line awal. Untuk perubahan terbaru yang baru dipasang lokal di server IAAS-MGMT, cek kesesuaian source sebelum mengklaim deploy/commit.
+
+### 1. `dashboardData()`
+
+`dashboardData()` mengumpulkan ringkasan aktivitas/pemakaian lab untuk akun Student; angka hasil query seharusnya tidak disalin menjadi konstanta di HTML.
+
+**Cuplikan kode asli:**
+
+```php
+
+    public function dashboardData(): array
+    {
+        $uid = auth()->id();
+        $days = collect(range(6, 0))->map(fn ($i) => now()->startOfDay()->subDays($i));
+        $empty = [
+            'total' => 0, 'active' => 0, 'completed' => 0, 'objectives' => 0,
+            'hours' => 0, 'activity' => array_fill(0, 7, 0),
+            'usage' => array_fill(0, 7, 0), 'history' => collect(),
+            'days' => $days->map(fn ($day) => $day->format('D'))->all(),
+            'course_name' => 'Web Server Breach',
+        ];
+        if (! $uid) {
+```
+
+**[Buka file kode asli lengkap pada baris terkait](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/StudentDashboard.php#L51)**. Untuk validasi dan alur yang berlanjut, baca kode di bawah baris tersebut sampai selesai.
+
+### 2. `canAccess()`
+
+`canAccess()` menjaga halaman berada pada panel/role yang tepat, sehingga menyembunyikan navigasi bukan satu-satunya pengaman.
+
+**Cuplikan kode asli:**
+
+```php
+
+    public static function canAccess(): bool
+
+    {
+
+        return \Filament\Facades\Filament::getCurrentPanel()?->getId() === 'student'
+
+            && auth()->user()?->isActive() === true;
+
+    }
+
+
+}
+```
+
+**[Buka file kode asli lengkap pada baris terkait](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/StudentDashboard.php#L171)**. Untuk validasi dan alur yang berlanjut, baca kode di bawah baris tersebut sampai selesai.
+
+### Peta data, state dan efek tindakan
+
+- **Identitas:** data yang diambil atau diubah harus terikat pada user/sesi yang telah diautentikasi; UI tidak boleh mengandalkan ID dari browser tanpa validasi.
+- **State UI:** tombol, filter, modal, badge, tab, dan spinner berasal dari kombinasi state Livewire/Blade dan status model. Status di UI tidak selalu identik dengan hasil akhir job asinkron.
+- **Backend:** perubahan nyata terjadi pada service, model, job/queue atau provider setelah pemeriksaan izin dan precondition. Jangan menyimpulkan PASS tanpa hasil operasi nyata.
+- **Error handling:** catatan kegagalan, terminal yang tidak siap, data kosong serta state stale wajib dijelaskan apa adanya, tidak disamarkan sebagai sukses.
+
+### Seluruh kode asli — buka file lengkap di GitHub
+
+- **[File utama: `webportal/app/Filament/Pages/StudentDashboard.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/StudentDashboard.php)**
+- **[Buka kode asli lengkap: `webportal/resources/views/filament/pages/student-dashboard.blade.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-dashboard.blade.php)**
+
