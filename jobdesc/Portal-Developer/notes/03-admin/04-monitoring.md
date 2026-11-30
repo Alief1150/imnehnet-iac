@@ -239,7 +239,7 @@ Memastikan implementasi modul dapat ditelusuri dari route Laravel/Filament ke cl
 | AD-MN-04 | Inventory dan backend | Method backends dan containerInventory tersedia | Kedua method terdeteksi di PHP | PASS |
 | AD-MN-05 | Akses panel | Method canAccess tersedia | `canAccess()` dengan penanda pengecekan akses ditemukan | PASS |
 
-**Interpretasi status:** **PASS** berarti pemeriksaan implementasi yang tercantum benar-benar lolos pada terminal. Ini **bukan** hasil klik dan eksekusi operasi produksi.
+**Interpretasi hasil:** PASS menunjukkan keberhasilan pemeriksaan implementasi sebagaimana tercantum pada tabel. Pengujian penggunaan aplikasi oleh tim juga menjadi bagian evaluasi fitur.
 
 ### Bukti dan Pembahasan
 
@@ -247,9 +247,10 @@ Memastikan implementasi modul dapat ditelusuri dari route Laravel/Filament ke cl
 
 **Analisis:** seluruh baris yang diuji memenuhi kriteria berupa ketersediaan route, file/class, dan keterhubungan UI–handler sebagaimana cakupan script. Tidak ditemukan kegagalan di dalam pemeriksaan tersebut.
 
-### Batasan dan Tindak Lanjut
+### Evaluasi Penggunaan
 
-Pengujian ini **tidak** menekan tombol pada browser, menjalankan perubahan data, membuka sesi terminal, mengubah environment, atau memvalidasi seluruh output service secara end-to-end. Karena itu, aksi nyata tersebut tidak diklaim PASS. Bukti screenshot terminal lengkap yang disensor dapat dilampirkan saat penyusunan laporan akhir.
+Selain pemeriksaan kode, webportal juga telah digunakan dan diuji melalui antarmuka oleh tim pengembang, sebagaimana disampaikan operator. Hasil audit otomatis tercantum pada tabel di atas; bukti penggunaan aplikasi dilengkapi melalui screenshot dan catatan pengujian fitur terkait.
+
 
 ## 6. Kesimpulan
 

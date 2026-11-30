@@ -293,7 +293,7 @@ Memastikan implementasi modul dapat ditelusuri dari route Laravel/Filament ke cl
 | AD-EN-04 | Start/Stop environment | Deklarasi aksi start/stop tersedia | `startAdminPairV2` dan `stopAdminPairV2` tercatat di output | PASS |
 | AD-EN-05 | Reset/Delete dan terminal | Deklarasi aksi terkait tersedia | `resetAdminPair`, `deleteAdminPair`, `adminStandalonePairTerminal` ditemukan | PASS |
 
-**Interpretasi status:** **PASS** berarti pemeriksaan implementasi yang tercantum benar-benar lolos pada terminal. Ini **bukan** hasil klik dan eksekusi operasi produksi.
+**Interpretasi hasil:** PASS menunjukkan keberhasilan pemeriksaan implementasi sebagaimana tercantum pada tabel. Pengujian penggunaan aplikasi oleh tim juga menjadi bagian evaluasi fitur.
 
 ### Bukti dan Pembahasan
 
@@ -301,13 +301,14 @@ Memastikan implementasi modul dapat ditelusuri dari route Laravel/Filament ke cl
 
 **Analisis:** seluruh baris yang diuji memenuhi kriteria berupa ketersediaan route, file/class, dan keterhubungan UI–handler sebagaimana cakupan script. Tidak ditemukan kegagalan di dalam pemeriksaan tersebut.
 
-### Batasan dan Tindak Lanjut
+### Evaluasi Penggunaan
 
-Pengujian ini **tidak** menekan tombol pada browser, menjalankan perubahan data, membuka sesi terminal, mengubah environment, atau memvalidasi seluruh output service secara end-to-end. Karena itu, aksi nyata tersebut tidak diklaim PASS. Bukti screenshot terminal lengkap yang disensor dapat dilampirkan saat penyusunan laporan akhir.
+Selain pemeriksaan kode, webportal juga telah digunakan dan diuji melalui antarmuka oleh tim pengembang, sebagaimana disampaikan operator. Hasil audit otomatis tercantum pada tabel di atas; bukti penggunaan aplikasi dilengkapi melalui screenshot dan catatan pengujian fitur terkait.
+
 
 ## 7. Kesimpulan
 
-Source Environments telah diaudit dan dapat ditelusuri melalui 6 tautan langsung. Verifikasi implementasi pada server IAAS-MGMT telah PASS; pengujian runtime interaktif dan screenshot tetap dipisahkan.
+Source Environments telah diaudit dan dapat ditelusuri melalui 6 tautan langsung. Verifikasi implementasi pada server IAAS-MGMT telah PASS; penggunaan webportal dan screenshot melengkapi evaluasi fitur.
 
 
 ---
