@@ -15,7 +15,7 @@ Tahap ini mencakup akses awal Webportal IMNEHNET, antarmuka login untuk Student 
 
 Perlu dibedakan: **Blade menampilkan elemen dan memanggil aksi**, sementara **class PHP, autentikasi Filament, middleware, dan model pengguna menentukan apa yang benar-benar terjadi**. Oleh sebab itu, penjelasan tombol *Sign in* tidak cukup apabila hanya mencantumkan file `.blade.php`.
 
-## 2. Pemetaan Source dan Tanggung Jawab
+## 2. Peta Fitur Login, Register dan Komponen Backend/Frontend
 
 | Komponen | File source | Fungsi |
 |---|---|---|
@@ -37,6 +37,8 @@ Perlu dibedakan: **Blade menampilkan elemen dan memanggil aksi**, sementara **cl
 ## 3. Akses Awal dan Navigasi Login
 
 ### 3.1 Route awal
+
+<sub>Sumber: [`web.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/routes/web.php) · buka kode asli lengkap</sub>
 
 Pada source, halaman root **bukan landing page publik tersendiri**. Pengunjung diarahkan ke login Student. Karena itu, istilah *frontpage* pada tahap ini merujuk ke **halaman masuk/authentication gateway**.
 
@@ -62,7 +64,7 @@ Route::view('/login/regist', 'imnehnet.auth.register')
     ->name('register');
 ```
 
-**Kode asli:** [routes/web.php](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/routes/web.php) — bagian route `/`, `/login`, dan `/login/regist`.
+<sub>Kode asli:</sub> [routes/web.php](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/routes/web.php) — bagian route `/`, `/login`, dan `/login/regist`.
 
 | URL | Tujuan berdasarkan konfigurasi |
 |---|---|
@@ -77,6 +79,8 @@ Route::view('/login/regist', 'imnehnet.auth.register')
 *Gambar 1. Tampilan awal Webportal ketika pengguna mengakses alamat root. Ambil screenshot aktual dan pastikan URL/hasil redirect sesuai deployment.*
 
 ### 3.2 Peran panel Filament
+
+<sub>Sumber: [`AdminPanelProvider.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Providers/Filament/AdminPanelProvider.php) · buka kode asli lengkap</sub>
 
 ```php
 // Contoh ringkas deklarasi dari dua PanelProvider; kode berikut
@@ -93,7 +97,7 @@ Route::view('/login/regist', 'imnehnet.auth.register')
 ->login(Login::class);  // Sama-sama menggunakan class login kustom.
 ```
 
-**Kode asli (dua file):** [AdminPanelProvider.php](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Providers/Filament/AdminPanelProvider.php) dan [StudentPanelProvider.php](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Providers/Filament/StudentPanelProvider.php). Cuplikan di atas menggabungkan deklarasi dari kedua file.
+<sub>Kode asli:</sub> [AdminPanelProvider.php](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Providers/Filament/AdminPanelProvider.php) dan [StudentPanelProvider.php](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Providers/Filament/StudentPanelProvider.php). Cuplikan di atas menggabungkan deklarasi dari kedua file.
 
 Kedua panel memakai handler login yang sama, tetapi alamat, otorisasi, dan fitur setelah autentikasi berbeda. **Klik tab Student/Admin mengubah alamat halaman login, bukan langsung mengubah role sebuah akun.**
 
@@ -102,6 +106,8 @@ Kedua panel memakai handler login yang sama, tetapi alamat, otorisasi, dan fitur
 Source utamanya adalah `resources/views/imnehnet/auth/login.blade.php`. Class `App\Filament\Auth\Pages\Login` mengatur properti `$view = 'imnehnet.auth.login'`, sedangkan autentikasi dasarnya diwarisi dari `Filament\Auth\Pages\Login`.
 
 ### 4.1 Elemen branding, judul, dan tab role
+
+<sub>Sumber: [`login.blade.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/imnehnet/auth/login.blade.php) · buka kode asli lengkap</sub>
 
 ```blade
 {{-- @include memuat logo/branding dari komponen Blade terpisah. --}}
@@ -126,7 +132,7 @@ Source utamanya adalah `resources/views/imnehnet/auth/login.blade.php`. Class `A
 </nav>
 ```
 
-**Kode asli:** [login.blade.php](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/imnehnet/auth/login.blade.php) — branding dan tab login.
+<sub>Kode asli:</sub> [login.blade.php](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/imnehnet/auth/login.blade.php) — branding dan tab login.
 
 **Penjelasan variabel dan fungsi:**
 
@@ -150,6 +156,8 @@ Pada source lengkap, tab juga memuat ikon Lucide dan atribut `aria-current` untu
 *Gambar 3. Tampilan form Sign in pada tab Login as Admin.*
 
 ### 4.2 Mengapa ada tombol Sign in dan bagaimana logikanya?
+
+<sub>Sumber: [`login.blade.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/imnehnet/auth/login.blade.php) · buka kode asli lengkap</sub>
 
 Tombol **Sign in** adalah aksi untuk mengirim data kredensial pengguna yang diinput melalui **form Filament**. Tombol ini bukan sekadar perpindahan halaman; aksi autentikasi dipanggil melalui Livewire.
 
@@ -181,7 +189,7 @@ Tombol **Sign in** adalah aksi untuk mengirim data kredensial pengguna yang diin
 </form>
 ```
 
-**Kode asli:** [login.blade.php](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/imnehnet/auth/login.blade.php) — form dan tombol Sign in. **Handler autentikasi:** [Login.php](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Auth/Pages/Login.php) (mewarisi method `authenticate` dari Filament).
+<sub>Kode asli:</sub> [login.blade.php](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/imnehnet/auth/login.blade.php) — form dan tombol Sign in. **Handler autentikasi:** [Login.php](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Auth/Pages/Login.php) (mewarisi method `authenticate` dari Filament).
 
 Alur yang didukung source:
 
@@ -195,6 +203,8 @@ Alur yang didukung source:
 **Mengapa tidak membuat handler password sendiri di Blade?** Karena Filament menangani alur autentikasi, session, dan validasi login pada lapisan yang sesuai. Template Blade bertanggung jawab mempresentasikan form dan menghubungkan event UI ke handler tersebut.
 
 ### 4.3 Link pendaftaran dan kondisi tampilnya
+
+<sub>Sumber: [`login.blade.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/imnehnet/auth/login.blade.php) · buka kode asli lengkap</sub>
 
 ```blade
 {{-- Link registrasi hanya ditampilkan pada halaman login Student,
@@ -212,11 +222,13 @@ Alur yang didukung source:
 @endif
 ```
 
-**Kode asli:** [login.blade.php](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/imnehnet/auth/login.blade.php) — kondisi tampilnya tautan registrasi.
+<sub>Kode asli:</sub> [login.blade.php](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/imnehnet/auth/login.blade.php) — kondisi tampilnya tautan registrasi.
 
 `@if` adalah percabangan Blade. `Route::has('register')` mengecek keberadaan definisi route, **bukan** memastikan file view target bisa dirender. Link registrasi tidak ditampilkan di login Admin karena self-registration memang hanya dirancang untuk akun Student.
 
 ### 4.4 Elemen visual pelengkap
+
+<sub>Sumber: [`login.blade.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/imnehnet/auth/login.blade.php) · buka kode asli lengkap</sub>
 
 Login menggunakan branding `components.imnehnet-auth-brand`, teks pengantar, area poster/carousel `components.imnehnet-login-carousel`, serta tombol pergantian mode terang/gelap. Source menautkan `login-v5.css`, file JS carousel, theme-safe, dan poster; animasi/visual interaktif juga melibatkan `@vite('resources/js/imnehnet-login-ascii.jsx')`.
 
@@ -239,6 +251,8 @@ Cuplikan terakhir merupakan **ilustrasi integrasi komponen**, bukan satu blok pe
 ## 5. Implementasi Registrasi Student
 
 ### 5.1 Koneksi form Blade dengan class Livewire
+
+<sub>Sumber: [`register-student.blade.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/livewire/register-student.blade.php) · buka kode asli lengkap</sub>
 
 Form berada pada `resources/views/livewire/register-student.blade.php`, sedangkan pemrosesan dilakukan oleh `app/Livewire/RegisterStudent.php`.
 
@@ -272,7 +286,7 @@ Form berada pada `resources/views/livewire/register-student.blade.php`, sedangka
 </form>
 ```
 
-**Kode asli:** [register-student.blade.php](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/livewire/register-student.blade.php) — input dan tombol Create account. **Logika pemrosesan:** [RegisterStudent.php](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Livewire/RegisterStudent.php).
+<sub>Kode asli:</sub> [register-student.blade.php](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/livewire/register-student.blade.php) — input dan tombol Create account. **Logika pemrosesan:** [RegisterStudent.php](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Livewire/RegisterStudent.php).
 
 **Catatan:** ini cuplikan ringkas yang mempertahankan hubungan antar-API; markup asli memiliki class CSS, label aksesibilitas, dan indikator password yang lebih lengkap.
 
@@ -284,6 +298,8 @@ Form berada pada `resources/views/livewire/register-student.blade.php`, sedangka
 | `$password_confirmation` | Input Confirm password | Dipakai aturan `confirmed` untuk mencocokkan password |
 
 ### 5.2 Checklist password dan Alpine.js
+
+<sub>Sumber: [`register-student.blade.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/livewire/register-student.blade.php) · buka kode asli lengkap</sub>
 
 Pada source, form password memiliki:
 
@@ -302,11 +318,13 @@ Pada source, form password memiliki:
 </div>
 ```
 
-**Kode asli:** [register-student.blade.php](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/livewire/register-student.blade.php) — state Alpine.js dan tombol tampil/sembunyikan password. Contoh di atas dipersingkat.
+<sub>Kode asli:</sub> [register-student.blade.php](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/livewire/register-student.blade.php) — state Alpine.js dan tombol tampil/sembunyikan password. Contoh di atas dipersingkat.
 
 Checklist visual mengevaluasi panjang minimal delapan karakter, huruf kapital, angka, dan simbol. **Alpine.js hanya memberikan umpan balik instan di browser**, sedangkan validasi yang berwenang tetap dijalankan di PHP. Mengubah JavaScript tidak boleh dianggap cukup untuk melewati validasi backend.
 
-### 5.3 Proses register() di backend
+### 5.3 Registrasi Student — Validasi, Penyimpanan dan Redirect
+
+<sub>Sumber: [`RegisterStudent.php`](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Livewire/RegisterStudent.php) · buka kode asli lengkap</sub>
 
 Cuplikan alur berikut menyederhanakan method `register()` asli, dengan komentar edukatif dan tanpa menggantikan algoritme implementasi lengkap.
 
@@ -368,7 +386,7 @@ public function register(ActivityLogService $activity): void
 }
 ```
 
-**Kode asli:** [RegisterStudent.php](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Livewire/RegisterStudent.php) — method `register()` lengkap. Cuplikan di atas adalah penyederhanaan untuk penjelasan, **bukan source siap tempel**.
+<sub>Kode asli:</sub> [RegisterStudent.php](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Livewire/RegisterStudent.php) — method `register()` lengkap. Cuplikan di atas adalah penyederhanaan untuk penjelasan, **bukan source siap tempel**.
 
 **Penting:** blok di atas adalah **pseudocode PHP berkomentar untuk pembelajaran**, bukan function siap ditempel. Pemanggilan `$activity->record(/* ... */)` sengaja dipersingkat agar tidak menduplikasi seluruh method asli. Periksa source tertaut jika membutuhkan implementasi persis.
 
@@ -412,7 +430,7 @@ public function canAccessPanel(Panel $panel): bool
 }
 ```
 
-**Kode asli:** [User.php](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Models/User.php) — method `canAccessPanel()`.
+<sub>Kode asli:</sub> [User.php](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Models/User.php) — method `canAccessPanel()`.
 
 Class `App\Filament\Auth\Pages\Login` mengembalikan `true` pada `isUserAllowedToAccessPanel()` untuk memungkinkan kredensial valid diproses meskipun pengguna membuka alamat login panel yang berbeda. **Ini bukan berarti semua user bebas mengakses semua halaman.** Sesudah autentikasi, `RedirectToOwnPanel` mengecek `canAccessPanel()` untuk mengirim user ke panel yang diperbolehkan; pengamanan resource dan tindakan sensitif tetap harus dijalankan di backend.
 
@@ -436,7 +454,7 @@ if ($user !== null
 return parent::handle($request, $next);
 ```
 
-**Kode asli:** [RedirectToOwnPanel.php](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Http/Middleware/RedirectToOwnPanel.php) — method `handle()`.
+<sub>Kode asli:</sub> [RedirectToOwnPanel.php](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Http/Middleware/RedirectToOwnPanel.php) — method `handle()`.
 
 **Catatan audit untuk role Lecturer:** Model mengizinkan Lecturer pada panel Admin, tetapi middleware memilih tujuan redirect berdasarkan `isAdmin()` saja. Dengan demikian, Lecturer yang mencoba login melalui panel Student perlu diuji: kode tujuan default memilih Student, yang justru ditolak oleh `canAccessPanel()`. Dokumentasi ini tidak mengklaim redirect lintas panel bagi Lecturer sudah benar.
 

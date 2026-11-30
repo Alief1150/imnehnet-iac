@@ -46,7 +46,7 @@ Dokumentasi ini **khusus komponen Webportal**: PHP, Composer, Laravel, Filament,
 
 **Catatan versi:** angka `^` pada `composer.json` menyatakan rentang versi dependency, bukan versi pasti yang terpasang. Audit 26 September 2026 mencatat **Laravel 13.33.0** dan **Filament 5.8.4** pada saat itu. Runtime Node pernah tercatat pada versi 22 ketika audit lama dilakukan; konfigurasi frontend saat ini mensyaratkan **Node.js >=24** dan script build menggunakan Node 24. Versi aktual ditentukan dari hasil pemeriksaan terbaru.
 
-## 3. Persiapan Backend: PHP dan Composer
+## 3. Runtime Backend: PHP, Ekstensi dan Composer
 
 ### 3.1 PHP dan ekstensi pendukung
 
@@ -91,7 +91,7 @@ composer validate --no-check-publish
 
 *Gambar 2. Composer tersedia dan dapat membaca konfigurasi dependency aplikasi.*
 
-## 4. Persiapan Framework Laravel
+## 4. Framework Laravel: Struktur dan Dependency Aplikasi
 
 ### 4.1 Direktori dan struktur project
 
@@ -140,7 +140,7 @@ Perintah tersebut merupakan referensi reproduksi, **bukan langkah verifikasi** d
 
 Konfigurasi aplikasi Laravel disimpan pada environment lokal (`.env`), sedangkan template variabel dasar terdapat di [`.env.example`](../../../webportal/.env.example). File `.env` produksi, application key, dan credential database tidak boleh dipublikasikan.
 
-## 5. Persiapan Filament
+## 5. Panel Admin dan Student dengan Filament
 
 Filament merupakan framework UI di atas Laravel yang digunakan untuk mengembangkan panel administrasi. Dependency-nya dideklarasikan pada [`composer.json`](../../../webportal/composer.json).
 
@@ -163,7 +163,7 @@ Di tahap ini, Filament dibahas sebatas **persiapan framework dan registrasi pane
 
 *Gambar 4. Verifikasi dependency Filament pada aplikasi Webportal IMNEHNET.*
 
-## 6. Persiapan MySQL dan Database Laravel
+## 6. Database Aplikasi: MySQL, Konfigurasi dan Migration
 
 ### 6.1 Database aplikasi
 
@@ -212,7 +212,7 @@ php artisan migrate:status --no-interaction
 
 Penggunaan Laravel Migration memudahkan pelacakan perubahan skema database. Perintah pemeriksaan di atas tidak sama dengan menjalankan migrasi. Perintah `migrate`, `migrate:fresh`, dan `db:wipe` **tidak dilakukan untuk pengumpulan bukti**.
 
-## 7. Persiapan Frontend: Node.js, npm, Vite, dan Tailwind CSS
+## 7. Frontend: Node.js, npm, Vite dan Tailwind CSS
 
 ### 7.1 Node.js dan npm
 
@@ -260,7 +260,7 @@ test -f public/build/manifest.json && echo 'Vite build manifest: tersedia'
 
 *Gambar 8. Toolchain frontend dan bukti keberadaan hasil build Vite.*
 
-## 8. Persiapan Apache dan PHP-FPM
+## 8. Web Server: Apache dan PHP-FPM
 
 Apache digunakan sebagai web server, sedangkan PHP-FPM menjadi komponen pemrosesan PHP. Konfigurasi deployment aplikasi disediakan dalam [`webportal/deploy/`](../../../webportal/deploy/) dan mengarahkan akses melalui direktori publik Laravel.
 
@@ -286,7 +286,7 @@ Kode HTTP yang diperoleh perlu dicatat sesuai kondisi aktual. Audit awal menunju
 
 *Gambar 9. Pemeriksaan web server Apache dan layanan PHP-FPM.*
 
-## 9. Persiapan Laravel Queue
+## 9. Worker Queue untuk Provisioning Asinkron
 
 Webportal menggunakan **database queue** sebagai mekanisme pemrosesan pekerjaan yang berlangsung di background. Konfigurasi berada pada [`config/queue.php`](../../../webportal/config/queue.php), dan source menyediakan script worker/supervisor di direktori [`scripts/`](../../../webportal/scripts/).
 
@@ -302,7 +302,7 @@ pgrep -af '[q]ueue:work|[q]ueue-supervisor' || true
 
 *Gambar 10. Pemeriksaan proses Laravel Queue Worker pada lingkungan Webportal.*
 
-## 10. Akses Webportal dan Kaitan Cloudflare
+## 10. Akses HTTPS dan Proteksi Cloudflare
 
 Cloudflare perlu dibedakan berdasarkan **layanan yang benar-benar digunakan**:
 
