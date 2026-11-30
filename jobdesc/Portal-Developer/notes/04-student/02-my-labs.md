@@ -208,3 +208,38 @@ Dokumen mengacu langsung ke implementasi pada commit final, dengan pemisahan tan
 
 - [PHP — app/Filament/Pages/MyLabs.php](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/MyLabs.php)
 - [Blade — resources/views/filament/pages/my-labs.blade.php](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/my-labs.blade.php)
+
+## 7. Pembaruan fitur — 30 November 2026
+
+### 7.1 Antrean provisioning Student
+
+Pada source terbaru, Student memilih **Start Lab**, lalu permintaan disimpan sebagai `LabSession` status `CREATING`. Proses enqueue memiliki lock singkat untuk menjaga urutan permintaan; job `ProvisionLabSession` menangani provisioning sesudahnya. Pada status `CREATING`, My Labs menampilkan **Provisioning Queue / You are in the queue**.
+
+Antarmuka waiting room menampilkan **Queue Position**, jumlah **Labs Provisioning**, jumlah **Requests Ahead of You**, dan nomor `LabSession`. Posisi dihitung dari jumlah sesi `CREATING` dengan ID lebih kecil ditambah satu; ini indikator urutan database, **bukan prediksi waktu tunggu**. Halaman My Labs menggunakan `wire:poll.5s` untuk memperbarui tampilan, dan permintaan tidak hilang hanya karena halaman ditutup.
+
+Ketika worker mulai memproses, status beralih melalui tahap provisioning/configuring. Mahasiswa dapat mengakses lab ketika kedua environment siap dan sesi mencapai `READY`.
+
+Referensi: [MyLabs.php](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/MyLabs.php), [Waiting Room Blade](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/partials/imnehnet-queue-waiting-room.blade.php), [my-labs.blade.php](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/my-labs.blade.php).
+
+### 7.2 Pemberian lab oleh Admin
+
+Administrator dapat membuat lab untuk Student dari **Admin → Environments → Create Lab → For Student**. Service `AdminStudentLabProvisioner` memverifikasi Admin aktif, Student aktif dan belum memiliki lab, lalu menggunakan mekanisme alokasi sesi dan queue yang sama. Lab tetap menjadi milik Student terpilih, bukan otomatis menjadi milik Admin.
+
+### 7.3 Sinkronisasi Start/Stop dan Reset
+
+Power control Student dan Admin merupakan dua jalur job yang berkoordinasi melalui lifecycle lock. Source lokal IAAS-MGMT pada 29 November telah dipatch untuk memperbarui status environment saat Student Stop/Resume dan status session saat Admin Start/Stop; reload worker teramati berhasil. **Patch lokal tersebut belum termasuk commit GitHub main**, sehingga addendum ini membedakan implementasi repository dari bukti runtime server.
+
+Reset Student Pair memulihkan scenario dan objective, bukan factory reset filesystem Attacker/Victim. Pengujian operator pada Session #125 mencapai `READY`, `0/6` objective, kedua container `RUNNING`. Notifikasi “Lab Sedang Direset oleh Admin” sudah terpasang di Blade lokal dan kompilasi berhasil, tetapi kemunculan banner saat proses reset berlangsung belum diverifikasi melalui screenshot.
+
+### 7.4 Screenshot tambahan Student
+
+Unggah ke `images/04-student/02-my-labs/` menggunakan nama berikut, di samping empat screenshot lama:
+
+- `05-create-lab-start.png` — Start Lab dan state awal permintaan
+- `06-provisioning-queue.png` — posisi antrean dan jumlah request di depan
+- `07-lab-provisioning-progress.png` — status provisioning/configuring
+- `08-student-pair-ready.png` — Attacker/Victim siap digunakan
+- `09-stop-resume-controls.png` — kontrol Stop dan Resume
+- `10-admin-reset-notification.png` — banner reset dari Admin **hanya jika sempat terlihat saat pengujian**
+
+Jangan melakukan Reset hanya untuk menghasilkan screenshot jika lab sedang dipakai mahasiswa.

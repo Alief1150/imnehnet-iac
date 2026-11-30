@@ -216,3 +216,46 @@ Source Environments telah diaudit dan dapat ditelusuri melalui 6 tautan langsung
 
 
 ---
+
+## 8. Pembaruan fitur — 30 November 2026
+
+Bagian ini memperbarui dokumentasi audit 23 November tanpa mengubah bukti pengujian historis.
+
+### 8.1 Create Lab untuk Admin dan Student
+
+Pada halaman **Admin → Environments**, action **Create Lab** didefinisikan di `ListEnvironments::getHeaderActions()` dan menawarkan dua tipe:
+
+| Tipe | Input utama | Backend | Hasil yang diharapkan |
+|---|---|---|---|
+| **For Admin** | `Pair Name` (format nama tervalidasi) | `AdminEnvironmentPairCreator::create()` | Admin Pair dijadwalkan untuk provisioning |
+| **For Student** | `Student Account` | `AdminStudentLabProvisioner::create()` | `LabSession` milik student dibuat dan `ProvisionLabSession` masuk queue |
+
+Form memperlihatkan resource Attacker di LAB-ATK dan Victim di LAB-ENV sebagai informasi read-only. Pilihan mahasiswa dibatasi ke akun **Student aktif** yang belum mempunyai lab atau environment teralokasi. Aksi create tidak berarti container langsung siap; status aktual harus diverifikasi pada worker, session, kedua environment, dan Incus.
+
+Referensi: [ListEnvironments.php](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Environments/Pages/ListEnvironments.php), [AdminStudentLabProvisioner.php](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Services/GuidedCtf/AdminStudentLabProvisioner.php).
+
+### 8.2 Urutan tabel dan operasi Student Pair
+
+Tabel Environments membedakan **Admin Pair**, **Student Pair**, dan environment independen; urutan tampilannya memprioritaskan Admin Pair, lalu Student yang masih provisioning, kemudian record lain berdasarkan waktu. Status lifecycle dan status runtime merupakan dua kolom yang berbeda.
+
+Pada Student Pair, action **Start/Stop** dimaksudkan bekerja pada **kedua container Attacker dan Victim** dari satu sesi, dengan pemeriksaan kepemilikan dan keanggotaan pasangan. Pembaruan source repository pada 29 November sudah mengizinkan status `COMPLETED` untuk operasi power. Verifikasi sinkronisasi `LabSession` dan `LabEnvironment` setelah operasi tetap menjadi bagian pengujian runtime.
+
+Referensi: [EnvironmentsTable.php](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Environments/Tables/EnvironmentsTable.php), [EnvironmentActions.php](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Environments/Tables/EnvironmentActions.php).
+
+### 8.3 Reset dari Admin: perilaku sebenarnya
+
+Reset Student Pair dipilih melalui record **Attacker** dan diarahkan ke `ResetLabSession` milik Student terkait. Berdasarkan source job, operasi ini menginisialisasi ulang evidence Attacker, menerapkan ulang skenario Victim, dan mengatur progres objective ke awal. **Ini bukan full rebuild/factory reset kedua container.** Reset memerlukan kondisi runtime dan firewall yang siap; jangan menyatakan operasi berhasil hanya karena job berstatus DONE tanpa memeriksa hasil sesi dan skenario.
+
+Pada server IAAS-MGMT, operator melaporkan pengujian Session #125 / Student #67 pada 29 November: `READY`, progres `0/6`, kedua container `RUNNING`, job Reset #912 `DONE` (~15 detik). Bukti tersebut khusus satu sesi, bukan pengujian seluruh Student Pair. Patch lokal notifikasi reset Admin telah dipasang dan berhasil dikompilasi Blade, tetapi **belum tersinkron ke source GitHub main** pada saat addendum ini disusun. Jangan mengutip baris kode patch lokal sebagai bagian dari repository.
+
+### 8.4 Screenshot tambahan untuk versi baru
+
+Simpan screenshot baru di folder yang sama, tanpa mengganti keempat tautan gambar lama:
+
+- `05-create-lab-modal.png` — modal pilihan **For Admin / For Student**
+- `06-create-admin-pair.png` — form Admin Pair dengan Pair Name
+- `07-create-student-lab.png` — pilihan Student aktif dan spesifikasi Attacker/Victim
+- `08-student-pair-runtime-actions.png` — baris pair dan aksi Start/Stop/Reset
+- `09-admin-reset-confirmation.png` — konfirmasi Reset Student Pair dan penjelasan pemulihan skenario
+
+Setiap gambar harus berasal dari tampilan nyata; sensor email mahasiswa, alamat sensitif, token, IP internal jika diperlukan, serta informasi pribadi.
