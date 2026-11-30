@@ -13,4 +13,4 @@ Progres bukti gambar di repository: screenshot Admin Dashboard, Terminal, dan In
 **Catatan:** perubahan README/dokumentasi tidak memindahkan atau mengubah nama gambar yang belum diterima dari File Manager. Rename fisik dilakukan setelah gambar aslinya tersedia.
 
 
-**Manifest lengkap setelah audit UI:** [119 screenshot, Admin + Student](SCREENSHOT-NAMING-COMPLETE-2026-11-30.md).
+**Manifest lengkap setelah audit UI:** [118 screenshot, Admin + Student](SCREENSHOT-NAMING-COMPLETE-2026-11-30.md).

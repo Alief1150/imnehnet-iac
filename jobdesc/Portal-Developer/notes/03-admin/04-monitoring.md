@@ -260,7 +260,7 @@ Simpan pada `jobdesc/Portal-Developer/images/03-admin/04-monitoring/`. Nama di b
 
 ![ Ringkasan halaman Monitoring ](../../images/03-admin/04-monitoring/01-monitoring-overview.png)
 
-**2. Physical Host: CPU/RAM/Storage, uptime dan storage/swap health** — `02-physical-host.png`
+**2. Physical Host: CPU/RAM/Storage, uptime serta Physical Storage & Swap Health (gabung satu screenshot)** — `02-physical-host.png`
 
 ![ Physical Host: CPU/RAM/Storage, uptime dan storage/swap health ](../../images/03-admin/04-monitoring/02-physical-host.png)
 
@@ -283,10 +283,6 @@ Simpan pada `jobdesc/Portal-Developer/images/03-admin/04-monitoring/`. Nama di b
 **7. Live Data Integrity: timestamp, freshness, validitas telemetri** — `07-live-data-integrity.png`
 
 ![ Live Data Integrity: timestamp, freshness, validitas telemetri ](../../images/03-admin/04-monitoring/07-live-data-integrity.png)
-
-**8. Detail Physical Storage & Swap Health** — `08-physical-storage-swap.png`
-
-![ Detail Physical Storage & Swap Health ](../../images/03-admin/04-monitoring/08-physical-storage-swap.png)
 
 **Batasan:** Screenshot wajib berasal dari UI asli yang sesuai, bukan rekayasa; sensor data sensitif. Ketersediaan handler/source tidak otomatis membuktikan eksekusi end-to-end.
 
@@ -319,7 +315,7 @@ Refresh CLI menghitung status setiap instance dari `incus list <remote>: --forma
 | Section UI | Method halaman | Backend sumber | Screenshot |
 |---|---|---|---|
 | Physical Host (CPU, RAM, Storage) | `physicalHost()`, `hostDetails()` | `MonitoringHostService`, `MonitoringHostDetailsService` | `02-physical-host.png` |
-| Physical Storage & Swap Health | `hostDetails()` dan status telemetri | `MonitoringHostDetailsService` | `08-physical-storage-swap.png` |
+| Physical Storage & Swap Health (gabung Physical Host) | `hostDetails()` dan status telemetri | `MonitoringHostDetailsService` | `02-physical-host.png` |
 | Virtual Machines (3 kartu) | `vmSeries()` | `MonitoringVmSeriesService` | `03-vm-metrics.png` |
 | Infrastructure Performance (CPU/Memory/Storage graph) | `vmSeries()` | `MonitoringVmSeriesService` + ApexCharts Blade/JS | `06-infrastructure-performance.png` |
 | Container State (Running/Stopped/Other) | `containerInventory()` | `IncusInventoryMonitoringService` (cache inventaris CLI) | `05-container-state.png` |

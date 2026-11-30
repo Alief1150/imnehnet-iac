@@ -1,6 +1,6 @@
 # Manifest Screenshot Portal Developer (Audit Kode 30 November 2026)
 
-**Penting:** daftar ini memuat 119 **slot bukti screenshot** yang dirujuk dari 16 catatan Admin/Student. Banyak file PNG belum diunggah. Jangan menganggap placeholder gambar di Markdown sebagai bukti sudah ada atau sudah teruji.
+**Penting:** daftar ini memuat 118 **slot bukti screenshot** yang dirujuk dari 16 catatan Admin/Student. Banyak file PNG belum diunggah. Jangan menganggap placeholder gambar di Markdown sebagai bukti sudah ada atau sudah teruji.
 
 **Cara menggunakan:** buka satu folder di bawah `jobdesc/Portal-Developer/images/`, salin tepat satu nama termasuk `.png`, rename screenshot asli sesuai section yang terlihat, lalu upload ke folder tersebut. Huruf besar/kecil dan ekstensi harus tepat. Setiap catatan di `notes/03-admin/` dan `notes/04-student/` kini menampilkan tautan gambar beserta sumber kode dan fungsi terkait.
 
@@ -38,6 +38,9 @@
 
 ## `03-admin/04-monitoring/`
 
+**Physical Host dan Physical Storage & Swap Health digabung menjadi satu screenshot:** `02-physical-host.png`. Buka panel Storage/Swap sebelum menangkap gambar; tidak ada file `08` terpisah.
+
+
 ```text
 01-monitoring-overview.png
 02-physical-host.png
@@ -46,7 +49,6 @@
 05-container-state.png
 06-infrastructure-performance.png
 07-live-data-integrity.png
-08-physical-storage-swap.png
 ```
 
 **Panduan:** `03-vm-metrics.png` = tiga kartu VM; `05-container-state.png` = ringkasan Incus Running/Stopped/Other; `06-infrastructure-performance.png` = grafik CPU/Memory/Storage; `07-live-data-integrity.png` = freshness/timestamp.
