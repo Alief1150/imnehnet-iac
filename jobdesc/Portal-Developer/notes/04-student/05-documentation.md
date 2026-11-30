@@ -19,7 +19,9 @@ Documentation menyediakan panduan pengguna dan tautan Manual Book PDF secara kon
 
 Cuplikan memuat source asli dan komentar dokumentasi yang ditandai secara eksplisit, dan tautan pada setiap blok menunjuk ke baris kode asli (tanpa komentar tambahan).
 
-### 3.1 Method PHP — canAccess()
+### 3.1 Hak Akses Halaman Dokumentasi
+
+<sub>Implementasi: [lihat kode PHP/Blade lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-documentation.blade.php)</sub>
 
 Kode di bawah menangani bagian method php — canaccess(). Perhatikan argumen, validasi, pengembalian status, dan dependensi. Kode PHP menjalankan logika domain sedangkan Blade hanya menyusun tampilan serta interaksi yang disediakan.
 
@@ -45,7 +47,9 @@ Kode di bawah menangani bagian method php — canaccess(). Perhatikan argumen, v
 
 **[Lihat source `app/Filament/Pages/StudentDocumentation.php` (L55–L70)](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/StudentDocumentation.php#L55-L70)**
 
-### 3.2 Method PHP — getSlug()
+### 3.2 Alamat Rute Dokumentasi Student
+
+<sub>Implementasi: [lihat kode PHP/Blade lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-documentation.blade.php)</sub>
 
 Kode di bawah menangani bagian method php — getslug(). Perhatikan argumen, validasi, pengembalian status, dan dependensi. Kode PHP menjalankan logika domain sedangkan Blade hanya menyusun tampilan serta interaksi yang disediakan.
 
@@ -77,7 +81,9 @@ Kode di bawah menangani bagian method php — getslug(). Perhatikan argumen, val
 
 **[Lihat source `app/Filament/Pages/StudentDocumentation.php` (L25–L48)](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/StudentDocumentation.php#L25-L48)**
 
-### 3.3 Blade — $manualBookPath
+### 3.3 Lokasi File Buku Panduan
+
+<sub>Implementasi: [lihat kode PHP/Blade lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-documentation.blade.php)</sub>
 
 Kode di bawah menangani bagian blade — $manualbookpath. Perhatikan argumen, validasi, pengembalian status, dan dependensi. Kode PHP menjalankan logika domain sedangkan Blade hanya menyusun tampilan serta interaksi yang disediakan.
 
@@ -109,7 +115,9 @@ Kode di bawah menangani bagian blade — $manualbookpath. Perhatikan argumen, va
 
 **[Lihat source `resources/views/filament/pages/student-documentation.blade.php` (L58–L79)](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-documentation.blade.php#L58-L79)**
 
-### 3.4 Blade — $manualBookReady
+### 3.4 Pemeriksaan Ketersediaan Panduan
+
+<sub>Implementasi: [lihat kode PHP/Blade lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-documentation.blade.php)</sub>
 
 Kode di bawah menangani bagian blade — $manualbookready. Perhatikan argumen, validasi, pengembalian status, dan dependensi. Kode PHP menjalankan logika domain sedangkan Blade hanya menyusun tampilan serta interaksi yang disediakan.
 
@@ -141,7 +149,9 @@ Kode di bawah menangani bagian blade — $manualbookready. Perhatikan argumen, v
 
 **[Lihat source `resources/views/filament/pages/student-documentation.blade.php` (L60–L81)](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-documentation.blade.php#L60-L81)**
 
-### 3.5 Blade — @if($manualBookReady)
+### 3.5 Tampilan File Panduan Bila Tersedia
+
+<sub>Implementasi: [lihat kode PHP/Blade lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-documentation.blade.php)</sub>
 
 Kode di bawah menangani bagian blade — @if($manualbookready). Perhatikan argumen, validasi, pengembalian status, dan dependensi. Kode PHP menjalankan logika domain sedangkan Blade hanya menyusun tampilan serta interaksi yang disediakan.
 
@@ -306,7 +316,9 @@ Unggah ke `jobdesc/Portal-Developer/images/04-student/05-documentation/`:
 
 **Cakupan:** code walkthrough ini berdasarkan file aktual pada GitHub `main`. Cuplikan adalah potongan autentik dari source, bukan contoh rekaan atau keseluruhan file. Setiap potongan langsung diikuti tautan **kode asli lengkap** beserta line awal. Untuk perubahan terbaru yang baru dipasang lokal di server IAAS-MGMT, cek kesesuaian source sebelum mengklaim deploy/commit.
 
-### 1. Bagian `Panduan Penggunaan Lab`
+### 1. Panduan Penggunaan Lab Student
+
+<sub>Komponen Blade: `Panduan Penggunaan Lab` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-documentation.blade.php)</sub>
 
 Panduan Penggunaan Lab adalah halaman pembelajaran, bukan pemicu langsung provisioning.
 
@@ -324,7 +336,9 @@ Panduan Penggunaan Lab adalah halaman pembelajaran, bukan pemicu langsung provis
 
 **[Buka file kode asli lengkap pada baris terkait](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-documentation.blade.php#L148)**. Untuk validasi dan alur yang berlanjut, baca kode di bawah baris tersebut sampai selesai.
 
-### 2. Bagian `Mulai lab pertama Anda`
+### 2. Langkah Create Lab Pertama
+
+<sub>Komponen Blade: `Mulai lab pertama Anda` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-documentation.blade.php)</sub>
 
 Materi Mulai Lab menjelaskan penggunaan Start Lab; metode backend sebenarnya berada pada MyLabs::startLab().
 
@@ -342,7 +356,9 @@ Materi Mulai Lab menjelaskan penggunaan Start Lab; metode backend sebenarnya ber
 
 **[Buka file kode asli lengkap pada baris terkait](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-documentation.blade.php#L180)**. Untuk validasi dan alur yang berlanjut, baca kode di bawah baris tersebut sampai selesai.
 
-### 3. Bagian `Kenali containers Anda`
+### 3. Mengenal Container Attacker dan Victim
+
+<sub>Komponen Blade: `Kenali containers Anda` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-documentation.blade.php)</sub>
 
 Bagian containers menjelaskan peran Attacker/Victim; implementasi harus dikonfirmasi dengan LabSession dan environment model.
 
@@ -360,7 +376,9 @@ Bagian containers menjelaskan peran Attacker/Victim; implementasi harus dikonfir
 
 **[Buka file kode asli lengkap pada baris terkait](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-documentation.blade.php#L194)**. Untuk validasi dan alur yang berlanjut, baca kode di bawah baris tersebut sampai selesai.
 
-### 4. Bagian `Selesaikan Pentest`
+### 4. Pentest, Objective dan Submit Flag
+
+<sub>Komponen Blade: `Selesaikan Pentest` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-documentation.blade.php)</sub>
 
 Materi Pentest dan Submit Flag adalah panduan; validasi benar-benar dilakukan server-side oleh GuidedCtf dan LabSessionManager.
 
@@ -378,7 +396,9 @@ Materi Pentest dan Submit Flag adalah panduan; validasi benar-benar dilakukan se
 
 **[Buka file kode asli lengkap pada baris terkait](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-documentation.blade.php#L198)**. Untuk validasi dan alur yang berlanjut, baca kode di bawah baris tersebut sampai selesai.
 
-### 5. Bagian `Troubleshooting`
+### 5. Penyelesaian Masalah Umum
+
+<sub>Komponen Blade: `Troubleshooting` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-documentation.blade.php)</sub>
 
 Troubleshooting menampilkan langkah pengguna ketika state provisioning atau terminal bermasalah; ini tidak menggantikan log backend.
 

@@ -17,7 +17,9 @@ History menampilkan histori sesi laboratorium berdasarkan kepemilikan akun dan f
 
 Baris source pada cuplikan berasal dari file yang di-commit; komentar bertanda PENJELASAN DOKUMENTASI adalah anotasi tambahan. Penjelasan diberikan di luar cuplikan, sedangkan tautan tepat di bawahnya menunjuk ke baris source.
 
-### 3.1 PHP — canAccess
+### 3.1 Otorisasi Akses History Student
+
+<sub>Implementasi: [lihat kode PHP/Blade lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-history.blade.php)</sub>
 
 Fungsi `canAccess` dipanggil dalam konteks page Filament. Pemeriksaan akses, data, dan efek samping dilakukan melalui kode backend, bukan sekadar tampilan.
 
@@ -43,7 +45,9 @@ Fungsi `canAccess` dipanggil dalam konteks page Filament. Pemeriksaan akses, dat
 
 **[Buka kode asli `app/Filament/Pages/StudentHistory.php` — baris 55–70](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/StudentHistory.php#L55-L70)**
 
-### 3.2 PHP — getSlug
+### 3.2 Rute Halaman Lab History
+
+<sub>Implementasi: [lihat kode PHP/Blade lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-history.blade.php)</sub>
 
 Fungsi `getSlug` dipanggil dalam konteks page Filament. Pemeriksaan akses, data, dan efek samping dilakukan melalui kode backend, bukan sekadar tampilan.
 
@@ -73,7 +77,9 @@ Fungsi `getSlug` dipanggil dalam konteks page Filament. Pemeriksaan akses, data,
 
 **[Buka kode asli `app/Filament/Pages/StudentHistory.php` — baris 25–45](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/StudentHistory.php#L25-L45)**
 
-### 3.3 Blade — $filter = request()
+### 3.3 Filter Status dan Permintaan Pengguna
+
+<sub>Implementasi: [lihat kode PHP/Blade lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-history.blade.php)</sub>
 
 Blade mengimplementasikan bagian antarmuka `$filter = request()`; interaksi dinamis dikaitkan dengan action PHP atau state hasil query.
 
@@ -101,7 +107,9 @@ Blade mengimplementasikan bagian antarmuka `$filter = request()`; interaksi dina
 
 **[Buka kode asli `resources/views/filament/pages/student-history.blade.php` — baris 56–75](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-history.blade.php#L56-L75)**
 
-### 3.4 Blade — LabSession
+### 3.4 Membaca Data LabSession Milik Student
+
+<sub>Implementasi: [lihat kode PHP/Blade lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-history.blade.php)</sub>
 
 Blade mengimplementasikan bagian antarmuka `LabSession`; interaksi dinamis dikaitkan dengan action PHP atau state hasil query.
 
@@ -129,7 +137,9 @@ Blade mengimplementasikan bagian antarmuka `LabSession`; interaksi dinamis dikai
 
 **[Buka kode asli `resources/views/filament/pages/student-history.blade.php` — baris 72–91](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-history.blade.php#L72-L91)**
 
-### 3.5 Blade — $rows = collect
+### 3.5 Menyusun Daftar dan Durasi Sesi
+
+<sub>Implementasi: [lihat kode PHP/Blade lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-history.blade.php)</sub>
 
 Blade mengimplementasikan bagian antarmuka `$rows = collect`; interaksi dinamis dikaitkan dengan action PHP atau state hasil query.
 
@@ -278,7 +288,9 @@ Unggah ke `jobdesc/Portal-Developer/images/04-student/04-history/`:
 
 **Cakupan:** code walkthrough ini berdasarkan file aktual pada GitHub `main`. Cuplikan adalah potongan autentik dari source, bukan contoh rekaan atau keseluruhan file. Setiap potongan langsung diikuti tautan **kode asli lengkap** beserta line awal. Untuk perubahan terbaru yang baru dipasang lokal di server IAAS-MGMT, cek kesesuaian source sebelum mengklaim deploy/commit.
 
-### 1. Bagian `Lab History`
+### 1. Riwayat Sesi Lab Mahasiswa
+
+<sub>Komponen Blade: `Lab History` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-history.blade.php)</sub>
 
 Judul Lab History merupakan titik entry antarmuka riwayat; list yang terlihat berasal dari data sesi milik user.
 
@@ -296,7 +308,9 @@ Judul Lab History merupakan titik entry antarmuka riwayat; list yang terlihat be
 
 **[Buka file kode asli lengkap pada baris terkait](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-history.blade.php#L254)**. Untuk validasi dan alur yang berlanjut, baca kode di bawah baris tersebut sampai selesai.
 
-### 2. Bagian `Filter status`
+### 2. Filter Status Sesi Historis
+
+<sub>Komponen Blade: `Filter status` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-history.blade.php)</sub>
 
 Filter status menentukan subset histori yang ditampilkan. Pastikan state dan query/filter sinkron agar filter tidak hanya mengganti label.
 
@@ -314,7 +328,9 @@ Filter status menentukan subset histori yang ditampilkan. Pastikan state dan que
 
 **[Buka file kode asli lengkap pada baris terkait](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-history.blade.php#L270)**. Untuk validasi dan alur yang berlanjut, baca kode di bawah baris tersebut sampai selesai.
 
-### 3. Bagian `$state = function`
+### 3. Badge dan Label Status History
+
+<sub>Komponen Blade: `$state = function` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-history.blade.php)</sub>
 
 Closure `$state` memformat status sesi untuk badge/label; itu logika presentasi dan tidak melakukan perubahan status di database.
 
@@ -332,7 +348,9 @@ Closure `$state` memformat status sesi untuk badge/label; itu logika presentasi 
 
 **[Buka file kode asli lengkap pada baris terkait](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-history.blade.php#L140)**. Untuk validasi dan alur yang berlanjut, baca kode di bawah baris tersebut sampai selesai.
 
-### 4. Bagian `$duration = function`
+### 4. Perhitungan Durasi Sesi Lab
+
+<sub>Komponen Blade: `$duration = function` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-history.blade.php)</sub>
 
 Closure `$duration` memformat durasi sesi; perhitungan tampilan berbeda dari penyimpanan timestamp asli.
 

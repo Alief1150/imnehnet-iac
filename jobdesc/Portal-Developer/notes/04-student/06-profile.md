@@ -19,7 +19,9 @@ Profile menangani pemutakhiran nama/email, avatar, dan password. Validasi dan ot
 
 Cuplikan memuat source asli dan komentar dokumentasi yang ditandai secara eksplisit, dan tautan pada setiap blok menunjuk ke baris kode asli (tanpa komentar tambahan).
 
-### 3.1 Method PHP — saveProfile()
+### 3.1 Menyimpan Informasi Profil Student
+
+<sub>Implementasi: [lihat kode PHP/Blade lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-profile.blade.php)</sub>
 
 Kode di bawah menangani bagian method php — saveprofile(). Perhatikan argumen, validasi, pengembalian status, dan dependensi. Kode PHP menjalankan logika domain sedangkan Blade hanya menyusun tampilan serta interaksi yang disediakan.
 
@@ -53,7 +55,9 @@ Kode di bawah menangani bagian method php — saveprofile(). Perhatikan argumen,
 
 **[Lihat source `app/Filament/Student/Pages/StudentProfile.php` (L44–L67)](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Student/Pages/StudentProfile.php#L44-L67)**
 
-### 3.2 Method PHP — saveAvatar()
+### 3.2 Mengunggah atau Mengganti Avatar
+
+<sub>Implementasi: [lihat kode PHP/Blade lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-profile.blade.php)</sub>
 
 Kode di bawah menangani bagian method php — saveavatar(). Perhatikan argumen, validasi, pengembalian status, dan dependensi. Kode PHP menjalankan logika domain sedangkan Blade hanya menyusun tampilan serta interaksi yang disediakan.
 
@@ -85,7 +89,9 @@ Kode di bawah menangani bagian method php — saveavatar(). Perhatikan argumen, 
 
 **[Lihat source `app/Filament/Student/Pages/StudentProfile.php` (L84–L107)](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Student/Pages/StudentProfile.php#L84-L107)**
 
-### 3.3 Method PHP — changePassword()
+### 3.3 Validasi dan Perubahan Password
+
+<sub>Implementasi: [lihat kode PHP/Blade lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-profile.blade.php)</sub>
 
 Kode di bawah menangani bagian method php — changepassword(). Perhatikan argumen, validasi, pengembalian status, dan dependensi. Kode PHP menjalankan logika domain sedangkan Blade hanya menyusun tampilan serta interaksi yang disediakan.
 
@@ -115,7 +121,9 @@ Kode di bawah menangani bagian method php — changepassword(). Perhatikan argum
 
 **[Lihat source `app/Filament/Student/Pages/StudentProfile.php` (L167–L188)](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Student/Pages/StudentProfile.php#L167-L188)**
 
-### 3.4 Blade — wire:model
+### 3.4 Binding Form Profil dengan Livewire
+
+<sub>Implementasi: [lihat kode PHP/Blade lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-profile.blade.php)</sub>
 
 Kode di bawah menangani bagian blade — wire:model. Perhatikan argumen, validasi, pengembalian status, dan dependensi. Kode PHP menjalankan logika domain sedangkan Blade hanya menyusun tampilan serta interaksi yang disediakan.
 
@@ -147,7 +155,9 @@ Kode di bawah menangani bagian blade — wire:model. Perhatikan argumen, validas
 
 **[Lihat source `resources/views/filament/pages/student-profile.blade.php` (L90–L111)](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-profile.blade.php#L90-L111)**
 
-### 3.5 Blade — @include
+### 3.5 Komponen Tampilan Profil dan Keamanan
+
+<sub>Implementasi: [lihat kode PHP/Blade lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-profile.blade.php)</sub>
 
 Kode di bawah menangani bagian blade — @include. Perhatikan argumen, validasi, pengembalian status, dan dependensi. Kode PHP menjalankan logika domain sedangkan Blade hanya menyusun tampilan serta interaksi yang disediakan.
 
@@ -302,7 +312,9 @@ Unggah ke `jobdesc/Portal-Developer/images/04-student/06-profile/`:
 
 **Cakupan:** code walkthrough ini berdasarkan file aktual pada GitHub `main`. Cuplikan adalah potongan autentik dari source, bukan contoh rekaan atau keseluruhan file. Setiap potongan langsung diikuti tautan **kode asli lengkap** beserta line awal. Untuk perubahan terbaru yang baru dipasang lokal di server IAAS-MGMT, cek kesesuaian source sebelum mengklaim deploy/commit.
 
-### 1. Bagian `Student account and security`
+### 1. Identitas dan Keamanan Akun Student
+
+<sub>Komponen Blade: `Student account and security` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-profile.blade.php)</sub>
 
 Halaman Student Account and Security membagi pembaruan identitas dan keamanan akun; hanya user yang login boleh mengubah akunnya sendiri.
 
@@ -320,7 +332,9 @@ Halaman Student Account and Security membagi pembaruan identitas dan keamanan ak
 
 **[Buka file kode asli lengkap pada baris terkait](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-profile.blade.php#L54)**. Untuk validasi dan alur yang berlanjut, baca kode di bawah baris tersebut sampai selesai.
 
-### 2. Bagian `Profile details`
+### 2. Pengubahan Data Profil Mahasiswa
+
+<sub>Komponen Blade: `Profile details` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-profile.blade.php)</sub>
 
 Profile Details menampilkan isian identitas; input UI harus diverifikasi lagi oleh handler di backend sebelum disimpan.
 
@@ -338,7 +352,9 @@ Profile Details menampilkan isian identitas; input UI harus diverifikasi lagi ol
 
 **[Buka file kode asli lengkap pada baris terkait](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-profile.blade.php#L66)**. Untuk validasi dan alur yang berlanjut, baca kode di bawah baris tersebut sampai selesai.
 
-### 3. Bagian `Upload photo`
+### 3. Upload Avatar dan Validasi Berkas
+
+<sub>Komponen Blade: `Upload photo` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-profile.blade.php)</sub>
 
 Upload Photo menampilkan kontrol file avatar; pengecekan file, ukuran, penyimpanan dan akses berada di handler server.
 
@@ -356,7 +372,9 @@ Upload Photo menampilkan kontrol file avatar; pengecekan file, ukuran, penyimpan
 
 **[Buka file kode asli lengkap pada baris terkait](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-profile.blade.php#L84)**. Untuk validasi dan alur yang berlanjut, baca kode di bawah baris tersebut sampai selesai.
 
-### 4. Bagian `Change password`
+### 4. Validasi dan Perubahan Password
+
+<sub>Komponen Blade: `Change password` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-profile.blade.php)</sub>
 
 Change Password memuat field rahasia; tampil/sembunyikan password hanya perilaku UI, bukan pengganti validasi server.
 

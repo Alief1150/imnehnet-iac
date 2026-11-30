@@ -15,11 +15,13 @@ My Labs mengatur sesi lab mahasiswa dengan state Livewire dan antrian pekerjaan;
 3. Blade mengikat state dan interaksi pengguna; komponen yang memerlukan update ditampilkan ulang sesuai mekanisme Livewire.
 4. Service/queue melaksanakan operasi backend yang memerlukan pemrosesan asinkron (bila digunakan oleh handler).
 
-## 3. Analisis Source PHP dan Blade
+## 3. Pembahasan Fitur dan Implementasi Backend/Frontend
 
 Komentar penjelas berada di luar cuplikan agar baris kode tetap persis sama dengan source yang di-commit.
 
-### 3.1 PHP — startLab
+### 3.1 Memulai Lab dan Mengantrikan Provisioning
+
+<sub>Implementasi: [lihat kode PHP/Blade lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/MyLabs.php)</sub>
 
 Method `startLab()` perlu dibaca bersama validasi, state, dan pemanggilan service setelah cuplikan; perhatikan parameter, guard, serta pemutakhiran state.
 
@@ -46,7 +48,9 @@ Method `startLab()` perlu dibaca bersama validasi, state, dan pemanggilan servic
 
 **[Buka kode asli: `app/Filament/Pages/MyLabs.php` baris 106–124](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/MyLabs.php#L106-L124)**
 
-### 3.2 PHP — requestDelete
+### 3.2 Konfirmasi dan Alur Delete Lab
+
+<sub>Implementasi: [lihat kode PHP/Blade lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/MyLabs.php)</sub>
 
 Method `requestDelete()` perlu dibaca bersama validasi, state, dan pemanggilan service setelah cuplikan; perhatikan parameter, guard, serta pemutakhiran state.
 
@@ -73,7 +77,9 @@ Method `requestDelete()` perlu dibaca bersama validasi, state, dan pemanggilan s
 
 **[Buka kode asli: `app/Filament/Pages/MyLabs.php` baris 170–188](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/MyLabs.php#L170-L188)**
 
-### 3.3 PHP — connectLabTerminals
+### 3.3 Menghubungkan Dua Terminal Attacker dan Victim
+
+<sub>Implementasi: [lihat kode PHP/Blade lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/MyLabs.php)</sub>
 
 Method `connectLabTerminals()` perlu dibaca bersama validasi, state, dan pemanggilan service setelah cuplikan; perhatikan parameter, guard, serta pemutakhiran state.
 
@@ -102,7 +108,9 @@ Method `connectLabTerminals()` perlu dibaca bersama validasi, state, dan pemangg
 
 **[Buka kode asli: `app/Filament/Pages/MyLabs.php` baris 396–414](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/MyLabs.php#L396-L414)**
 
-### 3.4 Blade — presentasi dan interaksi
+### 3.4 Halaman My Labs: Queue, Progress dan Workspace
+
+<sub>Implementasi: [lihat kode PHP/Blade lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/MyLabs.php)</sub>
 
 Blade menggunakan ekspresi PHP/komponen dan atribut Livewire untuk merender data. Elemen markup hanya tampilan; operasi sesungguhnya berada di method PHP yang dipanggil.
 
@@ -325,7 +333,9 @@ Unggah ke `jobdesc/Portal-Developer/images/04-student/02-my-labs/`:
 
 **Cakupan:** code walkthrough ini berdasarkan file aktual pada GitHub `main`. Cuplikan adalah potongan autentik dari source, bukan contoh rekaan atau keseluruhan file. Setiap potongan langsung diikuti tautan **kode asli lengkap** beserta line awal. Untuk perubahan terbaru yang baru dipasang lokal di server IAAS-MGMT, cek kesesuaian source sebelum mengklaim deploy/commit.
 
-### 1. `currentSession()`
+### 1. Memilih Sesi Lab Aktif Mahasiswa
+
+<sub>Method: `currentSession()` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/MyLabs.php)</sub>
 
 `currentSession()` membaca lab aktif milik user dari course; kuota 1/1 dan tombol berasal dari status LabSession tersebut.
 
@@ -349,7 +359,9 @@ Unggah ke `jobdesc/Portal-Developer/images/04-student/02-my-labs/`:
 
 **[Buka file kode asli lengkap pada baris terkait](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/MyLabs.php#L95)**. Untuk validasi dan alur yang berlanjut, baca kode di bawah baris tersebut sampai selesai.
 
-### 2. `startLab()`
+### 2. Create Lab dan Antrean Provisioning
+
+<sub>Method: `startLab()` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/MyLabs.php)</sub>
 
 `startLab()` memeriksa autentikasi/course, mencegah request duplikat, memakai lock untuk serialisasi enqueue, mencatat timeline, dan mendorong ProvisionLabSession ke database queue. Status CREATING berarti menunggu, bukan container sudah terbuat.
 
@@ -373,7 +385,9 @@ Unggah ke `jobdesc/Portal-Developer/images/04-student/02-my-labs/`:
 
 **[Buka file kode asli lengkap pada baris terkait](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/MyLabs.php#L108)**. Untuk validasi dan alur yang berlanjut, baca kode di bawah baris tersebut sampai selesai.
 
-### 3. `requestStop()`
+### 3. Dialog Konfirmasi Stop Lab
+
+<sub>Method: `requestStop()` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/MyLabs.php)</sub>
 
 `requestStop()` mengatur state konfirmasi hanya saat status yang diizinkan; event dialog tidak langsung mematikan Incus.
 
@@ -397,7 +411,9 @@ Unggah ke `jobdesc/Portal-Developer/images/04-student/02-my-labs/`:
 
 **[Buka file kode asli lengkap pada baris terkait](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/MyLabs.php#L278)**. Untuk validasi dan alur yang berlanjut, baca kode di bawah baris tersebut sampai selesai.
 
-### 4. `queuePower()`
+### 4. Penjadwalan Start/Stop Pair
+
+<sub>Method: `queuePower()` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/MyLabs.php)</sub>
 
 `queuePower()` mengirim Stop/Resume melalui TerminalService; backend memverifikasi kedua container sebelum perubahan status final.
 
@@ -421,7 +437,9 @@ Unggah ke `jobdesc/Portal-Developer/images/04-student/02-my-labs/`:
 
 **[Buka file kode asli lengkap pada baris terkait](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/MyLabs.php#L306)**. Untuk validasi dan alur yang berlanjut, baca kode di bawah baris tersebut sampai selesai.
 
-### 5. `confirmReset()`
+### 5. Reset Evidence, Skenario dan Progress CTF
+
+<sub>Method: `confirmReset()` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/MyLabs.php)</sub>
 
 `confirmReset()` memperoleh lifecycle lock, memeriksa state, menutup terminal, menandai Resetting, lalu enqueue ResetLabSession. Reset memulihkan scenario/evidence dan progres, bukan full rebuild.
 
@@ -445,7 +463,9 @@ Unggah ke `jobdesc/Portal-Developer/images/04-student/02-my-labs/`:
 
 **[Buka file kode asli lengkap pada baris terkait](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/MyLabs.php#L340)**. Untuk validasi dan alur yang berlanjut, baca kode di bawah baris tersebut sampai selesai.
 
-### 6. `confirmDelete()`
+### 6. Penghapusan Lab dan Pengembalian Kuota
+
+<sub>Method: `confirmDelete()` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/MyLabs.php)</sub>
 
 `confirmDelete()` memakai lock dan status Deleting untuk mencegah penghapusan ganda; kuota tidak bebas sebelum teardown berhasil.
 
@@ -469,7 +489,9 @@ Unggah ke `jobdesc/Portal-Developer/images/04-student/02-my-labs/`:
 
 **[Buka file kode asli lengkap pada baris terkait](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/MyLabs.php#L196)**. Untuk validasi dan alur yang berlanjut, baca kode di bawah baris tersebut sampai selesai.
 
-### 7. `connectLabTerminals()`
+### 7. Dua Terminal Attacker dan Victim
+
+<sub>Method: `connectLabTerminals()` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/MyLabs.php)</sub>
 
 `connectLabTerminals()` memverifikasi pemilik sesi dan status terminal; setiap environment Attacker/Victim memperoleh embed ticket sendiri atau pesan kegagalan.
 
@@ -493,7 +515,9 @@ Unggah ke `jobdesc/Portal-Developer/images/04-student/02-my-labs/`:
 
 **[Buka file kode asli lengkap pada baris terkait](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/MyLabs.php#L408)**. Untuk validasi dan alur yang berlanjut, baca kode di bawah baris tersebut sampai selesai.
 
-### 8. `openWorkspace()`
+### 8. Navigasi ke Workspace Pentest
+
+<sub>Method: `openWorkspace()` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/MyLabs.php)</sub>
 
 `openWorkspace()` memeriksa status yang mengizinkan terminal sebelum redirect ke Pentest/GuidedCtf.
 

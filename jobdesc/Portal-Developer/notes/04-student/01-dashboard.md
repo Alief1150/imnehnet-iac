@@ -15,11 +15,13 @@ Dashboard Student menyajikan data ringkasan mahasiswa melalui StudentDashboard::
 3. Blade mengikat state dan interaksi pengguna; komponen yang memerlukan update ditampilkan ulang sesuai mekanisme Livewire.
 4. Service/queue melaksanakan operasi backend yang memerlukan pemrosesan asinkron (bila digunakan oleh handler).
 
-## 3. Analisis Source PHP dan Blade
+## 3. Pembahasan Fitur dan Implementasi Backend/Frontend
 
 Komentar penjelas berada di luar cuplikan agar baris kode tetap persis sama dengan source yang di-commit.
 
-### 3.1 PHP — dashboardData
+### 3.1 Statistik Lab dan Aktivitas Student
+
+<sub>Implementasi: [lihat kode PHP/Blade lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/StudentDashboard.php)</sub>
 
 Method `dashboardData()` perlu dibaca bersama validasi, state, dan pemanggilan service setelah cuplikan; perhatikan parameter, guard, serta pemutakhiran state.
 
@@ -46,7 +48,9 @@ Method `dashboardData()` perlu dibaca bersama validasi, state, dan pemanggilan s
 
 **[Buka kode asli: `app/Filament/Pages/StudentDashboard.php` baris 49–67](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/StudentDashboard.php#L49-L67)**
 
-### 3.2 PHP — canAccess
+### 3.2 Pembatasan Akses Dashboard Student
+
+<sub>Implementasi: [lihat kode PHP/Blade lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/StudentDashboard.php)</sub>
 
 Method `canAccess()` perlu dibaca bersama validasi, state, dan pemanggilan service setelah cuplikan; perhatikan parameter, guard, serta pemutakhiran state.
 
@@ -71,7 +75,9 @@ Method `canAccess()` perlu dibaca bersama validasi, state, dan pemanggilan servi
 
 **[Buka kode asli: `app/Filament/Pages/StudentDashboard.php` baris 169–183](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/StudentDashboard.php#L169-L183)**
 
-### 3.3 Blade — presentasi dan interaksi
+### 3.3 Grafik dan Ringkasan Pemakaian Lab
+
+<sub>Implementasi: [lihat kode PHP/Blade lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/StudentDashboard.php)</sub>
 
 Blade menggunakan ekspresi PHP/komponen dan atribut Livewire untuk merender data. Elemen markup hanya tampilan; operasi sesungguhnya berada di method PHP yang dipanggil.
 
@@ -240,7 +246,9 @@ Unggah ke `jobdesc/Portal-Developer/images/04-student/01-dashboard/`:
 
 **Cakupan:** code walkthrough ini berdasarkan file aktual pada GitHub `main`. Cuplikan adalah potongan autentik dari source, bukan contoh rekaan atau keseluruhan file. Setiap potongan langsung diikuti tautan **kode asli lengkap** beserta line awal. Untuk perubahan terbaru yang baru dipasang lokal di server IAAS-MGMT, cek kesesuaian source sebelum mengklaim deploy/commit.
 
-### 1. `dashboardData()`
+### 1. Data Statistik Lab, Usage dan Progres Pentest
+
+<sub>Method: `dashboardData()` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/StudentDashboard.php)</sub>
 
 `dashboardData()` mengumpulkan ringkasan aktivitas/pemakaian lab untuk akun Student; angka hasil query seharusnya tidak disalin menjadi konstanta di HTML.
 
@@ -264,7 +272,9 @@ Unggah ke `jobdesc/Portal-Developer/images/04-student/01-dashboard/`:
 
 **[Buka file kode asli lengkap pada baris terkait](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/StudentDashboard.php#L51)**. Untuk validasi dan alur yang berlanjut, baca kode di bawah baris tersebut sampai selesai.
 
-### 2. `canAccess()`
+### 2. Akses Dashboard Khusus Student
+
+<sub>Method: `canAccess()` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/StudentDashboard.php)</sub>
 
 `canAccess()` menjaga halaman berada pada panel/role yang tepat, sehingga menyembunyikan navigasi bukan satu-satunya pengaman.
 
