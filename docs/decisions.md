@@ -38,3 +38,7 @@ Micro-segmentation remains default-deny. Student containers must not receive dir
 ## 2026-09-25 — Portal stack is Laravel, Filament, and MySQL
 
 The planned portal/backend stack is Laravel REST API with Filament and MySQL on `IAAS-MGMT`. OpenTofu remains responsible for Incus resource lifecycle and Ansible remains responsible for post-provisioning configuration. The backend will orchestrate those tools asynchronously rather than duplicating their responsibilities.
+
+## 2026-12-05 — Portal-managed runtime observation and lab autostart
+
+Separate lifecycle intent from observed runtime. CLI-only collector reads both compute planes and reconciles settled records with identity and optimistic concurrency checks; web consumes cache/database without collector credentials. Timer delay 10 seconds after completion, stale limit 45 seconds, chart poll 5 seconds. Shared OpenTofu uses boot.autostart=false instead of unconditional true; reboot behavior and existing active instance policy still require validation. Existing changes require verified targets; no global apply. [Handoff](chat-archive/2026-12-05-runtime-inventory-handoff.md).

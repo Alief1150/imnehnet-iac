@@ -9,6 +9,8 @@
 
 > Dokumen ini menjelaskan kode yang ditemukan pada repository dan mengacu pada pembaruan server yang telah disinkronkan ke GitHub melalui commit `b3370b5`. Contoh kode diberi komentar tambahan untuk pembelajaran; komentar tersebut tidak harus sudah ada dalam source. Tidak ada kode aplikasi yang diubah oleh dokumen ini.
 
+**Pembaruan terfokus 5 Desember 2026:** runtime inventory dan polling diperbarui pada commit [750b317](https://github.com/Alief1150/imnehnet-iac/commit/750b3174b3b37f09ea7416f2e953d63fb73d4a94). Audit 23 November tetap historis; tidak seluruh fitur diuji ulang.
+
 ## 1. Deskripsi Pekerjaan
 
 Pengerjaan halaman **Admin Dashboard** ditujukan untuk memberikan ringkasan kondisi Webportal dan aktivitas laboratorium kepada administrator. Pengguna tidak harus membuka satu per satu menu untuk memeriksa jumlah container, jumlah akun, kondisi layanan, aktivitas lab, perkembangan course, dan aktivitas sistem terbaru.
@@ -89,7 +91,7 @@ $runningContainers = $containersAvailable
 $totalUsers = User::query()->count();
 ```
 
-<sub>Kode asli:</sub> [AdminDashboardOverview.php — getViewData()](https://github.com/Alief1150/imnehnet-iac/tree/main/webportal/app/Filament/WidgetsAdminDashboardOverview.php).
+<sub>Kode asli:</sub> [AdminDashboardOverview.php — getViewData()](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Widgets/AdminDashboardOverview.php).
 
 | Variabel | Fungsi |
 |---|---|
@@ -100,6 +102,18 @@ $totalUsers = User::query()->count();
 | `$containerPercentage` | Persentase container berjalan dibanding total container terpantau |
 
 Ketika data monitoring belum tersedia, dashboard tidak mengisi nilai perkiraan. Ini penting agar ringkasan tidak memberikan kesan kondisi infrastruktur telah diperiksa padahal belum.
+
+#### Pembaruan sumber runtime — 5 Desember 2026
+
+Kartu Running Containers tetap menggunakan `IncusInventoryMonitoringService::summary()`. Collector systemd menyegarkan gabungan LAB-ENV dan LAB-ATK 10 detik setelah koleksi sebelumnya selesai; snapshot lebih tua dari 45 detik dinyatakan stale. Dashboard mensyaratkan kedua plane tersedia dan freshness valid; jika tidak, KPI menampilkan “—”.
+
+```php
+$containersAvailable =
+    ($inventory['freshness'] ?? null) === 'fresh'
+    && (int) ($inventory['available'] ?? 0) === 2;
+```
+
+Persentase merupakan Running dibagi total inventory fisik, termasuk instance di luar database Environments. Snapshot operator sekitar 01:26 WIB mencatat 6/35 Running (17,1%), 29 Stopped. Ini angka bertanggal, bukan nilai tetap. `wire:poll.10s` berada pada kartu Recent Activity dan memicu request Livewire; pembaruan visual KPI tanpa reload belum diuji. Tidak ditambahkan timer Dashboard kedua. [Handoff runtime 5 Desember 2026](../../../../docs/chat-archive/2026-12-05-runtime-inventory-handoff.md).
 
 ### 4.2 Menyalurkan data PHP ke Blade
 
@@ -428,7 +442,7 @@ Selain pemeriksaan kode, webportal juga telah digunakan dan diuji melalui antarm
 
 Berdasarkan inspeksi source, Admin Dashboard telah memiliki struktur KPI, grafik Lab Activity, ringkasan Course Status, dan Recent Activity. Logika pengolahan data berada pada PHP widget; Blade berperan untuk menampilkannya dengan gaya antarmuka IMNEHNET. Pemisahan ini mempermudah perubahan UI tanpa harus menduplikasi query dan perhitungan dalam template.
 
-Hal yang perlu dilanjutkan adalah pengumpulan screenshot aktual, pengujian fungsi filter serta grafik, dan sinkronisasi source versi System Health empat status dari server ke GitHub. Selain itu, klaim *real-time* perlu dipakai hati-hati: Recent Activity menggunakan polling 10 detik, sedangkan kesehatan infrastruktur menggunakan cache/probe yang mempunyai interval sendiri.
+Hal yang perlu dilanjutkan adalah pengumpulan screenshot aktual serta pengujian fungsi filter, grafik, dan pembaruan visual KPI. System Health tetap mempunyai lima kemungkinan hasil; patch runtime tidak mengubah klasifikasinya. Klaim *real-time* perlu dibatasi: Recent Activity menggunakan polling 10 detik, collector Incus berinterval 10 detik setelah selesai, dan health memakai cache/probe tersendiri.
 
 ## Referensi
 

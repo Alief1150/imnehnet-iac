@@ -2,6 +2,8 @@
 
 **PIC:** Malik · **Terakhir diaudit:** 23 November 2026 · **Basis source final:** [commit `b3370b5` — `feat(portal): joh nggateli`](https://github.com/Alief1150/imnehnet-iac/commit/b3370b58f5cda76e6b982cc788a1cf42ef75ecdf).
 
+**Update terfokus 5 Desember 2026:** [Dashboard](03-admin/01-dashboard.md), [Infrastructure](03-admin/03-infrastructure.md), [Monitoring](03-admin/04-monitoring.md), [Environments](03-admin/06-environments.md), [instalasi/deployment](01-persiapan-instalasi-webportal-imnehnet.md) mengikuti patch runtime [750b317](https://github.com/Alief1150/imnehnet-iac/commit/750b3174b3b37f09ea7416f2e953d63fb73d4a94). [Handoff](../../../docs/chat-archive/2026-12-05-runtime-inventory-handoff.md). Audit 23 November dan basis b3370b5 tetap historis untuk modul lainnya.
+
 ## Daftar Bab
 
 1. [01 — Persiapan dan instalasi Webportal](01-persiapan-instalasi-webportal-imnehnet.md) — PHP, Composer, Laravel, Filament, database, Node/Vite, Apache, queue, konfigurasi dan bukti instalasi.

@@ -431,3 +431,21 @@ Before backend implementation:
    configuration owner; the Laravel queue orchestrates both.
 6. Verify CREATE/START/STOP/RESET/DELETE and status reconciliation one operation at
    a time before exposing lifecycle controls to students.
+
+## 2026-12-05 — Runtime inventory collector
+
+On IAAS-MGMT as iaas, the [service](../webportal/scripts/systemd/imnehnet-incus-inventory.service) and [timer](../webportal/scripts/systemd/imnehnet-incus-inventory.timer) are versioned from the operator deployment procedure. Collector reads Incus, writes snapshot and observed runtime, never starts/stops instances.
+
+```bash
+systemctl is-active imnehnet-incus-inventory.timer
+systemctl is-enabled imnehnet-incus-inventory.timer
+systemctl show imnehnet-incus-inventory.service -p Result -p ExecMainStatus
+sudo journalctl -u imnehnet-incus-inventory.service -n 12 --no-pager
+incus list lab-env: -c ns
+incus list lab-atk: -c ns
+curl -fsS -o /dev/null -w 'HTTP %{http_code}\n' http://127.0.0.1/up
+```
+
+New deployment only: with explicit operational approval, back up existing unit files and crontab, review versioned units, install to /etc/systemd/system, reload systemd, start service once, enable timer, verify both planes available, then remove only inventory cron. Keep Laravel scheduler and queue/shell supervisors. Already done on IAAS-MGMT; do not reinstall to verify.
+
+Rollback: disable timer; restore matching backed-up collector, table, Blade and old inventory cron together (180-second freshness with 60-second cron); restore previous units if needed, reload systemd, compile views and verify /up. Never restore autostart true on all instances blindly; no global apply/destroy or reboot. Near-real-time only; chart and Blade update separately, database may retain last observation during outage, optimistic guard is not atomic with lifecycle. [Handoff](chat-archive/2026-12-05-runtime-inventory-handoff.md).

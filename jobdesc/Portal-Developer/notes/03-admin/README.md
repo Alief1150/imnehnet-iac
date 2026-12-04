@@ -2,6 +2,8 @@
 
 **PIC:** Septihadi Malik · **Audit final:** 23 November 2026 · **Source:** [commit `b3370b5`](https://github.com/Alief1150/imnehnet-iac/commit/b3370b58f5cda76e6b982cc788a1cf42ef75ecdf).
 
+**Update terfokus 5 Desember 2026:** Dashboard, Infrastructure, Monitoring, Environments mengikuti collector dan policy auto-start baru. Modul Terminal, Security, Users, CTF Management, Activity Logs, System Settings tidak diubah atau diklaim diuji ulang. [Handoff](../../../../docs/chat-archive/2026-12-05-runtime-inventory-handoff.md).
+
 ## Modul dan Dokumentasi
 
 | No | Modul | Fokus audit source final | Bukti screenshot |

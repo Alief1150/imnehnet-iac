@@ -20,4 +20,6 @@ Portal mengorkestrasi provider dan tidak menggantikan tanggung jawab OpenTofu at
 - [notes/](notes/) — catatan serta dokumentasi teknis.
 - [pengujian/](pengujian/) — bukti/hasil pengujian.
 - [images/](images/) — screenshot bukti konfigurasi.
-\n\n**Status kontribusi individu:** dokumentasi progres Malik belum tersedia; direktori disediakan sebagai template, bukan bukti implementasi.\n
+
+
+**Status kontribusi individu:** dokumentasi implementasi tersedia di [notes/](notes/), termasuk 10 modul Admin dan 6 modul Student. Pembaruan runtime 5 Desember tercatat dalam [handoff](../../docs/chat-archive/2026-12-05-runtime-inventory-handoff.md). Bukti source, hasil runtime, dan pengujian browser dibedakan.

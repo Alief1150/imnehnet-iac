@@ -1,8 +1,20 @@
 # Current Verified Status
 
-Last update: 2026-10-20
+Last update: 2026-12-05 (runtime checkpoint; older sections retain original observation dates)
 
 This file records only facts that have been observed or explicitly confirmed. Planned architecture belongs in `architecture.md` or `networking.md`.
+
+## 2026-12-05 — Runtime inventory and environment recovery (operator evidence, WIB)
+
+- Original inventory: 20 Running / 15 Stopped, 35 total; database still reported 14 victim members Stopped. Unconditional boot.autostart=true observed; actual daemon restart event not established.
+- Recovery 14/14 student pairs: set autostart false on 28 validated members and gracefully stop unexpected running victims. Recovery script did not reset, destroy or write session/objective records.
+- Timer active/enabled, Result=success, ExecMainStatus=0. Timer delay 10 seconds after completion, stale limit 45 seconds, chart poll 5 seconds, Environments table poll 4/5 seconds. PHP lint, Blade cache and /up HTTP 200 passed.
+- At 01:19 WIB: 4 Running/31 Stopped. Around 01:26 WIB: 6 Running/29 Stopped/0 Other, 35 total, both planes available; DB vs Incus 34/34 matched, 0 mismatch. One unmanaged audit instance retained.
+- Effective OpenTofu directory /home/iaas/imnehnet-iac/tofu, version 1.12.6, source autostart false. No global apply. Six existing instances outside recovery still true at audit, including a stopped pair; reboot untested.
+- Scoped runtime source and systemd units committed to main in [750b317](https://github.com/Alief1150/imnehnet-iac/commit/750b3174b3b37f09ea7416f2e953d63fb73d4a94). Server V4.1 parity check had aborted on unrelated EnvironmentsTable differences; full byte parity not certified. No BTRFS or unrelated source changes included.
+- Browser, reboot, outage, race and full suite tests remain pending. [Handoff](chat-archive/2026-12-05-runtime-inventory-handoff.md).
+
+Earlier observations below are historical and have not all been rechecked.
 
 ## Physical host
 

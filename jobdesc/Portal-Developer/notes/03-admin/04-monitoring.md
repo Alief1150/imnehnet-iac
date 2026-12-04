@@ -5,6 +5,8 @@
 **Sumber:** Repository `Alief1150/imnehnet-iac`, branch `main` (audit 23 November 2026)  
 **Status: Implementasi terverifikasi pada source final; bukti end-to-end dan screenshot menyusul.
 
+**Pembaruan terfokus 5 Desember 2026:** runtime inventory dan polling diperbarui pada commit [750b317](https://github.com/Alief1150/imnehnet-iac/commit/750b3174b3b37f09ea7416f2e953d63fb73d4a94). Audit 23 November tetap historis; tidak seluruh fitur diuji ulang.
+
 ## 1. Deskripsi dan fungsi modul
 
 Admin Monitoring memperlihatkan telemetry host fisik, VM IAAS-MGMT/LAB-ENV/LAB-ATK, CPU, memory, storage, container, dan status endpoint monitoring.
@@ -116,7 +118,7 @@ Grafik **Infrastructure Performance** memperlihatkan histori Prometheus (pada UI
 <sub>File: `05-container-state.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
 
 
-**Container State** adalah grafik donat inventaris Incus dari LAB-ENV dan LAB-ATK, bukan metrik VM. Handler `containerInventory()` memanggil `IncusInventoryMonitoringService::summary()` untuk membaca snapshot cache. Proses pembaruan terpisah melalui CLI membaca daftar instance, mengelompokkan `running`, `stopped`, `other`, dan menghitung `total`. Snapshot dianggap stale setelah 180 detik; tampilan web tidak langsung menjalankan `incus list` pada setiap polling.
+**Container State** adalah grafik donat inventaris Incus dari LAB-ENV dan LAB-ATK, bukan metrik VM. Handler `containerInventory()` memanggil `IncusInventoryMonitoringService::summary()` untuk membaca snapshot cache. Proses pembaruan terpisah melalui CLI membaca daftar instance, mengelompokkan `running`, `stopped`, `other`, dan menghitung `total`. Snapshot dianggap stale setelah 45 detik. Collector CLI systemd menjalankan `monitoring:refresh-incus` 10 detik setelah koleksi sebelumnya selesai, dengan cache lock 60 detik. Web tidak menjalankan `incus list` pada setiap polling.
 
 ```php
     /** @return array<string, mixed> */
@@ -141,6 +143,38 @@ Grafik **Infrastructure Performance** memperlihatkan histori Prometheus (pada UI
 ```
 
 <sub>Sumber kode asli: [Monitoring.php — containerInventory](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Monitoring.php#L67) · [monitoring.blade.php — Container State](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/monitoring.blade.php#L444) · [IncusInventoryMonitoringService.php](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Services/IncusInventoryMonitoringService.php) · [RefreshIncusMonitoring.php](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Console/Commands/RefreshIncusMonitoring.php)</sub>
+
+#### Pembaruan collector dan donut — 5 Desember 2026
+
+| Komponen | Implementasi | Fungsi |
+|---|---|---|
+| Collector | `IncusInventoryMonitoringService::refresh()` | CLI-only; lock membatasi refresh bersamaan |
+| Runtime | `collectInventory()` | Agregasi status dan rekonsiliasi runtime record settled ketika kedua plane tersedia |
+| Blade | `wire:poll.10s` | Memperbarui angka, waktu dan peringatan |
+| ApexCharts | `setInterval(refreshIncus, 5000)` | Snapshot cache setiap 5 detik pada tab terlihat; busy guard |
+| Freshness | `STALE_AFTER_SECONDS = 45` | Snapshot lewat batas dinyatakan stale |
+
+```javascript
+const counts = [
+    inventory.running,
+    inventory.stopped,
+    inventory.other,
+].map(Number);
+const valid = counts.every(value => Number.isFinite(value) && value >= 0);
+
+if (!valid || Number(inventory.total) !==
+    counts.reduce((sum, value) => sum + value, 0)) {
+    donut.updateSeries([]);
+    return;
+}
+donut.updateSeries(counts.some(value => value > 0) ? counts : []);
+```
+
+Sebelum bagian tersebut, handler mengosongkan seri jika snapshot tidak fresh atau bukan 2/2 plane; catch juga mengosongkan seri. Inventory lengkap berjumlah nol menggunakan seri kosong dan pesan no-data; angka Blade menunjukkan nol. Inventory parsial dapat menampilkan angka parsial dengan peringatan. Donut dan angka Blade punya interval berbeda sehingga transisi sementara mungkin terjadi. Uji visual stale/partial/empty masih pending.
+
+Collector: [service](../../../../webportal/scripts/systemd/imnehnet-incus-inventory.service), [timer](../../../../webportal/scripts/systemd/imnehnet-incus-inventory.timer). [Runbook](../../../../docs/runbook.md#2026-12-05--runtime-inventory-collector).
+
+Bukti operator: sebelum recovery 20 Running/15 Stopped; 01:19 WIB 4/31, kemudian sekitar 01:26 WIB 6/29. Total tetap 35; database cocok 34/34. [Handoff runtime 5 Desember 2026](../../../../docs/chat-archive/2026-12-05-runtime-inventory-handoff.md).
 
 ### 2.5 Telemetry Endpoints — Kesehatan Backend Monitoring
 

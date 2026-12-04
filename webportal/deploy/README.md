@@ -5,7 +5,7 @@ application: a web application that can rewrite the web server's configuration
 is a web application that can hand itself root. These files exist so a human can
 review exactly what will change, and then run it deliberately.
 
-## Current state, as measured
+## Historical deployment baseline (before Apache installation)
 
 Apache is installed and running, and it is **not serving the portal**:
 
@@ -25,6 +25,10 @@ be the production arrangement.
 Apache is also missing every module the terminal would need. `proxy`,
 `proxy_http`, `proxy_wstunnel`, `headers`, `rewrite` and `ssl` are all disabled,
 and `AllowOverride None` means an `.htaccess` cannot substitute for them.
+
+## Runtime inventory update — 2026-12-05
+
+Operator evidence on IAAS-MGMT confirms Apache 2.4.58 serves /up on port 80 with HTTP 200. The historical development-server baseline above is not current. Inventory collector is running under iaas as systemd oneshot/timer; old inventory-only cron removed, other scheduler and supervisors retained. See [versioned units](../scripts/systemd/) and [runtime runbook](../../docs/runbook.md#2026-12-05--runtime-inventory-collector). Do not reinstall Apache, change permissions or migrate production to adopt this patch. Actual TLS/debug settings must be checked independently.
 
 ## Installing
 

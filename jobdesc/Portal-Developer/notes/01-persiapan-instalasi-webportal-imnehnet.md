@@ -350,3 +350,13 @@ Tahap lanjutan dalam dokumentasi **Portal Developer** adalah **02 — Pembuatan 
 
 
 ---
+
+## Pembaruan deployment — collector runtime (5 Desember 2026)
+
+Collector `monitoring:refresh-incus` sebelumnya menggunakan cron setiap menit. Operator mengaktifkan systemd timer dengan service oneshot sebagai iaas; hanya cron khusus inventory dihapus. Scheduler Laravel, queue dan shell supervisor dipertahankan.
+
+- [Unit service](../../../webportal/scripts/systemd/imnehnet-incus-inventory.service): working directory production, timeout 45 detik, tanpa hak istimewa baru.
+- [Unit timer](../../../webportal/scripts/systemd/imnehnet-incus-inventory.timer): interval 10 detik setelah service inactive.
+- [Runbook dan rollback](../../../docs/runbook.md#2026-12-05--runtime-inventory-collector): deployment manual terkontrol.
+
+Bukti operator: timer active/enabled, service Result=success / ExecMainStatus=0, PHP lint dan Blade cache berhasil, /up HTTP 200 pada Apache. Reboot dan full suite belum diuji. Unit di GitHub tidak otomatis mengubah server.

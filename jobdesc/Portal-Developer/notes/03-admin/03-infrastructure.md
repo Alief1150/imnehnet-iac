@@ -172,6 +172,12 @@ Modul dibuat dengan **Filament/Livewire PHP** untuk state, pengambilan data, oto
 
 - **Kontrol Refresh dan Aksi Infrastruktur** — `getHeaderActions()` menentukan interaksi pada bagian atas panel; cek handler serta dampak sebelum pengujian. <sub>[Source lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Infrastructure.php)</sub>
 
+#### Integrasi lifecycle dan runtime — 5 Desember 2026
+
+OpenTofu tetap mengelola desired power melalui `running = var.desired_running`. [Modul tofu](../../../../tofu/main.tf) kini menetapkan `boot.autostart=false` untuk mencegah unconditional auto-start. Ini bukan perintah stop atau jaminan recovery lintas versi Incus. Path efektif Laravel terverifikasi `/home/iaas/imnehnet-iac/tofu`, OpenTofu 1.12.6. Tidak ada global apply, perubahan ACL, storage, jaringan atau Ansible dalam patch ini.
+
+Collector CLI mengagregasi dua compute plane dan merekonsiliasi observed runtime Environments; service probes Infrastructure tetap independen. Status Healthy bukan bukti semua lifecycle berjalan. Enam instance existing di luar recovery masih true saat audit, termasuk satu pair stopped. [Handoff runtime 5 Desember 2026](../../../../docs/chat-archive/2026-12-05-runtime-inventory-handoff.md).
+
 ### 2.6 Service Probes dan Health Infrastruktur
 
 **Bukti tampilan — service probes**

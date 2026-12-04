@@ -6,6 +6,8 @@
 
 > Cuplikan berasal dari source asli dan diberi **komentar tambahan**. Potongan baris bukan file lengkap siap tempel. Source GitHub dan deployment server dapat berbeda jika ada patch lokal yang belum dipush.
 
+**Pembaruan terfokus 5 Desember 2026:** runtime inventory dan polling diperbarui pada commit [750b317](https://github.com/Alief1150/imnehnet-iac/commit/750b3174b3b37f09ea7416f2e953d63fb73d4a94). Audit 23 November tetap historis; tidak seluruh fitur diuji ulang.
+
 ## 1. Tujuan halaman
 
 Resource Filament untuk inventaris, provisioning/runtime status, filter, dan lifecycle container. Table/Actions dideklarasikan lewat PHP sehingga tidak perlu satu Blade untuk setiap tombol.
@@ -156,7 +158,15 @@ tr.imnehnet-pair-student-victim > td {
 
 **Fungsi:** Runtime dibedakan dari provisioning status agar status tidak rancu. Deklarasi di PHP digunakan Filament/Livewire untuk data dan tindakan. Perhatikan validasi, callback, serta nilai status dari model/service saat menguji.
 
-- **Polling Otomatis Selama Provisioning dan Lifecycle** — `getPollingInterval()` mengaktifkan polling saat environment masih Provisioning, Configuring, Resetting atau Deleting; polling bukan sinyal bahwa operasi benar-benar berhasil. <sub>[Source lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Environments/Pages/ListEnvironments.php)</sub>
+- **Polling otomatis runtime tabel** — `EnvironmentsTable::configure()` menggunakan 4 detik saat lifecycle in-flight dan 5 detik saat settled. `ListEnvironments::getPollingInterval()` yang terpisah tetap kondisional. Polling bukan bukti sukses operasi.
+
+```php
+->poll(fn (): string => self::shouldPoll() ? '4s' : '5s')
+```
+
+Runtime dibaca dari database. Collector CLI menangkap record READY/STOPPED sebelum observasi Incus. Jika kedua plane tersedia, status aktual Running/Stopped/Frozen/Unknown diterapkan hanya pada record yang identitas, lifecycle, runtime lama dan timestamp masih cocok. Protected reference dan project non-default dilewati. Tidak mengubah lifecycle, LabSession, objective, ownership atau menjalankan power operation. Optimistic guard mengurangi risiko race tetapi tidak menjamin atomisitas terhadap lifecycle. Pada outage, runtime database terakhir masih dapat terlihat; indikator freshness tabel dan tes race/outage masih diperlukan.
+
+Kolom Provisioning sengaja memformat lifecycle STOPPED sebagai Ready; badge Runtime tetap terpisah. Gunakan filter State mismatch untuk menelaah perbedaan; Ready bukan berarti container pasti Running.
 
 Tabel Environments membedakan **Admin Pair**, **Student Pair**, dan environment independen; urutan tampilannya memprioritaskan Admin Pair, lalu Student yang masih provisioning, kemudian record lain berdasarkan waktu. Status lifecycle dan status runtime merupakan dua kolom yang berbeda.
 
@@ -276,6 +286,19 @@ Pada server IAAS-MGMT, operator melaporkan pengujian Session #125 / Student #67 
 - **Tombol/aksi:** konfigurasi Filament `Action::make(...)` atau direktif Livewire memanggil callback/method, termasuk pemeriksaan izin dan kondisi record.
 - **Filter/state:** input atau select mengganti nilai state yang diproses pada query/method backend.
 - **Hasil:** keberhasilan proses harus diperiksa pada status dan catatan sebenarnya; bukan hanya perubahan warna badge.
+
+### Pemulihan dan validasi runtime — 5 Desember 2026
+
+| Pemeriksaan | Hasil aktual operator | Status |
+|---|---|---|
+| Recovery student pair | 14/14 victim dihentikan normal; tidak ada Reset/Delete | PASS |
+| Autostart existing target | 28/28 nilai false diverifikasi | PASS |
+| DB runtime vs Incus | 34/34 cocok, 0 mismatch | PASS |
+| Koleksi 2 plane | 35 instance, 6 Running/29 Stopped sekitar 01:26 WIB | PASS |
+| Deteksi perubahan berikutnya | Pair sebelumnya stopped menjadi Running dan DB cocok | PASS observasi, bukan tes klik tombol |
+| Start/Stop/Reset/Delete melalui UI, reboot, outage | Bukti skenario baru belum lengkap | BELUM DIUJI |
+
+Satu container audit di LAB-ATK tidak mempunyai record Environments; inventory fisik 35 dan record managed 34. Tidak dihapus. [Handoff runtime 5 Desember 2026](../../../../docs/chat-archive/2026-12-05-runtime-inventory-handoff.md).
 
 ## 6. Pengujian dan evaluasi
 
