@@ -2,6 +2,9 @@
 
 namespace App\Services;
 
+use App\Enums\EnvironmentStatus;
+use App\Enums\RuntimeStatus;
+use App\Models\LabEnvironment;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Process;
@@ -12,7 +15,7 @@ final class IncusInventoryMonitoringService
 {
     private const CACHE_KEY = 'monitoring.incus.inventory.snapshot.v2';
 
-    private const STALE_AFTER_SECONDS = 180;
+    private const STALE_AFTER_SECONDS = 45;
 
     /**
      * Read-only for web requests: NEVER executes incus.
@@ -53,7 +56,37 @@ final class IncusInventoryMonitoringService
             throw new RuntimeException('Incus inventory refresh is CLI-only.');
         }
 
+        $lock = Cache::lock(
+            'monitoring.incus.inventory.refresh.lock',
+            60
+        );
+
+        if (! $lock->get()) {
+            return $this->summary();
+        }
+
+        try {
+            return $this->collectInventory();
+        } finally {
+            $lock->release();
+        }
+    }
+
+    private function collectInventory(): array
+    {
         $result = $this->emptySummary();
+
+        // IMNEHNET_RUNTIME_RECONCILIATION_V2
+        // Capture records before observing Incus.
+        $records = LabEnvironment::query()
+            ->whereIn('status', [
+                EnvironmentStatus::Ready->value,
+                EnvironmentStatus::Stopped->value,
+            ])
+            ->get();
+
+        $observed = [];
+
         $binary = (string) config('infrastructure.incus_binary', 'incus');
         $remotes = [
             'LAB-ENV' => (string) config('infrastructure.incus_remote', 'lab-env:'),
@@ -72,16 +105,27 @@ final class IncusInventoryMonitoringService
                     throw new RuntimeException('Unexpected Incus inventory response.');
                 }
                 $counts = ['running' => 0, 'stopped' => 0, 'other' => 0];
+                $remoteStates = [];
                 foreach ($instances as $instance) {
                     if (! is_array($instance)) {
                         continue;
                     }
                     $status = strtolower((string) ($instance['status'] ?? 'unknown'));
                     $key = in_array($status, ['running', 'stopped'], true) ? $status : 'other';
+                    if (is_string($instance['name'] ?? null)) {
+                        $remoteStates[$instance['name']] = match ($status) {
+                            'running' => RuntimeStatus::Running,
+                            'stopped' => RuntimeStatus::Stopped,
+                            'frozen' => RuntimeStatus::Frozen,
+                            default => RuntimeStatus::Unknown,
+                        };
+                    }
+
                     $counts[$key]++;
                     $result[$key]++;
                     $result['total']++;
                 }
+                $observed[rtrim($remote, ':')] = $remoteStates;
                 $result['available']++;
                 $result['hosts'][$host] = ['status' => 'available', 'counts' => $counts];
             } catch (Throwable $exception) {
@@ -92,6 +136,48 @@ final class IncusInventoryMonitoringService
                     'host' => $host,
                     'error_type' => get_class($exception),
                 ]);
+            }
+        }
+
+        if ($result['available'] === 2) {
+            foreach ($records as $record) {
+                if ($record->isProtected()) {
+                    continue;
+                }
+
+                if (($record->incus_project ?: 'default') !== 'default') {
+                    continue;
+                }
+
+                $remote = rtrim((string) $record->incus_remote, ':');
+                $name = (string) $record->container_name;
+
+                if (! in_array($remote, ['lab-env', 'lab-atk'], true)) {
+                    continue;
+                }
+
+                $runtime = $observed[$remote][$name]
+                    ?? RuntimeStatus::Unknown;
+
+                if ($runtime === $record->runtime_status) {
+                    continue;
+                }
+
+                // Optimistic concurrency guard.
+                // Never overwrite an in-flight lifecycle operation.
+                LabEnvironment::query()
+                    ->whereKey($record->getKey())
+                    ->where('container_name', $name)
+                    ->where('incus_remote', $record->incus_remote)
+                    ->where('incus_project', $record->getRawOriginal('incus_project'))
+                    ->where('user_id', $record->user_id)
+                    ->where('tofu_workspace', $record->tofu_workspace)
+                    ->where('status', $record->status->value)
+                    ->where('runtime_status', $record->getRawOriginal('runtime_status'))
+                    ->where('updated_at', $record->getRawOriginal('updated_at'))
+                    ->update([
+                        'runtime_status' => $runtime->value,
+                    ]);
             }
         }
 

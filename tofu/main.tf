@@ -28,7 +28,7 @@ resource "incus_instance" "student_lab" {
   running = var.desired_running
 
   config = {
-    "boot.autostart" = "true"
+    "boot.autostart" = "false"
     "limits.cpu"     = tostring(var.cpu_limit)
     "limits.memory"  = var.memory_limit
   }

@@ -726,11 +726,9 @@ CSS;
                         }
                     }),
             ])
-            // poll() takes a closure rather than a condition, so the interval
-            // is returned only while something is in flight and null once every
-            // environment has settled. A permanent timer would keep hitting the
-            // database and the compute plane for a list that is not changing.
-            ->poll(fn (): ?string => self::shouldPoll() ? '4s' : null)
+            // Poll the database-backed runtime even when lifecycle is settled.
+            // Incus inventory is collected separately by the CLI collector.
+            ->poll(fn (): string => self::shouldPoll() ? '4s' : '5s')
             ->paginated([10, 25, 50]);
     }
 

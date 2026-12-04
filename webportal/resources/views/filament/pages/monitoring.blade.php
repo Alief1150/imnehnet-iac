@@ -703,6 +703,7 @@
                         inventory.freshness !== 'fresh' ||
                         Number(inventory.available) !== 2
                     ) {
+                        donut.updateSeries([]);
                         return;
                     }
 
@@ -716,11 +717,22 @@
                         value => Number.isFinite(value) && value >= 0
                     );
 
-                    if (valid && counts.some(value => value > 0)) {
-                        donut.updateSeries(counts);
+                    if (
+                        !valid ||
+                        Number(inventory.total) !==
+                            counts.reduce((sum, value) => sum + value, 0)
+                    ) {
+                        donut.updateSeries([]);
+                        return;
                     }
+
+                    donut.updateSeries(
+                        counts.some(value => value > 0)
+                            ? counts
+                            : []
+                    );
                 } catch (error) {
-                    // Keep the previous verified inventory chart.
+                    donut.updateSeries([]);
                 } finally {
                     incusBusy = false;
                 }
@@ -731,7 +743,7 @@
             };
             refreshVm(); refreshIncus(); tickClock();
             const interval = setInterval(refreshVm, 10000);
-            const incusInterval = setInterval(refreshIncus, 30000);
+            const incusInterval = setInterval(refreshIncus, 5000);
             const clockInterval = setInterval(tickClock, 1000);
             document.addEventListener('livewire:navigating', () => {
                 clearInterval(interval);

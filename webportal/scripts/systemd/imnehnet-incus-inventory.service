@@ -1,0 +1,13 @@
+[Unit]
+Description=IMNEHNET Incus Runtime Inventory Collector
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=iaas
+WorkingDirectory=/home/iaas/projects/webportal-iaas
+Environment=HOME=/home/iaas
+ExecStart=/usr/bin/php artisan monitoring:refresh-incus --no-interaction
+TimeoutStartSec=45
+NoNewPrivileges=true
