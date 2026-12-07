@@ -620,7 +620,22 @@
             performance.render();
             const updateChart = () => {
                 const dataset = seriesData?.[metric] ?? {};
-                performance.updateSeries(hosts.map(host => ({ name: host, data: dataset[host] ?? [] })));
+
+                const hasData = hosts.some(host =>
+                    Array.isArray(dataset[host]) &&
+                    dataset[host].length > 0
+                );
+
+                if (!hasData) return;
+
+                performance.updateSeries(
+                    hosts.map(host => ({
+                        name: host,
+                        data: Array.isArray(dataset[host])
+                            ? dataset[host]
+                            : [],
+                    }))
+                );
             };
             const buttons = root.querySelectorAll('[data-monitor-metric]');
             buttons.forEach(button => button.addEventListener('click', () => {

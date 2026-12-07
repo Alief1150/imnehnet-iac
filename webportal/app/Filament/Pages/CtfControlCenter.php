@@ -23,10 +23,24 @@ final class CtfControlCenter extends Page
 
     public string $search = '';
     public string $statusFilter = 'all';
+    // IMNEHNET_HISTORY_V40
+    public string $ctfStatusFilter = 'all';
+    public string $historyVisibility = 'visible';
+
+    #[\Livewire\Attributes\Locked]
+    public ?int $pendingHistoryId = null;
+
+    #[\Livewire\Attributes\Locked]
+    public bool $pendingHistoryArchive = true;
+
+    // IMNEHNET_V41_LITE
+    #[\Livewire\Attributes\Locked]
+    public bool $pendingHistoryPermanent = false;
     public string $courseFilter = 'all';
     public ?int $selectedSession = null;
     public string $viewMode = 'current';
     public int $historyPage = 1;
+    public int $historyPerPage = 30;
     public string $inspectorTab = 'overview';
     public ?int $editingCourse = null;
     public string $courseTitle = '';
@@ -44,7 +58,7 @@ final class CtfControlCenter extends Page
 
     private function ensureAdmin(): void
     {
-        abort_unless(auth()->user()?->isAdmin() === true, 403);
+        abort_unless(auth()->user()?->isAdmin() === true && auth()->user()?->isActive() === true, 403);
     }
 
     public function inspect(int $sessionId): void
@@ -124,6 +138,56 @@ final class CtfControlCenter extends Page
     }
 
     // IMNEHNET_CTF_V3 — Read-only student monitoring; editing actions above remain unchanged.
+
+    private function resetHistoryFiltersPage(): void
+    {
+        $this->ensureAdmin();
+        $this->historyPage = 1;
+        $this->selectedSession = null;
+        $this->pendingHistoryId = null;
+    }
+
+    public function updatedCtfStatusFilter(): void
+    {
+        $this->resetHistoryFiltersPage();
+        if (! in_array($this->ctfStatusFilter, \App\Services\GuidedCtf\HistoryVisibility::CTF_STATUSES, true)) {
+            $this->ctfStatusFilter = 'all';
+        }
+    }
+
+    public function updatedHistoryVisibility(): void
+    {
+        $this->resetHistoryFiltersPage();
+        if (! in_array($this->historyVisibility, ['visible', 'archived'], true)) {
+            $this->historyVisibility = 'visible';
+        }
+    }
+
+    public function clearSessionFilters(): void
+    {
+        $this->resetHistoryFiltersPage();
+        $this->search = '';
+        $this->statusFilter = 'all';
+        $this->ctfStatusFilter = 'all';
+        $this->courseFilter = 'all';
+        $this->historyVisibility = 'visible';
+    }
+
+    public function updatedSearch(): void
+    {
+        $this->resetHistoryFiltersPage();
+    }
+
+    public function updatedStatusFilter(): void
+    {
+        $this->resetHistoryFiltersPage();
+    }
+
+    public function updatedCourseFilter(): void
+    {
+        $this->resetHistoryFiltersPage();
+    }
+
     public function switchView(string $mode): void
     {
         $this->ensureAdmin();
@@ -131,6 +195,9 @@ final class CtfControlCenter extends Page
         $this->viewMode = $mode;
         $this->historyPage = 1;
         $this->statusFilter = 'all';
+        $this->ctfStatusFilter = 'all';
+        $this->historyVisibility = 'visible';
+        $this->pendingHistoryId = null;
         $this->selectedSession = null;
     }
 
@@ -163,93 +230,167 @@ final class CtfControlCenter extends Page
     // IMNEHNET_CTF_DELETE_FIX_V361
     public function deleteHistorySession(int $id): void
     {
+        // Compatibility for an old browser tab: this can only open a modal.
+        $this->requestHistoryChange($id, true);
+    }
+
+    private function notifyHistoryDeleteFailure(): void
+    {
+        \Filament\Notifications\Notification::make()
+            ->title('History operation failed')
+            ->danger()
+            ->send();
+    }
+
+    public function requestPermanentDelete(int $id): void
+    {
         $this->ensureAdmin();
 
-        $connection = (new LabSession())->getConnection();
+        abort_unless(
+            $this->viewMode === 'history'
+            && $this->historyVisibility === 'archived',
+            409
+        );
 
-        $connection->transaction(function () use ($id): void {
-            $session = LabSession::query()
-                ->whereKey($id)
-                ->lockForUpdate()
-                ->firstOrFail();
+        $this->requestHistoryChange($id, false);
 
-            $status = $session->status?->value;
+        $this->pendingHistoryPermanent =
+            $this->pendingHistoryId === $id;
+    }
 
-            abort_unless(
-                in_array($status, ['DELETED', 'FAILED'], true),
-                409,
-                'Only FAILED or DELETED sessions can be removed.'
-            );
+    private function permanentlyDeleteArchivedHistory(int $id): void
+    {
+        $this->ensureAdmin();
 
-            abort_unless(
-                User::query()
-                    ->whereKey($session->user_id)
-                    ->where('role', 'student')
-                    ->exists(),
-                403,
-                'Session does not belong to a student.'
-            );
+        abort_unless(
+            $this->viewMode === 'history'
+            && $this->historyVisibility === 'archived',
+            409
+        );
 
-            abort_if(
-                $session->victim_environment_id !== null ||
-                $session->attacker_environment_id !== null,
-                409,
-                'Session still references lab environments.'
-            );
+        $actor = auth()->user();
 
-            // IMNEHNET_CTF_DELETE_FIX_V362
-            //
-            // This action removes historical DB records only.
-            // Historical container names are not reliable ownership
-            // indicators because names are reused across sessions.
-            //
-            // Environment-ID references are checked above.
-            // No Incus, OpenTofu or environment cleanup is invoked.
+        $session = (new LabSession)->getConnection()->transaction(
+            function () use ($id) {
+                $session = LabSession::query()
+                    ->whereKey($id)
+                    ->whereNotNull('admin_history_hidden_at')
+                    ->lockForUpdate()
+                    ->firstOrFail();
 
-            $ownerId = $session->user_id;
-            $courseId = $session->course_id;
+                abort_unless(
+                    \App\Services\GuidedCtf\HistoryVisibility::eligible($session),
+                    409
+                );
 
-            // objective_progress uses ON DELETE CASCADE.
-            $session->delete();
+                abort_unless(
+                    User::query()
+                        ->whereKey($session->user_id)
+                        ->where('role', \App\Enums\UserRole::Student->value)
+                        ->exists(),
+                    403
+                );
 
-            \Illuminate\Support\Facades\Log::notice(
-                'CTF history permanently deleted',
-                [
-                    'session_id' => $id,
-                    'student_id' => $ownerId,
-                    'course_id' => $courseId,
-                    'admin_id' => auth()->id(),
-                ]
-            );
-        });
+                if ($session->delete() !== true) {
+                    throw new \RuntimeException('Deletion failed');
+                }
 
-        // Archive metadata resides in the portal DB.
+                return $session;
+            }
+        );
+
         try {
-            \Illuminate\Support\Facades\DB::table(
-                'ctf_history_archives_v35'
-            )
-                ->where('lab_session_id', $id)
-                ->delete();
-        } catch (\Throwable $e) {
-            \Illuminate\Support\Facades\Log::warning(
-                'CTF archive metadata cleanup failed',
-                [
-                    'session_id' => $id,
-                    'error' => $e->getMessage(),
-                ]
+            \Illuminate\Support\Facades\Log::notice(
+                'PERMANENT_DELETE_CTF_HISTORY',
+                ['session_id' => $id, 'admin_id' => $actor->id]
             );
-        }
 
-        if ($this->selectedSession === $id) {
-            $this->selectedSession = null;
+            app(\App\Services\ActivityLogService::class)->record(
+                $actor,
+                'PERMANENT_DELETE_CTF_HISTORY',
+                $session,
+                'success',
+                'Permanently deleted archived CTF history.'
+            );
+        } catch (\Throwable $error) {
+            report($error);
         }
 
         $this->historyPage = 1;
 
         \Filament\Notifications\Notification::make()
-            ->title('CTF session permanently deleted')
+            ->title('History permanently deleted')
             ->success()
             ->send();
+    }
+
+    public function requestHistoryRestore(int $id): void
+    {
+        $this->requestHistoryChange($id, false);
+    }
+
+    private function requestHistoryChange(int $id, bool $archive): void
+    {
+        $this->ensureAdmin();
+        abort_unless($this->viewMode === 'history', 409);
+        $this->pendingHistoryId = null;
+        $this->pendingHistoryPermanent = false;
+        try {
+            app(\App\Services\GuidedCtf\HistoryVisibility::class)->preview(auth()->user(), $id);
+        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException | \Symfony\Component\HttpKernel\Exception\HttpExceptionInterface $error) {
+            \Filament\Notifications\Notification::make()->title('History is unavailable or still linked to a lab')->warning()->send();
+            return;
+        }
+        $this->selectedSession = null;
+        $this->pendingHistoryArchive = $archive;
+        $this->pendingHistoryId = $id;
+    }
+
+    public function cancelHistoryChange(): void
+    {
+        $this->ensureAdmin();
+        $this->pendingHistoryId = null;
+    }
+
+    public function confirmHistoryChange(): void
+    {
+        $this->ensureAdmin();
+        abort_unless($this->viewMode === 'history', 409);
+        if ($this->pendingHistoryId === null) {
+            return;
+        }
+        $id = $this->pendingHistoryId;
+        $archive = $this->pendingHistoryArchive;
+        try {
+            if ($this->pendingHistoryPermanent) {
+                $this->permanentlyDeleteArchivedHistory($id);
+                return;
+            }
+
+            app(\App\Services\GuidedCtf\HistoryVisibility::class)->change(auth()->user(), $id, $archive);
+            \Filament\Notifications\Notification::make()->title($archive ? 'History removed from Admin list' : 'History restored')->success()->send();
+            $this->historyPage = 1;
+        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException | \Symfony\Component\HttpKernel\Exception\HttpExceptionInterface $error) {
+            \Filament\Notifications\Notification::make()->title('History changed; refresh and try again')->warning()->send();
+        } catch (\Throwable $error) {
+            report($error);
+            $this->notifyHistoryDeleteFailure();
+        } finally {
+            $this->pendingHistoryId = null;
+            $this->pendingHistoryPermanent = false;
+        }
+    }
+
+    public function updatedHistoryPerPage($value): void
+    {
+        $this->ensureAdmin();
+
+        $value = (int) $value;
+        $this->historyPerPage = in_array(
+            $value, [10, 30, 50, 100], true
+        ) ? $value : 30;
+
+        $this->historyPage = 1;
     }
 
     public function nextHistoryPage(): void
@@ -276,9 +417,9 @@ final class CtfControlCenter extends Page
         $historyStatuses = ['COMPLETED', 'FAILED', 'DELETING', 'DELETED'];
         $base = LabSession::query()->whereIn('user_id', $studentIds);
         $current = (clone $base)->whereIn('status', $currentStatuses)->get();
-        $activeIds = $current->pluck('id')->all();
+        $allSessions = (clone $base)->get(['id', 'course_id', 'status']);
         $counts = ObjectiveProgress::query()
-            ->whereIn('lab_session_id', $activeIds)
+            ->whereIn('lab_session_id', $allSessions->pluck('id')->all())
             ->where('status', ObjectiveStatus::Completed->value)
             ->selectRaw('lab_session_id, COUNT(*) AS qty')
             ->groupBy('lab_session_id')->pluck('qty', 'lab_session_id');
@@ -286,23 +427,57 @@ final class CtfControlCenter extends Page
         $working = 0;
         foreach ($current as $session) {
             $done = (int) ($counts->get($session->id) ?? 0);
-            if ($done > 0) {
+            $total = (int) ($courseMap->get($session->course_id)?->objectives_count ?? 0);
+
+            $ctfStatus = \App\Support\CtfCompletion::status(
+                $done,
+                $total,
+                $session->status?->value ?? 'UNKNOWN'
+            );
+
+            if ($ctfStatus === 'IN PROGRESS') {
                 $working++;
-            } elseif (in_array($session->status?->value, ['READY', 'RUNNING', 'STOPPED'], true)) {
+            } elseif (
+                $ctfStatus === 'NOT STARTED'
+                && in_array($session->status?->value, ['READY', 'RUNNING', 'STOPPED'], true)
+            ) {
                 $ready++;
             }
         }
+        $completed = $allSessions->filter(
+            function (LabSession $session) use ($courseMap, $counts): bool {
+                $done = (int) ($counts->get($session->id) ?? 0);
+                $total = (int) ($courseMap->get($session->course_id)?->objectives_count ?? 0);
+
+                return \App\Support\CtfCompletion::status(
+                    $done,
+                    $total,
+                    $session->status?->value ?? 'UNKNOWN'
+                ) === 'COMPLETED';
+            }
+        )->count();
+
         $summary = [
             'current_students' => $current->pluck('user_id')->unique()->count(),
             'ready' => $ready,
             'in_progress' => $working,
-            'completed' => (clone $base)->where('status', 'COMPLETED')->count(),
+            'completed' => $completed,
             'courses' => $courses->count(),
             'history' => (clone $base)->whereIn('status', $historyStatuses)->count(),
         ];
 
         $allowed = array_merge($currentStatuses, $historyStatuses);
+        $visibleHistory = (clone $base)->whereIn('status', $historyStatuses);
+        \App\Services\GuidedCtf\HistoryVisibility::scope($visibleHistory, \App\Services\GuidedCtf\HistoryVisibility::ADMIN_COLUMN, false);
+        $summary['history'] = $visibleHistory->count();
+        $archivedHistory = (clone $base)->whereIn('status', $historyStatuses);
+        \App\Services\GuidedCtf\HistoryVisibility::scope($archivedHistory, \App\Services\GuidedCtf\HistoryVisibility::ADMIN_COLUMN, true);
+        $summary['archived_history'] = $archivedHistory->count();
+
         $query = (clone $base)->whereIn('status', $this->viewMode === 'history' ? $historyStatuses : $currentStatuses);
+        if ($this->viewMode === 'history') {
+            \App\Services\GuidedCtf\HistoryVisibility::scope($query, \App\Services\GuidedCtf\HistoryVisibility::ADMIN_COLUMN, $this->historyVisibility === 'archived');
+        }
         if ($this->statusFilter !== 'all' && in_array($this->statusFilter, $allowed, true)) {
             $query->where('status', $this->statusFilter);
         }
@@ -315,16 +490,35 @@ final class CtfControlCenter extends Page
             $matchedCourses = $courses->filter(fn ($c) => Str::contains(Str::lower($c->title), Str::lower($search)))->pluck('id')->all();
             $query->where(fn ($q) => $q->whereIn('user_id', $matchedUsers)->orWhereIn('course_id', $matchedCourses));
         }
+        if (in_array($this->ctfStatusFilter, \App\Services\GuidedCtf\HistoryVisibility::CTF_STATUSES, true)) {
+            $matchingIds = $allSessions->filter(function (LabSession $session) use ($courseMap, $counts): bool {
+                return \App\Support\CtfCompletion::status(
+                    (int) ($counts->get($session->id) ?? 0),
+                    (int) ($courseMap->get($session->course_id)?->objectives_count ?? 0),
+                    $session->status?->value ?? 'UNKNOWN'
+                ) === $this->ctfStatusFilter;
+            })->pluck('id')->all();
+
+            $query->whereIntegerInRaw('id', $matchingIds);
+        }
+
         $matched = (clone $query)->count();
 
-        $pageCount = max(1, (int) ceil($matched / 15));
+        
+        $perPage = in_array(
+            $this->historyPerPage,
+            [10, 30, 50, 100],
+            true
+        ) ? $this->historyPerPage : 30;
+
+        $pageCount = max(1, (int) ceil($matched / $perPage));
         $currentPage = min(max(1, $this->historyPage), $pageCount);
 
         $sessions = $query
             ->orderByDesc('updated_at')
             ->orderByDesc('id')
-            ->skip(($currentPage - 1) * 15)
-            ->take(15)
+            ->skip(($currentPage - 1) * $perPage)
+            ->take($perPage)
             ->get();
         $progressCounts = ObjectiveProgress::query()
             ->whereIn('lab_session_id', $sessions->pluck('id')->all())
@@ -335,12 +529,14 @@ final class CtfControlCenter extends Page
             $total = (int) ($courseMap->get($session->course_id)?->objectives_count ?? 0);
             $done = (int) ($progressCounts->get($session->id) ?? 0);
             $status = $session->status?->value ?? 'UNKNOWN';
-            $displayStatus = $status;
-            if (in_array($status, ['READY', 'RUNNING', 'STOPPED'], true)) {
-                $displayStatus = $done > 0 ? 'IN PROGRESS' : 'READY';
-            }
+            $displayStatus = \App\Support\CtfCompletion::status(
+                $done,
+                $total,
+                $status
+            );
             return [
                 'id' => $session->id,
+                'history_can_archive' => \App\Services\GuidedCtf\HistoryVisibility::eligible($session),
                 'student' => $users->get($session->user_id)?->name ?? 'Student unavailable',
                 'email' => $users->get($session->user_id)?->email ?? '—',
                 'course' => $courseMap->get($session->course_id)?->title ?? 'Course unavailable',
@@ -354,6 +550,10 @@ final class CtfControlCenter extends Page
             ];
         });
 
+        $rows = $rows->map(function (array $row): array {
+            $row['ctf_filter_status'] = \App\Services\GuidedCtf\HistoryVisibility::fromRow($row);
+            return $row;
+        });
         $selected = $this->selectedSession ? (clone $base)->whereKey($this->selectedSession)->first() : null;
         $selectedUser = $selected ? $users->get($selected->user_id) : null;
         $selectedCourse = $selected ? $courseMap->get($selected->course_id) : null;

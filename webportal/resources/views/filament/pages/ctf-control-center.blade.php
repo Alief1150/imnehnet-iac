@@ -3,7 +3,7 @@
     <div id="ctf-ui-v31" class="space-y-6" style="--ctf-accent:#10b981">
         <header class="flex flex-wrap items-center justify-between gap-3">
             <div>
-
+                
                 <p class="text-sm text-gray-500 dark:text-gray-400">Verified student progress and course oversight.</p>
             </div>
             <span class="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-xs font-semibold text-emerald-600 dark:text-emerald-400">● Live monitoring · 15s</span>
@@ -23,22 +23,48 @@
                         <button type="button" wire:click="switchView('current')" class="rounded-lg px-4 py-2 text-sm font-semibold {{ $viewMode === 'current' ? 'bg-teal-600 text-white' : 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-200' }}">Current Students</button>
                         <button type="button" wire:click="switchView('history')" class="rounded-lg px-4 py-2 text-sm font-semibold {{ $viewMode === 'history' ? 'bg-teal-600 text-white' : 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-200' }}">History · {{ $data['summary']['history'] }}</button>
                     </div>
-
+                    
 
 <div class="flex items-center gap-2">
     <span class="text-xs text-gray-500">
         {{ $data['matched'] }} matching sessions
     </span>
+    @if ($viewMode === 'history')
+        <select wire:model.live="historyVisibility" aria-label="History visibility" class="ctf40-select">
+            <option value="visible">History</option>
+            <option value="archived">Archived ({{ $data['summary']['archived_history'] }})</option>
+        </select>
+    @endif
+    @if ($search !== '' || $ctfStatusFilter !== 'all' || $statusFilter !== 'all' || $courseFilter !== 'all')
+        <button type="button" wire:click="clearSessionFilters" class="ctf40-btn">Clear filters</button>
+    @endif
+
 </div>
 
 
                 </div>
-                <div class="grid gap-2 p-4 md:grid-cols-3">
+                <div class="grid gap-2 p-4 ctf40-filters">
                     <input type="search" wire:model.live.debounce.500ms="search" placeholder="Search student, email, course…" class="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm dark:border-gray-600 dark:bg-gray-800" />
-                    <select wire:model.live="statusFilter" class="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm dark:border-gray-600 dark:bg-gray-800">
-                        <option value="all">All statuses</option>
-                        @foreach (['CREATING','PROVISIONING','CONFIGURING','READY','RUNNING','STOPPED','RESETTING','COMPLETED','FAILED','DELETING','DELETED'] as $status)
-                            <option value="{{ $status }}">{{ ucwords(strtolower($status)) }}</option>
+                    <select wire:model.live="ctfStatusFilter" aria-label="CTF Status" class="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm dark:border-gray-600 dark:bg-gray-800">
+    <option value="all">All CTF statuses</option>
+    @foreach (\App\Services\GuidedCtf\HistoryVisibility::CTF_STATUSES as $ctfStatus)
+        <option value="{{ $ctfStatus }}">{{ ucwords(strtolower($ctfStatus)) }}</option>
+    @endforeach
+</select>
+<select wire:model.live="statusFilter" aria-label="Lab Status" class="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm dark:border-gray-600 dark:bg-gray-800">
+                        <option value="all">All lab statuses</option>
+                        {{-- IMNEHNET_CTF_FILTER_V403 --}}
+                        @foreach (
+                            ($viewMode === 'history'
+                                ? ['COMPLETED','FAILED','DELETING','DELETED']
+                                : ['CREATING','PROVISIONING','CONFIGURING','READY','RUNNING','STOPPED','RESETTING'])
+                            as $status
+                        )
+                            <option value="{{ $status }}">
+                                {{ $status === 'COMPLETED'
+                                    ? 'Session Finished'
+                                    : ucwords(strtolower($status)) }}
+                            </option>
                         @endforeach
                     </select>
                     <select wire:model.live="courseFilter" class="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm dark:border-gray-600 dark:bg-gray-800">
@@ -51,14 +77,14 @@
                 <div class="overflow-x-auto">
                     <table class="w-full min-w-[760px] text-left text-sm">
                         <thead class="bg-gray-50 text-xs uppercase text-gray-500 dark:bg-gray-800"><tr>
-                            <th class="px-4 py-3">Student</th><th class="px-4 py-3">Course</th><th class="px-4 py-3">Progress</th><th class="px-4 py-3">Status</th><th class="px-4 py-3">Last update</th><th class="px-4 py-3">Action</th>
+                            <th class="px-4 py-3">Student</th><th class="px-4 py-3">Course</th><th class="px-4 py-3">Progress</th><th class="px-4 py-3">CTF Status</th><th class="px-4 py-3">Lab Status</th><th class="px-4 py-3">Last update</th><th class="px-4 py-3">Action</th>
                         </tr></thead>
                         <tbody class="divide-y divide-gray-100 dark:divide-gray-800">
                         @forelse ($data['rows'] as $row)
                             <tr wire:key="ctf-row-{{ $row['id'] }}" class="hover:bg-teal-500/5">
                                 <td class="px-4 py-3"><div class="font-semibold">{{ $row['student'] }}</div><div class="text-xs text-gray-500">{{ $row['email'] }}</div></td>
                                 <td class="px-4 py-3">{{ $row['course'] }}</td>
-
+                                
 <td class="px-4 py-3">
     <div class="ctf34-progress">
         <div class="ctf34-progress-head">
@@ -90,68 +116,94 @@
     </div>
 </td>
 
-                                <td class="px-4 py-3"><span class="rounded-md bg-teal-500/10 px-2 py-1 text-xs font-semibold text-teal-600 dark:text-teal-400">{{ $row['display_status'] }}</span></td>
+                                <td class="px-4 py-3">
+                                    <span @class([
+                                        'rounded-md px-2 py-1 text-xs font-semibold',
+                                        'bg-emerald-500/15 text-emerald-400' => $row['display_status'] === 'COMPLETED',
+                                        'bg-amber-500/15 text-amber-400' => $row['display_status'] === 'IN PROGRESS',
+                                        'bg-red-500/15 text-red-400' => in_array($row['display_status'], ['INCOMPLETE', 'NEEDS ATTENTION'], true),
+                                        'bg-gray-500/15 text-gray-400' => in_array($row['display_status'], ['NOT STARTED'], true),
+                                    ])>{{ $row['display_status'] }}</span>
+                                </td>
+                                <td class="px-4 py-3">
+                                    <span class="rounded-md bg-slate-500/10 px-2 py-1 text-xs font-semibold text-slate-400">{{ $row['status'] === 'COMPLETED'
+                                        ? 'SESSION FINISHED'
+                                        : $row['status'] }}</span>
+                                </td>
                                 <td class="px-4 py-3 text-xs text-gray-500">{{ $row['updated'] }}</td>
                                 <td class="px-4 py-3"><div class="flex flex-wrap items-center gap-2"><button type="button" wire:click="inspect({{ $row['id'] }})" class="rounded-lg bg-teal-500/10 px-3 py-2 text-xs font-semibold text-teal-600 dark:text-teal-400"><span class="ctf32-inline-icon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.1 12a10.9 10.9 0 0 1 19.8 0 10.9 10.9 0 0 1-19.8 0"/><circle cx="12" cy="12" r="3"/></svg></span>Inspect</button>
-
+    
 @if (
     $viewMode === 'history' &&
     in_array($row['status'], ['DELETED', 'FAILED'], true)
 )
-    <button
-        type="button"
-        wire:click="deleteHistorySession({{ $row['id'] }})"
-        wire:confirm="PERMANENT DELETE: Delete this session and its objective progress? This cannot be undone."
-        wire:loading.attr="disabled"
-        wire:target="deleteHistorySession"
-        class="inline-flex items-center gap-1.5 rounded-lg border border-red-300 px-3 py-2 text-xs font-semibold text-red-600 hover:bg-red-50 disabled:opacity-50 dark:border-red-900 dark:text-red-400 dark:hover:bg-red-950/30"
-        title="Delete permanently"
-    >
-        <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.8"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-        >
-            <path d="M3 6h18"/>
-            <path d="M8 6V4h8v2"/>
-            <path d="M19 6l-1 14H6L5 6"/>
-            <path d="M10 11v5M14 11v5"/>
-        </svg>
-        Delete
-    </button>
+    @if ($row['history_can_archive'])
+        @if ($historyVisibility === 'archived')
+            <button type="button" wire:click="requestHistoryRestore({{ $row['id'] }})" wire:loading.attr="disabled" class="ctf40-btn">Restore</button>
+            <button type="button"
+                wire:click="requestPermanentDelete({{ $row['id'] }})"
+                wire:loading.attr="disabled"
+                class="ctf40-btn ctf40-danger">
+                Permanent Delete
+            </button>
+        @else
+            <button type="button" wire:click="deleteHistorySession({{ $row['id'] }})" wire:loading.attr="disabled" class="ctf40-btn ctf40-danger" title="Remove from Admin list only">Delete</button>
+        @endif
+    @endif
 @endif
 
 </div></td>
                             </tr>
                         @empty
-                            <tr><td colspan="6" class="p-8 text-center text-sm text-gray-500">No student sessions match these filters.</td></tr>
+                            <tr><td colspan="7" class="p-8 text-center text-sm text-gray-500">No student sessions match these filters.</td></tr>
                         @endforelse
                         </tbody>
                     </table>
                 </div>
-<div class="flex flex-wrap items-center justify-between gap-3 border-t border-gray-200 p-3 text-xs dark:border-gray-700">
-    <span class="text-gray-500">
+<div class="grid items-center gap-2 border-t border-gray-200
+    p-3 text-xs dark:border-gray-700"
+    style="grid-template-columns: minmax(0,1fr) auto minmax(0,1fr);">
+
+    <div class="min-w-0 text-gray-500 dark:text-gray-400">
         Page {{ $data['currentPage'] }} of {{ $data['pageCount'] }}
         · {{ $data['matched'] }} sessions
-    </span>
-    <div class="flex items-center gap-2">
+    </div>
+
+    <div class="flex items-center justify-center gap-2"
+         style="white-space:nowrap;">
+        <label for="ctf-history-per-page"
+            class="text-gray-500 dark:text-gray-400">
+            Rows per page
+        </label>
+        <select id="ctf-history-per-page"
+            wire:model.change="historyPerPage"
+            aria-label="Rows per page"
+            style="width:76px;min-width:76px;max-width:76px;flex:none;"
+            class="rounded-md border border-gray-300 bg-white
+                   px-2 py-1.5 text-xs text-gray-900
+                   dark:border-gray-700 dark:bg-gray-900
+                   dark:text-gray-100">
+            <option value="10">10</option>
+            <option value="30">30</option>
+            <option value="50">50</option>
+            <option value="100">100</option>
+        </select>
+    </div>
+
+    <div class="flex items-center justify-end gap-1.5"
+         style="white-space:nowrap;">
         <button type="button"
             wire:click="previousHistoryPage"
             @disabled($data['currentPage'] <= 1)
-            class="rounded-lg border border-gray-300 px-3 py-2 disabled:opacity-40 dark:border-gray-700">
+            class="rounded-md border border-gray-300 px-2.5 py-1.5
+                   disabled:opacity-40 dark:border-gray-700">
             Previous
         </button>
         <button type="button"
             wire:click="nextHistoryPage"
             @disabled($data['currentPage'] >= $data['pageCount'])
-            class="rounded-lg border border-gray-300 px-3 py-2 disabled:opacity-40 dark:border-gray-700">
+            class="rounded-md border border-gray-300 px-2.5 py-1.5
+                   disabled:opacity-40 dark:border-gray-700">
             Next
         </button>
     </div>
@@ -199,6 +251,35 @@
         </div>
 
         {{-- IMNEHNET_INSPECTOR_V38 --}}
+        
+    {{-- IMNEHNET_HISTORY_V40 --}}
+    @if ($pendingHistoryId !== null)
+        @teleport('body')
+            <dialog wire:key="ctf40-dialog-{{ $pendingHistoryId }}-{{ (int) $pendingHistoryArchive }}"
+                class="ctf40-dialog" x-data x-init="$el.showModal()"
+                x-on:cancel.prevent="$wire.cancelHistoryChange()"
+                aria-labelledby="ctf40-dialog-title" aria-describedby="ctf40-dialog-desc">
+                <h3 id="ctf40-dialog-title">{{ $pendingHistoryPermanent ? 'Permanently delete history?' : ($pendingHistoryArchive ? 'Remove CTF history?' : 'Restore CTF history?') }}</h3>
+                <p class="ctf40-muted">Session #{{ $pendingHistoryId }}</p>
+                <p id="ctf40-dialog-desc">
+    @if ($pendingHistoryPermanent)
+        This will permanently delete the session, including Student history and objective progress.
+    @else
+                    {{ $pendingHistoryArchive ? 'This removes the record from the Admin history list only. The student history, objective progress and lab records are preserved.' : 'The record will appear in Admin History again. Student visibility will not change.' }}
+    @endif
+                </p>
+                <p class="ctf40-note">{{ $pendingHistoryPermanent ? 'Warning: This action cannot be undone.' : ($pendingHistoryArchive ? 'You can restore this record from Archived.' : 'Only the Admin archive flag will change.') }}</p>
+                <div class="ctf40-dialog-actions">
+                    <button autofocus type="button" wire:click="cancelHistoryChange" wire:loading.attr="disabled" wire:target="confirmHistoryChange" class="ctf40-btn">Cancel</button>
+                    <button type="button" wire:click="confirmHistoryChange" wire:loading.attr="disabled" wire:target="confirmHistoryChange" class="ctf40-btn {{ ($pendingHistoryPermanent || $pendingHistoryArchive) ? 'ctf40-solid-danger' : 'ctf40-solid' }}">
+                        <span wire:loading.remove wire:target="confirmHistoryChange">{{ $pendingHistoryPermanent ? 'Delete permanently' : ($pendingHistoryArchive ? 'Remove from Admin' : 'Restore history') }}</span>
+                        <span wire:loading wire:target="confirmHistoryChange">Processing...</span>
+                    </button>
+                </div>
+            </dialog>
+        @endteleport
+    @endif
+
         @include('filament.pages.partials.ctf-inspector-v38')
 
     </div>
@@ -981,5 +1062,35 @@ html.dark #ctf-ui-v31 .ctf34-progress-percent {
     );
 })();
 </script>
+
+
+<style>
+#ctf-ui-v31 .ctf40-filters {grid-template-columns: minmax(190px,1.4fr) repeat(3,minmax(135px,1fr));}
+#ctf-ui-v31 .ctf40-filters > * {min-width:0;}
+#ctf-ui-v31 .ctf40-badge {display:inline-flex;white-space:nowrap;padding:4px 7px;border-radius:5px;font-size:10px;font-weight:700;background:#64748b20;}
+#ctf-ui-v31 .ctf40-badge[data-status="COMPLETED"] {background:#0d948821;color:#0d9488;}
+html.dark #ctf-ui-v31 .ctf40-badge[data-status="COMPLETED"] {color:#5eead4;}
+#ctf-ui-v31 .ctf40-badge[data-status="IN PROGRESS"] {background:#d9770620;color:#b45309;}
+html.dark #ctf-ui-v31 .ctf40-badge[data-status="IN PROGRESS"] {color:#fbbf24;}
+#ctf-ui-v31 .ctf40-badge[data-status="INCOMPLETE"] {background:#64748b20;}
+#ctf-ui-v31 .ctf40-lab {white-space:nowrap;font-size:11px;font-weight:650;}
+.ctf40-btn,.ctf40-select {border:1px solid #64748b80;border-radius:8px;padding:7px 11px;font-size:12px;font-weight:600;color:inherit;background:transparent;}
+html.dark .ctf40-select option {background:#111827;color:#e2e8f0;}
+.ctf40-danger {color:#dc2626;border-color:#dc262666;}
+html.dark .ctf40-danger {color:#fca5a5;}
+.ctf40-dialog {position:fixed;inset:0;margin:auto;width:min(92vw,490px);max-height:85vh;overflow:auto;padding:24px;border:1px solid #cbd5e1;border-radius:15px;background:#fff;color:#0f172a;box-shadow:0 24px 70px #0005;}
+.ctf40-dialog::backdrop {background:#020617a8;}
+html.dark .ctf40-dialog {background:#111827;color:#e2e8f0;border-color:#334155;}
+.ctf40-dialog h3 {font-size:20px;font-weight:750;}
+.ctf40-dialog p {font-size:13px;line-height:1.65;margin:12px 0;}
+.ctf40-muted {opacity:.7;}
+.ctf40-note {padding:10px;border:1px solid #64748b50;border-radius:8px;}
+.ctf40-dialog-actions {display:flex;justify-content:flex-end;gap:9px;flex-wrap:wrap;margin-top:20px;}
+.ctf40-solid-danger {background:#b91c1c;color:white;border-color:#b91c1c;}
+.ctf40-solid {background:#0f766e;color:white;border-color:#0f766e;}
+.ctf40-btn:disabled {opacity:.55;cursor:wait;}
+@media(max-width:1100px){#ctf-ui-v31 .ctf40-filters{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:560px){#ctf-ui-v31 .ctf40-filters{grid-template-columns:1fr;}}
+</style>
 
 </x-filament-panels::page>

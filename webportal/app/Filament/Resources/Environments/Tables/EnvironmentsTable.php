@@ -33,6 +33,8 @@ class EnvironmentsTable
     public static function configure(Table $table): Table
     {
         return $table
+            ->paginationPageOptions([10, 30, 50, 100])
+            ->defaultPaginationPageOption(30)
             ->columns([
                 TextColumn::make('container_name')
                     // IMNEHNET_PAIR_BORDER_V3
@@ -120,6 +122,18 @@ CSS;
                 // Owner is resolved using the existing LabEnvironment relation.
                 TextColumn::make('user_identity')
                     ->label('User')
+                    ->searchable(
+                        query: function (
+                            \Illuminate\Database\Eloquent\Builder $query,
+                            string $search
+                        ): \Illuminate\Database\Eloquent\Builder {
+                            $userIds = \App\Models\User::query()
+                                ->where('name', 'like', '%' . $search . '%')
+                                ->pluck('id');
+
+                            return $query->whereIn('user_id', $userIds);
+                        }
+                    )
                     ->state(
                         fn (LabEnvironment $record): string =>
                             $record->user_id === null
@@ -726,8 +740,10 @@ CSS;
                         }
                     }),
             ])
-            // Poll the database-backed runtime even when lifecycle is settled.
-            // Incus inventory is collected separately by the CLI collector.
+            // poll() takes a closure rather than a condition, so the interval
+            // is returned only while something is in flight and null once every
+            // environment has settled. A permanent timer would keep hitting the
+            // database and the compute plane for a list that is not changing.
             ->poll(fn (): string => self::shouldPoll() ? '4s' : '5s')
             ->paginated([10, 25, 50]);
     }

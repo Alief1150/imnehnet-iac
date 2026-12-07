@@ -65,5 +65,29 @@ class StudentHistory extends Page
     }
 
 
-}
 
+    // IMNEHNET_HISTORY_V40
+    public function archiveHistory(int $id): void
+    {
+        $this->changeOwnHistory($id, true);
+    }
+
+    public function restoreHistory(int $id): void
+    {
+        $this->changeOwnHistory($id, false);
+    }
+
+    private function changeOwnHistory(int $id, bool $archive): void
+    {
+        $user = auth()->user();
+        abort_unless($user?->isActive() === true && $user->role === \App\Enums\UserRole::Student, 403);
+        try {
+            app(\App\Services\GuidedCtf\HistoryVisibility::class)->change($user, $id, $archive);
+            \Filament\Notifications\Notification::make()->title($archive ? 'History archived' : 'History restored')->success()->send();
+        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException | \Symfony\Component\HttpKernel\Exception\HttpExceptionInterface $error) {
+            \Filament\Notifications\Notification::make()->title('History is unavailable or still linked to a lab')->warning()->send();
+        }
+        $this->redirect(static::getUrl(panel: 'student').'?visibility='.($archive ? 'visible' : 'archived'));
+    }
+
+}

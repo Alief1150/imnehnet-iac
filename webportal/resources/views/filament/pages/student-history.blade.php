@@ -52,160 +52,62 @@
 {{-- IMNEHNET_STUDENT_HD_V3 --}}
 
 @php
-
+    // IMNEHNET_HISTORY_V40
     $user = auth()->user();
-
-    $filter = request()->query('status', 'all');
-
-    $allowed = ['all','completed','running','stopped','failed'];
-
-    if (!in_array($filter, $allowed, true)) $filter = 'all';
-
-
-
+    $visibility = request()->query('visibility', 'visible');
+    $visibility = in_array($visibility, ['visible', 'archived'], true) ? $visibility : 'visible';
+    $filter = request()->query('ctf', 'all');
+    $filter = in_array($filter, array_merge(['all'], \App\Services\GuidedCtf\HistoryVisibility::CTF_STATUSES), true) ? $filter : 'all';
+    $labFilter = request()->query('lab', 'all');
+    // IMNEHNET_STUDENT_FILTER_V411
+    $labStatuses = $visibility === 'archived'
+        ? ['FAILED', 'DELETED']
+        : array_map(fn ($status) => $status->value, \App\Enums\LabSessionStatus::cases());
+    $labFilter = in_array($labFilter, array_merge(['all'], $labStatuses), true) ? $labFilter : 'all';
     $rows = collect();
-
     $error = null;
-
-
-
+    $state = fn ($session) => \App\Services\GuidedCtf\HistoryVisibility::classify((int) $session->history_done, (int) ($session->course?->objectives_count ?? 0), $session->status?->value ?? 'UNKNOWN');
+    $labels = array_combine(\App\Services\GuidedCtf\HistoryVisibility::CTF_STATUSES, \App\Services\GuidedCtf\HistoryVisibility::CTF_STATUSES);
     try {
+        abort_unless($user?->isActive() === true && $user->role === \App\Enums\UserRole::Student, 403);
+        $query = \App\Models\LabSession::query()->where('user_id', $user->getKey())
+            ->with(['course' => fn ($q) => $q->withCount('objectives')])
+            ->withCount(['progress as history_done' => fn ($q) => $q->where('status', \App\Enums\ObjectiveStatus::Completed->value)]);
+        \App\Services\GuidedCtf\HistoryVisibility::scope($query, \App\Services\GuidedCtf\HistoryVisibility::STUDENT_COLUMN, $visibility === 'archived');
+        if ($visibility === 'visible') {
+            $availableStatuses = (clone $query)
+                ->select('status')
+                ->distinct()
+                ->toBase()
+                ->pluck('status')
+                ->all();
 
-        $model = new \App\Models\LabSession;
-
-        $table = $model->getTable();
-
-        $schema = \Illuminate\Support\Facades\Schema::connection(
-
-            $model->getConnectionName()
-
-        );
-
-
-
-        $owner = collect(['user_id','owner_id','student_id'])
-
-            ->first(fn($c) => $schema->hasColumn($table, $c));
-
-
-
-        if (!$user || !$owner) {
-
-            $error = 'Riwayat belum tersedia atau kepemilikan sesi tidak dapat diverifikasi.';
-
-        } else {
-
-            $query = \App\Models\LabSession::query()
-
-                ->where($owner, $user->getAuthIdentifier());
-
-
-
-            if ($schema->hasColumn($table, 'course_id')) {
-
-                $query->with('course');
-
-            }
-
-
-
-            $sort = collect(['started_at','created_at','id'])
-
-                ->first(fn($c) => $schema->hasColumn($table, $c));
-
-
-
-            if ($sort) $query->orderByDesc($sort);
-
-
-
-            $rows = $query->limit(300)->get();
-
+            $labStatuses = array_values(
+                array_intersect($labStatuses, $availableStatuses)
+            );
         }
 
+        if (!in_array($labFilter, array_merge(['all'], $labStatuses), true)) {
+            $labFilter = 'all';
+        }
+
+        if ($labFilter !== 'all') {
+            $query->where('status', $labFilter);
+        }
+        $rows = $query->orderByDesc('started_at')->orderByDesc('id')->get();
+        if ($filter !== 'all') {
+            $rows = $rows->filter(fn ($session) => $state($session) === $filter)->values();
+        }
     } catch (\Throwable $e) {
-
         $error = 'Riwayat belum dapat dimuat. Hubungi pengelola.';
-
-        \Illuminate\Support\Facades\Log::warning(
-
-            'Student History error', ['error' => $e->getMessage()]
-
-        );
-
+        \Illuminate\Support\Facades\Log::warning('Student History V40 read failed', ['exception' => $e::class]);
     }
-
-
-
-    $state = function($s) {
-
-        $rawStatus = $s->status ?? null;
-
-        $statusValue = $rawStatus instanceof \BackedEnum
-
-            ? $rawStatus->value
-
-            : ($rawStatus instanceof \UnitEnum
-
-                ? $rawStatus->name
-
-                : $rawStatus);
-
-
-
-        return match(strtolower((string)($statusValue ?? ''))) {
-
-            'completed','finished','success' => 'completed',
-
-            'running','active','ready','in_progress' => 'running',
-
-            'stopped','deleted','terminated','cancelled' => 'stopped',
-
-            'failed','error' => 'failed',
-
-            default => 'other'
-
-        };
-
-    };
-
-
-
-    if ($filter !== 'all') {
-
-        $rows = $rows->filter(fn($s) => $state($s) === $filter)->values();
-
-    }
-
-
-
     $total = $rows->count();
-
     $perPage = 8;
-
-    $last = max(1, (int)ceil($total / $perPage));
-
-    $current = min($last, max(1, (int)request()->query('page',1)));
-
-    $items = $rows->slice(($current-1)*$perPage, $perPage);
-
-
-
-    $labels = [
-
-        'completed'=>'Completed',
-
-        'running'=>'In Progress',
-
-        'stopped'=>'Stopped',
-
-        'failed'=>'Failed',
-
-        'other'=>'Unknown'
-
-    ];
-
-
+    $last = max(1, (int) ceil($total / $perPage));
+    $requestedPage = filter_var(request()->query('page', 1), FILTER_VALIDATE_INT) ?: 1;
+    $current = min($last, max(1, $requestedPage));
+    $items = $rows->slice(($current - 1) * $perPage, $perPage);
 
     $duration = function($s) {
 
@@ -253,7 +155,7 @@
 
             <h1>Lab History</h1>
 
-            <p>Riwayat lab dan status penyelesaian Anda.</p>
+            <p>Riwayat lab dan pencapaian Anda. Archive hanya menyembunyikan riwayat dari akun Anda.</p>
 
         </div>
 
@@ -267,21 +169,24 @@
 
             </svg>
 
-            <select name="status" aria-label="Filter status"
-
-                    onchange="this.form.submit()">
-
-                <option value="all" @selected($filter==='all')>All Status</option>
-
-                <option value="completed" @selected($filter==='completed')>Completed</option>
-
-                <option value="running" @selected($filter==='running')>In Progress</option>
-
-                <option value="stopped" @selected($filter==='stopped')>Stopped</option>
-
-                <option value="failed" @selected($filter==='failed')>Failed</option>
-
-            </select>
+            <select name="visibility" aria-label="History visibility" onchange="this.form.submit()">
+    <option value="visible" @selected($visibility === 'visible')>History</option>
+    <option value="archived" @selected($visibility === 'archived')>Archived</option>
+</select>
+<select name="ctf" aria-label="CTF Status" onchange="this.form.submit()">
+    <option value="all" @selected($filter === 'all')>All CTF statuses</option>
+    @foreach (\App\Services\GuidedCtf\HistoryVisibility::CTF_STATUSES as $option)
+        <option value="{{ $option }}" @selected($filter === $option)>{{ ucwords(strtolower($option)) }}</option>
+    @endforeach
+</select>
+<select name="lab" aria-label="Lab Status" onchange="this.form.submit()">
+    <option value="all" @selected($labFilter === 'all')>All lab statuses</option>
+    @foreach ($labStatuses as $option)
+        <option value="{{ $option }}" @selected($labFilter === $option)>
+        {{ $option === 'COMPLETED' ? 'Session Finished' : ucwords(strtolower($option)) }}
+    </option>
+    @endforeach
+</select>
 
         </form>
 
@@ -307,11 +212,13 @@
 
                     <th>Course</th>
 
-                    <th>Status</th>
+                    <th>CTF Status</th>
+                    <th>Lab Status</th>
 
                     <th>Started At</th>
 
                     <th>Duration</th>
+                    <th>Action</th>
 
                 </tr>
 
@@ -343,13 +250,16 @@
 
                         <td>
 
-                            <span class="imh-status imh-{{ $st }}">
+                            <span class="imh-status ctf40-student-badge" data-status="{{ $st }}">
 
                                 {{ $labels[$st] }}
 
                             </span>
 
                         </td>
+                        <td>{{ $session->status?->value === 'COMPLETED'
+        ? 'SESSION FINISHED'
+        : ($session->status?->value ?? 'UNKNOWN') }}</td>
 
                         <td>
 
@@ -362,6 +272,17 @@
                         </td>
 
                         <td>{{ $duration($session) }}</td>
+                        <td>
+                            @if (\App\Services\GuidedCtf\HistoryVisibility::eligible($session))
+                                @if ($visibility === 'archived')
+                                    <button type="button" class="ctf40-student-btn" wire:click="restoreHistory({{ $session->id }})" wire:loading.attr="disabled">Restore</button>
+                                @else
+                                    <button type="button" class="ctf40-student-btn" wire:click="archiveHistory({{ $session->id }})" wire:loading.attr="disabled" title="Hide from your history only">Archive</button>
+                                @endif
+                            @else
+                                <span aria-label="Lab history cannot yet be archived">—</span>
+                            @endif
+                        </td>
 
                     </tr>
 
@@ -369,7 +290,7 @@
 
                     <tr>
 
-                        <td colspan="4" class="imh-empty">
+                        <td colspan="6" class="imh-empty">
 
                             Belum ada riwayat lab untuk filter ini.
 
@@ -823,6 +744,35 @@ html {
     
 </div>
 @include('filament.pages.partials.student-shell-global')
+<style>
+.imh .imh-filter {flex-wrap:wrap;}
+.imh .ctf40-student-btn {padding:7px 11px;border:1px solid currentColor;border-radius:7px;font-weight:600;font-size:12px;color:inherit;}
+.imh .ctf40-student-btn:disabled {opacity:.5;cursor:wait;}
+.imh .ctf40-student-badge {white-space:nowrap;background:#64748b20;}
+.imh .ctf40-student-badge[data-status="COMPLETED"] {background:#0d948820;color:#0d9488;}
+#im-v4[data-theme="dark"] .imh .ctf40-student-badge[data-status="COMPLETED"] {color:#75e6bd;}
+.imh .ctf40-student-badge[data-status="IN PROGRESS"] {background:#d9770620;color:#b45309;}
+#im-v4[data-theme="dark"] .imh .ctf40-student-badge[data-status="IN PROGRESS"] {color:#fbbf24;}
+</style>
+<style>
+#im-v4 .imh-filter {
+    flex-wrap: wrap;
+}
+#im-v4[data-theme="dark"] .imh-filter select,
+html.dark #im-v4 .imh-filter select {
+    color-scheme: dark;
+}
+#im-v4[data-theme="dark"] .imh-filter select option,
+html.dark #im-v4 .imh-filter select option {
+    background: #172235;
+    color: #e2e8f0;
+}
+#im-v4[data-theme="light"] .imh-filter select option {
+    background: #ffffff;
+    color: #243c61;
+}
+</style>
+
 </x-filament-panels::page>
 
 
