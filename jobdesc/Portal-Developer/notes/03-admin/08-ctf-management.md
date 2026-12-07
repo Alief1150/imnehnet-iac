@@ -12,7 +12,7 @@ CTF Management mengawasi praktikum Student, progres objective, course dan riwaya
 
 ### 2.1 Overview, Current Students dan History
 
-![Ringkasan KPI dan tabel tujuh kolom.](../../images/03-admin/08-ctf-management/01-ctf-management-overview.png)
+![Ringkasan KPI dan tabel tujuh kolom.](../../images/03-admin/08-ctf-management/01-ctf-management-overview1.png)
 
 *Bukti: `01-ctf-management-overview.png` — Ringkasan KPI dan tabel tujuh kolom..*
 
