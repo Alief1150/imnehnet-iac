@@ -151,10 +151,19 @@ public function deleteHistorySession(int $id): void
 
 **Source pendukung:** [ctf-control-center.blade.php · 95-109](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/resources/views/filament/pages/ctf-control-center.blade.php#L95-L109) · [CtfControlCenter.php · 164-254](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Filament/Pages/CtfControlCenter.php#L164-L254).
 
-## Hasil Pengujian Fungsional
+## Hasil Pengujian
 
-| Skenario | Hasil aktual | Status |
-|---|---|---|
-| Penggunaan modul CTF Management | Modul pengelolaan Guided CTF dapat digunakan. | **PASS** |
+**Pengujian fungsional bersama tim: PASS.** Modul pengelolaan Guided CTF dapat digunakan.
 
-Pengujian fungsional dilakukan bersama tim pengembang. [Rekap hasil pengujian](../evidence/2026-12-07-portal-source-audit.md).
+### Rincian pemeriksaan per fitur
+
+| ID | Skenario | Hasil yang diharapkan | Hasil aktual | Status |
+|---|---|---|---|---|
+| ADM-CTF-01 | Akses CTF Management | Route tersedia. | GET terverifikasi. | PASS — implementasi |
+| ADM-CTF-02 | Current/History | Mode sesi dan filter tersedia. | Handler switchView dan binding tersedia. | PASS — implementasi |
+| ADM-CTF-03 | Session Inspector | Inspector memilih sesi berdasarkan ID dengan guard. | Handler inspect terverifikasi pada source. | PASS — implementasi |
+| ADM-CTF-04 | Edit Course | Form terhubung ke saveCourse(). | Binding saveCourse lolos audit. | PASS — implementasi |
+| ADM-CTF-05 | Edit Objective | Form terhubung ke saveObjective() dengan lock history. | Binding lolos audit; guard history tersedia. | PASS — implementasi |
+| ADM-CTF-06 | History Delete | Handler penghapusan riwayat tersedia. | Source handler dan guard Admin tersedia. | PASS — implementasi |
+
+PASS — implementasi: pemeriksaan route, binding, handler atau source. PASS — runtime: hasil eksekusi yang tercatat. [Rekap pengujian tim dan bukti teknis](../evidence/2026-12-07-portal-source-audit.md).

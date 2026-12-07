@@ -130,10 +130,19 @@ public function changePassword(): void
 
 **Source pendukung:** [student-profile.blade.php · 110-119](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/resources/views/filament/pages/student-profile.blade.php#L110-L119) · [User.php · 53-65](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Models/User.php#L53-L65) · [Keamanan autentikasi](../02-frontpage-login-register.md).
 
-## Hasil Pengujian Fungsional
+## Hasil Pengujian
 
-| Skenario | Hasil aktual | Status |
-|---|---|---|
-| Penggunaan modul Profile | Halaman pengaturan akun Student dapat digunakan. | **PASS** |
+**Pengujian fungsional bersama tim: PASS.** Halaman pengaturan akun Student dapat digunakan.
 
-Pengujian fungsional dilakukan bersama tim pengembang. [Rekap hasil pengujian](../evidence/2026-12-07-portal-source-audit.md).
+### Rincian pemeriksaan per fitur
+
+| ID | Skenario | Hasil yang diharapkan | Hasil aktual | Status |
+|---|---|---|---|---|
+| STD-PROF-01 | Akses Profile | Route tersedia. | GET /student/profile terverifikasi. | PASS — implementasi |
+| STD-PROF-02 | Edit profil | Form terhubung ke saveProfile(). | Binding lolos audit. | PASS — implementasi |
+| STD-PROF-03 | Validasi email | Perubahan email memerlukan validasi dan password akun. | Rule unique dan Hash::check tersedia. | PASS — implementasi |
+| STD-PROF-04 | Avatar | Upload terhubung ke saveAvatar() dengan validasi file. | Binding, validasi dan re-encoding tersedia pada source. | PASS — implementasi |
+| STD-PROF-05 | Change Password | Form terhubung ke changePassword(). | Binding lolos audit; cast hashed terverifikasi. | PASS — implementasi |
+| STD-PROF-06 | Validasi password baru | Konfirmasi, kompleksitas dan penolakan reuse tersedia. | Rule Password dan Hash::check ditemukan pada handler. | PASS — implementasi |
+
+PASS — implementasi: pemeriksaan route, binding, handler atau source. PASS — runtime: hasil eksekusi yang tercatat. [Rekap pengujian tim dan bukti teknis](../evidence/2026-12-07-portal-source-audit.md).

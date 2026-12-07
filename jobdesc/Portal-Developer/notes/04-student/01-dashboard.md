@@ -138,10 +138,19 @@ if ($until->greaterThan($from)) {
 
 **Source pendukung:** [StudentDashboard.php · 102-130](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Filament/Pages/StudentDashboard.php#L102-L130) · [StudentDashboard.php · 155-168](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Filament/Pages/StudentDashboard.php#L155-L168) · [student-dashboard.blade.php · 62-63](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/resources/views/filament/pages/student-dashboard.blade.php#L62-L63).
 
-## Hasil Pengujian Fungsional
+## Hasil Pengujian
 
-| Skenario | Hasil aktual | Status |
-|---|---|---|
-| Penggunaan modul Dashboard Student | Dashboard praktikum berhasil ditampilkan. | **PASS** |
+**Pengujian fungsional bersama tim: PASS.** Dashboard praktikum berhasil ditampilkan.
 
-Pengujian fungsional dilakukan bersama tim pengembang. [Rekap hasil pengujian](../evidence/2026-12-07-portal-source-audit.md).
+### Rincian pemeriksaan per fitur
+
+| ID | Skenario | Hasil yang diharapkan | Hasil aktual | Status |
+|---|---|---|---|---|
+| STD-DASH-01 | Akses Dashboard | Route /student tersedia. | Route dan dashboardData() lolos pemeriksaan. | PASS — implementasi |
+| STD-DASH-02 | Statistik pribadi | Query dibatasi ke akun yang login. | User scope terverifikasi. | PASS — implementasi |
+| STD-DASH-03 | Aktivitas sesi | Grafik mengelompokkan sesi menurut tanggal. | Agregasi harian tersedia pada source. | PASS — implementasi |
+| STD-DASH-04 | Progress CTF | Objective selesai dihitung dari attempt terbaru. | Query progress dan pemetaan grafik tersedia. | PASS — implementasi |
+| STD-DASH-05 | Terminal Usage | Durasi terminal dihitung dari sesi pengguna. | Query dan perhitungan durasi terverifikasi pada source. | PASS — implementasi |
+| STD-DASH-06 | Recent History | Riwayat sesi pribadi ditampilkan. | Binding data history dan navigasi tersedia. | PASS — implementasi |
+
+PASS — implementasi: pemeriksaan route, binding, handler atau source. PASS — runtime: hasil eksekusi yang tercatat. [Rekap pengujian tim dan bukti teknis](../evidence/2026-12-07-portal-source-audit.md).

@@ -136,10 +136,19 @@ Query with actor dan latest created_at limit 5. Poll 10 detik berada pada kartu 
 
 **Source pendukung:** [IncusInventoryMonitoringService.php · 53-70](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Services/IncusInventoryMonitoringService.php#L53-L70).
 
-## Hasil Pengujian Fungsional
+## Hasil Pengujian
 
-| Skenario | Hasil aktual | Status |
-|---|---|---|
-| Penggunaan modul Dashboard Admin | Ringkasan pengelolaan portal berhasil ditampilkan. | **PASS** |
+**Pengujian fungsional bersama tim: PASS.** Ringkasan pengelolaan portal berhasil ditampilkan.
 
-Pengujian fungsional dilakukan bersama tim pengembang. [Rekap hasil pengujian](../evidence/2026-12-07-portal-source-audit.md).
+### Rincian pemeriksaan per fitur
+
+| ID | Skenario | Hasil yang diharapkan | Hasil aktual | Status |
+|---|---|---|---|---|
+| ADM-DASH-01 | Akses Dashboard | Route /admin tersedia. | Route GET terverifikasi. | PASS — implementasi |
+| ADM-DASH-02 | KPI container | Ringkasan menggunakan inventory Incus. | Source widget membaca shared inventory; snapshot 5 Desember mencatat 6 Running dari 35 instance. | PASS — implementasi |
+| ADM-DASH-03 | System Health | Lima kategori health tersedia. | Healthy, Degraded, Critical, Offline dan Unknown lolos pemeriksaan. | PASS — implementasi |
+| ADM-DASH-04 | Lab Activity | Statistik sesi menggunakan periode dan tanggal mulai. | Query dan pemetaan grafik tersedia pada source. | PASS — implementasi |
+| ADM-DASH-05 | Course Status | Progress course dikelompokkan per Student. | Agregasi status berdasarkan user tersedia pada source. | PASS — implementasi |
+| ADM-DASH-06 | Recent Activity | Aktivitas terbaru berasal dari audit log. | Query latest dan polling tersedia pada source. | PASS — implementasi |
+
+PASS — implementasi: pemeriksaan route, binding, handler atau source. PASS — runtime: hasil eksekusi yang tercatat. [Rekap pengujian tim dan bukti teknis](../evidence/2026-12-07-portal-source-audit.md).

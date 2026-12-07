@@ -137,10 +137,18 @@ $this->cancelPasswordChanges();
 
 **Source pendukung:** [SystemSettings.php · 229-354](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Filament/Pages/SystemSettings.php#L229-L354) · [User.php · 53-65](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Models/User.php#L53-L65) · [system-settings.blade.php · 90-101](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/resources/views/filament/pages/system-settings.blade.php#L90-L101).
 
-## Hasil Pengujian Fungsional
+## Hasil Pengujian
 
-| Skenario | Hasil aktual | Status |
-|---|---|---|
-| Penggunaan modul System Settings | Halaman pengaturan sistem dapat digunakan. | **PASS** |
+**Pengujian fungsional bersama tim: PASS.** Halaman pengaturan sistem dapat digunakan.
 
-Pengujian fungsional dilakukan bersama tim pengembang. [Rekap hasil pengujian](../evidence/2026-12-07-portal-source-audit.md).
+### Rincian pemeriksaan per fitur
+
+| ID | Skenario | Hasil yang diharapkan | Hasil aktual | Status |
+|---|---|---|---|---|
+| ADM-SET-01 | Akses System Settings | Route tersedia. | GET terverifikasi. | PASS — implementasi |
+| ADM-SET-02 | Overview proyek | Metadata dibaca melalui ProjectOverview. | Source read dan pemetaan UI tersedia. | PASS — implementasi |
+| ADM-SET-03 | Edit Overview | Form terhubung ke saveOverview(). | Binding lolos audit. | PASS — implementasi |
+| ADM-SET-04 | Profile Admin | Form terhubung ke updateProfile(). | Binding lolos audit. | PASS — implementasi |
+| ADM-SET-05 | Change Password | Form terhubung ke changePassword(). | Binding, Hash::check dan Hash::make tersedia. | PASS — implementasi |
+
+PASS — implementasi: pemeriksaan route, binding, handler atau source. PASS — runtime: hasil eksekusi yang tercatat. [Rekap pengujian tim dan bukti teknis](../evidence/2026-12-07-portal-source-audit.md).

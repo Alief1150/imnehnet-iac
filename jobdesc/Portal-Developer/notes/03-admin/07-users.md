@@ -149,10 +149,19 @@ app(\App\Services\UserAccountDeletionService::class)->request(auth()->user(), $r
 
 **Source pendukung:** [EditUser.php · 101-294](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Filament/Resources/Users/Pages/EditUser.php#L101-L294) · [UsersTable.php · 164-183](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Filament/Resources/Users/Tables/UsersTable.php#L164-L183) · [UserAccountDeletionService.php](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Services/UserAccountDeletionService.php).
 
-## Hasil Pengujian Fungsional
+## Hasil Pengujian
 
-| Skenario | Hasil aktual | Status |
-|---|---|---|
-| Penggunaan modul Users | Modul pengelolaan akun dapat digunakan. | **PASS** |
+**Pengujian fungsional bersama tim: PASS.** Modul pengelolaan akun dapat digunakan.
 
-Pengujian fungsional dilakukan bersama tim pengembang. [Rekap hasil pengujian](../evidence/2026-12-07-portal-source-audit.md).
+### Rincian pemeriksaan per fitur
+
+| ID | Skenario | Hasil yang diharapkan | Hasil aktual | Status |
+|---|---|---|---|---|
+| ADM-USR-01 | Akses Users | Route dan tabel tersedia. | GET dan configure() lolos audit. | PASS — implementasi |
+| ADM-USR-02 | Role dan status | Kolom serta filter akun tersedia. | Deklarasi badge dan filter tersedia pada source. | PASS — implementasi |
+| ADM-USR-03 | Presence dan Last Seen | Status kehadiran menggunakan cache dan waktu terakhir. | Handler presence dan pemetaan tabel tersedia. | PASS — implementasi |
+| ADM-USR-04 | Create/Edit User | Form dan validasi akun tersedia. | UserForm dan handler create/edit terverifikasi. | PASS — implementasi |
+| ADM-USR-05 | Password akun | Assignment password menggunakan hashing. | Cast hashed dan validasi password terverifikasi. | PASS — implementasi |
+| ADM-USR-06 | Reset/Delete User | Handler memiliki guard dan delegasi service. | Source reset dan deletion tersedia. | PASS — implementasi |
+
+PASS — implementasi: pemeriksaan route, binding, handler atau source. PASS — runtime: hasil eksekusi yang tercatat. [Rekap pengujian tim dan bukti teknis](../evidence/2026-12-07-portal-source-audit.md).

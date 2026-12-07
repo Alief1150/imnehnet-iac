@@ -202,10 +202,19 @@ public function canAccessPanel(Panel $panel): bool
 
 Registrasi, create user manual dan Student Profile memakai mixedCase, angka, simbol, min 8. Admin System Settings memakai min 8, max 255, uppercase, angka, simbol dan confirmed; tidak mewajibkan lowercase secara eksplisit. Edit User punya ganti/reset password Student dengan Gate, verifikasi password lama Student atau password Admin, rate limiter, validasi ulang dan cast hashed. Password sementara hasil create tidak boleh ditampilkan pada dokumentasi; flag must_change_password tidak membuktikan penegakan first-login di semua route. Algoritma/cost efektif, TLS, secure cookies dan audit seluruh hash database production belum diverifikasi. Password akun berbeda dari kredensial terminal. Referensi: [Admin Users](03-admin/07-users.md), [System Settings](03-admin/10-system-settings.md), [Student Profile](04-student/06-profile.md).
 
-## Hasil Pengujian Fungsional
+## Hasil Pengujian
 
-| Skenario | Hasil aktual | Status |
-|---|---|---|
-| Penggunaan modul Autentikasi dan registrasi | Alur autentikasi Admin dan Student serta registrasi Student berhasil dijalankan. | **PASS** |
+**Pengujian fungsional bersama tim: PASS.** Alur autentikasi Admin dan Student serta registrasi Student berhasil dijalankan.
 
-Pengujian fungsional dilakukan bersama tim pengembang. [Rekap hasil pengujian](evidence/2026-12-07-portal-source-audit.md).
+### Rincian pemeriksaan per fitur
+
+| ID | Skenario | Hasil yang diharapkan | Hasil aktual | Status |
+|---|---|---|---|---|
+| AUTH-01 | Akses awal dan route login | Route awal, login Student dan Admin tersedia. | Route registrasi dan kedua panel terverifikasi. | PASS — implementasi |
+| AUTH-02 | Form registrasi | Form terhubung ke register() dengan validasi server. | Binding, validasi email unik dan password terverifikasi. | PASS — implementasi |
+| AUTH-03 | Proteksi password | Password disimpan melalui hashing. | Hash::make dan cast hashed ditemukan pada source. | PASS — implementasi |
+| AUTH-04 | Pembatasan registrasi | Rate limiter dan role Student ditetapkan backend. | Kedua mekanisme terverifikasi pada audit 23 November. | PASS — implementasi |
+| AUTH-05 | Akses panel | Role dan status menentukan akses panel. | Guard panel dan redirect middleware terverifikasi. | PASS — implementasi |
+| AUTH-06 | Integrasi database | Tabel users tersedia. | Query audit menemukan 10 akun (3 Admin, 7 Student) pada 23 November. | PASS — runtime |
+
+PASS — implementasi: pemeriksaan route, binding, handler atau source. PASS — runtime: hasil eksekusi yang tercatat. [Rekap pengujian tim dan bukti teknis](evidence/2026-12-07-portal-source-audit.md).

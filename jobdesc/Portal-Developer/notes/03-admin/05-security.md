@@ -120,10 +120,19 @@ public function coverage(): array
 
 **Source pendukung:** [Security.php · 274-323](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Filament/Pages/Security.php#L274-L323) · [SecurityDashboard.php · 455-527](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Services/SecurityDashboard.php#L455-L527) · [SecurityTelemetryCollector.php](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Services/SecurityTelemetryCollector.php).
 
-## Hasil Pengujian Fungsional
+## Hasil Pengujian
 
-| Skenario | Hasil aktual | Status |
-|---|---|---|
-| Penggunaan modul Security | Halaman pemantauan keamanan dapat digunakan. | **PASS** |
+**Pengujian fungsional bersama tim: PASS.** Halaman pemantauan keamanan dapat digunakan.
 
-Pengujian fungsional dilakukan bersama tim pengembang. [Rekap hasil pengujian](../evidence/2026-12-07-portal-source-audit.md).
+### Rincian pemeriksaan per fitur
+
+| ID | Skenario | Hasil yang diharapkan | Hasil aktual | Status |
+|---|---|---|---|---|
+| ADM-SEC-01 | Akses Security | Route halaman tersedia. | GET /admin/security terverifikasi. | PASS — implementasi |
+| ADM-SEC-02 | Kartu detail KPI | Kontrol membuka detail indikator. | Binding toggleDetail() lolos audit. | PASS — implementasi |
+| ADM-SEC-03 | Severity filter | Kontrol terhubung ke handler severity. | Binding toggleSev() lolos audit. | PASS — implementasi |
+| ADM-SEC-04 | Recent Alerts | Kontrol membuka daftar alert. | Binding openAlerts() lolos audit. | PASS — implementasi |
+| ADM-SEC-05 | Trend dan range | Range dibatasi pada pilihan yang diizinkan. | Validasi selectedRange dan agregasi trend tersedia. | PASS — implementasi |
+| ADM-SEC-06 | Integrations dan Coverage | Data integrasi dan coverage bersumber dari telemetry. | Pemetaan service tersedia pada source. | PASS — implementasi |
+
+PASS — implementasi: pemeriksaan route, binding, handler atau source. PASS — runtime: hasil eksekusi yang tercatat. [Rekap pengujian tim dan bukti teknis](../evidence/2026-12-07-portal-source-audit.md).

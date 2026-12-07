@@ -250,10 +250,20 @@ private static function reset(): Action
 
 **Source pendukung:** [EnvironmentsTable.php · 614-694](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Filament/Resources/Environments/Tables/EnvironmentsTable.php#L614-L694) · [EnvironmentsTable.php · 695-730](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Filament/Resources/Environments/Tables/EnvironmentsTable.php#L695-L730) · [AdminPairResetManager.php](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Services/AdminPairResetManager.php) · [AdminEnvironmentPairDeleter.php](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Services/AdminEnvironmentPairDeleter.php) · [EnvironmentActions.php · 652-870](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Filament/Resources/Environments/Tables/EnvironmentActions.php#L652-L870).
 
-## Hasil Pengujian Fungsional
+## Hasil Pengujian
 
-| Skenario | Hasil aktual | Status |
-|---|---|---|
-| Penggunaan modul Environments | Modul pengelolaan environment dapat digunakan. | **PASS** |
+**Pengujian fungsional bersama tim: PASS.** Modul pengelolaan environment dapat digunakan.
 
-Pengujian fungsional dilakukan bersama tim pengembang. [Rekap hasil pengujian](../evidence/2026-12-07-portal-source-audit.md).
+### Rincian pemeriksaan per fitur
+
+| ID | Skenario | Hasil yang diharapkan | Hasil aktual | Status |
+|---|---|---|---|---|
+| ADM-ENV-01 | Akses dan tabel inventory | Route serta konfigurasi tabel tersedia. | GET dan configure() lolos audit. | PASS — implementasi |
+| ADM-ENV-02 | Create Admin/Student Lab | Form membedakan jenis dan field yang diperlukan. | Binding tipe dan handler provisioning tersedia. | PASS — implementasi |
+| ADM-ENV-03 | Filter dan detail | Filter lifecycle/runtime dan infolist tersedia. | Deklarasi filter dan detail terverifikasi pada source. | PASS — implementasi |
+| ADM-ENV-04 | Start/Stop Pair | Aksi power dideklarasikan dan terhubung ke service. | Action Start/Stop Admin dan handler pair tersedia. | PASS — implementasi |
+| ADM-ENV-05 | Recovery pasangan | Target recovery kembali konsisten. | 14/14 pasangan target dipulihkan; 28 instance diatur autostart=false. | PASS — runtime |
+| ADM-ENV-06 | Provisioning dan Runtime | Observed runtime cocok dengan Incus. | 34/34 record cocok, 0 mismatch. | PASS — runtime |
+| ADM-ENV-07 | Reset/Delete | Dialog dan handler lifecycle tersedia. | Deklarasi resetAdminPair/deleteAdminPair terverifikasi; tidak menjalankan penghapusan pada audit. | PASS — implementasi |
+
+PASS — implementasi: pemeriksaan route, binding, handler atau source. PASS — runtime: hasil eksekusi yang tercatat. [Rekap pengujian tim dan bukti teknis](../evidence/2026-12-07-portal-source-audit.md).

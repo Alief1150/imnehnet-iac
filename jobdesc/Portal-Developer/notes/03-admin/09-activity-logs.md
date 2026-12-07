@@ -89,10 +89,18 @@ return response()->download($filePath, $fileName)->deleteFileAfterSend(true);
 
 **Source pendukung:** [ListActivityLogs.php · 27-95](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Filament/Resources/ActivityLogs/Pages/ListActivityLogs.php#L27-L95) · [web.php · 28-68](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/routes/web.php#L28-L68) · [ActivityLogExcelWriter.php](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Services/ActivityLogExcelWriter.php).
 
-## Hasil Pengujian Fungsional
+## Hasil Pengujian
 
-| Skenario | Hasil aktual | Status |
-|---|---|---|
-| Penggunaan modul Activity Logs | Riwayat aktivitas portal berhasil ditampilkan. | **PASS** |
+**Pengujian fungsional bersama tim: PASS.** Riwayat aktivitas portal berhasil ditampilkan.
 
-Pengujian fungsional dilakukan bersama tim pengembang. [Rekap hasil pengujian](../evidence/2026-12-07-portal-source-audit.md).
+### Rincian pemeriksaan per fitur
+
+| ID | Skenario | Hasil yang diharapkan | Hasil aktual | Status |
+|---|---|---|---|---|
+| ADM-LOG-01 | Akses Activity Logs | Route dan konfigurasi tabel tersedia. | GET dan configure() lolos audit. | PASS — implementasi |
+| ADM-LOG-02 | Kolom audit | Actor, action, status dan resource dipetakan. | Deklarasi kolom tersedia pada source. | PASS — implementasi |
+| ADM-LOG-03 | Search dan filter | Kontrol pencarian dan status tersedia. | Konfigurasi tabel/filter terverifikasi. | PASS — implementasi |
+| ADM-LOG-04 | View Detail | Infolist dan ViewAction tersedia. | Deklarasi detail tersedia pada source. | PASS — implementasi |
+| ADM-LOG-05 | Export | Handler mendukung format CSV/XLSX dan guard. | Source export dan validasi format tersedia. | PASS — implementasi |
+
+PASS — implementasi: pemeriksaan route, binding, handler atau source. PASS — runtime: hasil eksekusi yang tercatat. [Rekap pengujian tim dan bukti teknis](../evidence/2026-12-07-portal-source-audit.md).

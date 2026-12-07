@@ -107,10 +107,18 @@ public static function getSlug(?Panel $panel = null): string
 
 **Source pendukung:** [student-documentation.blade.php · 198-206](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/resources/views/filament/pages/student-documentation.blade.php#L198-L206) · [StudentDocumentationTerms.php](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Filament/Pages/StudentDocumentationTerms.php) · [student-documentation-terms.blade.php](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/resources/views/filament/pages/student-documentation-terms.blade.php) · [My Labs](02-my-labs.md) · [Pentest](03-pentest.md).
 
-## Hasil Pengujian Fungsional
+## Hasil Pengujian
 
-| Skenario | Hasil aktual | Status |
-|---|---|---|
-| Penggunaan modul Documentation | Panduan penggunaan lab dapat diakses. | **PASS** |
+**Pengujian fungsional bersama tim: PASS.** Panduan penggunaan lab dapat diakses.
 
-Pengujian fungsional dilakukan bersama tim pengembang. [Rekap hasil pengujian](../evidence/2026-12-07-portal-source-audit.md).
+### Rincian pemeriksaan per fitur
+
+| ID | Skenario | Hasil yang diharapkan | Hasil aktual | Status |
+|---|---|---|---|---|
+| STD-DOC-01 | Akses Documentation | Route tersedia. | GET /student/documentation terverifikasi. | PASS — implementasi |
+| STD-DOC-02 | Manual Book | Link PDF mengikuti ketersediaan file. | manualBookReady lolos pemeriksaan. | PASS — implementasi |
+| STD-DOC-03 | Navigasi panduan | Daftar isi menuju section terkait. | Anchor HTML dan section panduan tersedia. | PASS — implementasi |
+| STD-DOC-04 | Panduan lab dan Pentest | Materi praktikum dan lifecycle tersedia. | Section panduan ditemukan pada Blade. | PASS — implementasi |
+| STD-DOC-05 | Ketentuan Penggunaan | Halaman terms mempunyai guard akses. | Route slug dan guard Student aktif tersedia. | PASS — implementasi |
+
+PASS — implementasi: pemeriksaan route, binding, handler atau source. PASS — runtime: hasil eksekusi yang tercatat. [Rekap pengujian tim dan bukti teknis](../evidence/2026-12-07-portal-source-audit.md).

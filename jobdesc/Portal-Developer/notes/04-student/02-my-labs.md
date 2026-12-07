@@ -195,10 +195,21 @@ public function connectLabTerminals(): void
 
 **Source pendukung:** [MyLabs.php · 421-455](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Filament/Pages/MyLabs.php#L421-L455) · [my-labs-active.blade.php · 423-500](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/resources/views/filament/pages/partials/my-labs-active.blade.php#L423-L500) · [TerminalService.php](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Services/TerminalService.php) · [Terminal.php · 885-897](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Filament/Pages/Terminal.php#L885-L897).
 
-## Hasil Pengujian Fungsional
+## Hasil Pengujian
 
-| Skenario | Hasil aktual | Status |
-|---|---|---|
-| Penggunaan modul My Labs | Pengelolaan lab praktikum dapat digunakan. | **PASS** |
+**Pengujian fungsional bersama tim: PASS.** Pengelolaan lab praktikum dapat digunakan.
 
-Pengujian fungsional dilakukan bersama tim pengembang. [Rekap hasil pengujian](../evidence/2026-12-07-portal-source-audit.md).
+### Rincian pemeriksaan per fitur
+
+| ID | Skenario | Hasil yang diharapkan | Hasil aktual | Status |
+|---|---|---|---|---|
+| STD-LAB-01 | Akses My Labs | Route /student/my-labs tersedia. | Route lolos audit. | PASS — implementasi |
+| STD-LAB-02 | Start Lab | Kontrol terhubung ke startLab(). | Binding dan handler lolos pemeriksaan. | PASS — implementasi |
+| STD-LAB-03 | Antrean provisioning | UI membedakan Creating dan Provisioning. | Partial waiting room dan progress tersedia. | PASS — implementasi |
+| STD-LAB-04 | Workspace Ready | Lab siap memiliki pasangan resource. | Riwayat proyek mencatat Guided CTF berhasil dijalankan dengan environment praktikum. | PASS — runtime |
+| STD-LAB-05 | Stop/Resume | Kontrol terhubung ke handler lifecycle. | Binding stopLab dan resumeLab lolos audit. | PASS — implementasi |
+| STD-LAB-06 | Reset/Delete | Konfirmasi terhubung ke handler sesuai aksi. | Binding confirmReset dan confirmDelete lolos audit. | PASS — implementasi |
+| STD-LAB-07 | Open Workspace | Kontrol membuka workspace sesi. | Binding openWorkspace lolos pemeriksaan. | PASS — implementasi |
+| STD-LAB-08 | Dual Terminal | Service memeriksa ownership dan status sesi sebelum membuka terminal. | Handler connectLabTerminals dan validasi owner tersedia. | PASS — implementasi |
+
+PASS — implementasi: pemeriksaan route, binding, handler atau source. PASS — runtime: hasil eksekusi yang tercatat. [Rekap pengujian tim dan bukti teknis](../evidence/2026-12-07-portal-source-audit.md).

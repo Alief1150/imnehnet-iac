@@ -101,10 +101,18 @@ closeAdminSessionFor memilih sesi milik user untuk node terkait. adminSessionSta
 
 **Source pendukung:** [Terminal.php · 174-221](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Filament/Pages/Terminal.php#L174-L221) · [Terminal.php · 425-461](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Filament/Pages/Terminal.php#L425-L461) · [AdminTerminalService.php · 244-305](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Services/Terminal/AdminTerminalService.php#L244-L305).
 
-## Hasil Pengujian Fungsional
+## Hasil Pengujian
 
-| Skenario | Hasil aktual | Status |
-|---|---|---|
-| Penggunaan modul Terminal Admin | Modul terminal operasional dapat digunakan. | **PASS** |
+**Pengujian fungsional bersama tim: PASS.** Modul terminal operasional dapat digunakan.
 
-Pengujian fungsional dilakukan bersama tim pengembang. [Rekap hasil pengujian](../evidence/2026-12-07-portal-source-audit.md).
+### Rincian pemeriksaan per fitur
+
+| ID | Skenario | Hasil yang diharapkan | Hasil aktual | Status |
+|---|---|---|---|---|
+| ADM-TERM-01 | Akses Terminal | Route terminal Admin tersedia. | GET /admin/terminal terverifikasi. | PASS — implementasi |
+| ADM-TERM-02 | Pilih target | Target dipilih dari daftar yang diizinkan. | Handler openAdminSessionFor dan allowlist tersedia. | PASS — implementasi |
+| ADM-TERM-03 | Open Shell | Kontrol terhubung ke backend pembuka sesi. | Binding Open Shell lolos audit. | PASS — implementasi |
+| ADM-TERM-04 | Close Shell | Kontrol terhubung ke handler penutupan sesi. | Binding Close Shell lolos audit. | PASS — implementasi |
+| ADM-TERM-05 | Otorisasi sesi | Service membatasi role operator. | Guard role ditemukan pada source. | PASS — implementasi |
+
+PASS — implementasi: pemeriksaan route, binding, handler atau source. PASS — runtime: hasil eksekusi yang tercatat. [Rekap pengujian tim dan bukti teknis](../evidence/2026-12-07-portal-source-audit.md).

@@ -131,10 +131,21 @@ backends/health/refreshedAt menyediakan verdict dan waktu pengukuran. Endpoint H
 
 **Source pendukung:** [Monitoring.php · 53-64](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Filament/Pages/Monitoring.php#L53-L64) · [Monitoring.php · 83-91](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Filament/Pages/Monitoring.php#L83-L91) · [monitoring.blade.php · 482-553](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/resources/views/filament/pages/monitoring.blade.php#L482-L553).
 
-## Hasil Pengujian Fungsional
+## Hasil Pengujian
 
-| Skenario | Hasil aktual | Status |
-|---|---|---|
-| Penggunaan modul Monitoring | Halaman pemantauan infrastruktur dapat digunakan. | **PASS** |
+**Pengujian fungsional bersama tim: PASS.** Halaman pemantauan infrastruktur dapat digunakan.
 
-Pengujian fungsional dilakukan bersama tim pengembang. [Rekap hasil pengujian](../evidence/2026-12-07-portal-source-audit.md).
+### Rincian pemeriksaan per fitur
+
+| ID | Skenario | Hasil yang diharapkan | Hasil aktual | Status |
+|---|---|---|---|---|
+| ADM-MON-01 | Akses Monitoring | Route /admin/monitoring tersedia. | Route GET terverifikasi 23 November. | PASS — implementasi |
+| ADM-MON-02 | Physical Host dan Storage & Swap | Handler resource menyediakan data kapasitas host. | Method resources() lolos pemeriksaan; pemetaan host tersedia pada source. | PASS — implementasi |
+| ADM-MON-03 | VM Metrics dan Performance | Series VM dan grafik mengambil data telemetry. | Handler dan binding chart tersedia pada source. | PASS — implementasi |
+| ADM-MON-04 | Telemetry Endpoints | Status backend dibaca melalui handler health. | Method health() terverifikasi. | PASS — implementasi |
+| ADM-MON-05 | Container State | Inventory menghitung status dari kedua plane. | 5 Desember: 2/2 plane tersedia; 35 instance, 6 Running, 29 Stopped, 0 Other. | PASS — runtime |
+| ADM-MON-06 | Konsistensi runtime | Status record managed cocok dengan Incus. | 34/34 record cocok, 0 mismatch. | PASS — runtime |
+| ADM-MON-07 | Collector otomatis | Timer aktif dan refresh inventory berhasil. | Service Result=success, ExecMainStatus=0; timer active. | PASS — runtime |
+| ADM-MON-08 | Live Data Integrity | Freshness dan timestamp tersedia untuk UI. | Threshold 45 detik dan handler freshness terverifikasi pada source. | PASS — implementasi |
+
+PASS — implementasi: pemeriksaan route, binding, handler atau source. PASS — runtime: hasil eksekusi yang tercatat. [Rekap pengujian tim dan bukti teknis](../evidence/2026-12-07-portal-source-audit.md).

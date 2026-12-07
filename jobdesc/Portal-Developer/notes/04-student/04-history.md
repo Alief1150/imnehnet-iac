@@ -112,10 +112,18 @@ $items = $rows->slice(($current-1)*$perPage, $perPage);
 
 **Source pendukung:** [student-history.blade.php · 175-198](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/resources/views/filament/pages/student-history.blade.php#L175-L198).
 
-## Hasil Pengujian Fungsional
+## Hasil Pengujian
 
-| Skenario | Hasil aktual | Status |
-|---|---|---|
-| Penggunaan modul History | Riwayat praktikum berhasil ditampilkan. | **PASS** |
+**Pengujian fungsional bersama tim: PASS.** Riwayat praktikum berhasil ditampilkan.
 
-Pengujian fungsional dilakukan bersama tim pengembang. [Rekap hasil pengujian](../evidence/2026-12-07-portal-source-audit.md).
+### Rincian pemeriksaan per fitur
+
+| ID | Skenario | Hasil yang diharapkan | Hasil aktual | Status |
+|---|---|---|---|---|
+| STD-HIST-01 | Akses History | Route tersedia. | GET /student/history terverifikasi. | PASS — implementasi |
+| STD-HIST-02 | Riwayat pribadi | Query membatasi pemilik sesi. | Owner scope tersedia pada source. | PASS — implementasi |
+| STD-HIST-03 | Status sesi | Badge mengikuti kategori status yang dipetakan. | Referensi status lolos pemeriksaan. | PASS — implementasi |
+| STD-HIST-04 | Filter | Pilihan status memengaruhi daftar. | Allowlist dan filter query tersedia. | PASS — implementasi |
+| STD-HIST-05 | Pagination | Nomor halaman dibatasi dan record dibagi per halaman. | Referensi page dan mekanisme pagination terverifikasi. | PASS — implementasi |
+
+PASS — implementasi: pemeriksaan route, binding, handler atau source. PASS — runtime: hasil eksekusi yang tercatat. [Rekap pengujian tim dan bukti teknis](../evidence/2026-12-07-portal-source-audit.md).

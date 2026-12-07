@@ -149,10 +149,18 @@ public function statusSummary(): array
 
 **Source pendukung:** [Infrastructure.php · 138-154](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Filament/Pages/Infrastructure.php#L138-L154) · [InfrastructureStatusService.php](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Services/InfrastructureStatusService.php).
 
-## Hasil Pengujian Fungsional
+## Hasil Pengujian
 
-| Skenario | Hasil aktual | Status |
-|---|---|---|
-| Penggunaan modul Infrastructure | Informasi infrastruktur berhasil ditampilkan. | **PASS** |
+**Pengujian fungsional bersama tim: PASS.** Informasi infrastruktur berhasil ditampilkan.
 
-Pengujian fungsional dilakukan bersama tim pengembang. [Rekap hasil pengujian](../evidence/2026-12-07-portal-source-audit.md).
+### Rincian pemeriksaan per fitur
+
+| ID | Skenario | Hasil yang diharapkan | Hasil aktual | Status |
+|---|---|---|---|---|
+| ADM-INF-01 | Akses Infrastructure | Route halaman tersedia. | GET /admin/infrastructure terverifikasi. | PASS — implementasi |
+| ADM-INF-02 | Host and VM Overview | Data host disediakan oleh topology(). | Method topology dan pemetaan host terverifikasi. | PASS — implementasi |
+| ADM-INF-03 | Network Segments | Data segmen jaringan berasal dari service. | Pemetaan segmen tersedia pada source. | PASS — implementasi |
+| ADM-INF-04 | Service Probes | Ringkasan health menggunakan service bersama. | Method statusSummary terverifikasi. | PASS — implementasi |
+| ADM-INF-05 | Provisioning Stack | Modul OpenTofu dapat ditemukan pada path efektif. | Path /home/iaas/imnehnet-iac/tofu dan OpenTofu 1.12.6 terverifikasi 5 Desember. | PASS — runtime |
+
+PASS — implementasi: pemeriksaan route, binding, handler atau source. PASS — runtime: hasil eksekusi yang tercatat. [Rekap pengujian tim dan bukti teknis](../evidence/2026-12-07-portal-source-audit.md).
