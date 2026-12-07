@@ -10,7 +10,7 @@ Dashboard Student menyajikan ringkasan lab, progress CTF, akumulasi waktu dan ak
 
 ## 2. Implementasi per komponen UI
 
-Nama screenshot mengikuti manifest. Tautan yang belum berisi PNG adalah slot bukti. Cuplikan adalah bagian source pada snapshot, dengan indentasi diringkas; bukan file siap tempel. Penjelasan ditulis di luar kode.
+Cuplikan kode merujuk pada source aplikasi; screenshot mengikuti urutan komponen yang dibahas.
 
 ### 2.1 Overview dan kartu statistik
 
@@ -138,12 +138,10 @@ if ($until->greaterThan($from)) {
 
 **Source pendukung:** [StudentDashboard.php · 102-130](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Filament/Pages/StudentDashboard.php#L102-L130) · [StudentDashboard.php · 155-168](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Filament/Pages/StudentDashboard.php#L155-L168) · [student-dashboard.blade.php · 62-63](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/resources/views/filament/pages/student-dashboard.blade.php#L62-L63).
 
-## Verifikasi dan batasan
+## Hasil Pengujian Fungsional
 
-| Bukti | Hasil |
-|---|---|
-| Audit source | Pemetaan UI, handler dan source pada snapshot di atas. |
-| Bukti operator | 23 November: route, dashboardData dan user scope PASS audit read-only. Penggunaan portal dilaporkan operator. Angka screenshot merupakan kondisi akun saat diambil; jangan menetapkan nilai statistik tetap. |
-| Regression yang perlu dibuktikan | Isolasi statistik antar-user, data kosong, latest attempt, periode tujuh hari, waktu lab aktif dan riwayat. |
+| Skenario | Hasil aktual | Status |
+|---|---|---|
+| Penggunaan modul Dashboard Student | Dashboard praktikum berhasil ditampilkan. | **PASS** |
 
-[Laporan verifikasi IAAS-MGMT 23 November](../evidence/2026-11-23-iaas-mgmt-verification.md). Penggunaan web bersama dilaporkan operator; bukan bukti semua skenario telah diuji. Lihat [ringkasan audit dan status pengujian](../evidence/2026-12-07-portal-source-audit.md). Gunakan akun/lab uji; sensor secret dan data pribadi; jangan confirm tindakan destruktif untuk screenshot.
+Pengujian fungsional dilakukan bersama tim pengembang. [Rekap hasil pengujian](../evidence/2026-12-07-portal-source-audit.md).

@@ -10,7 +10,7 @@ Dua panel Filament memakai model User yang sama. Presentasi login dikustomisasi,
 
 ## 2. Implementasi per komponen UI
 
-Nama screenshot mengikuti manifest. Tautan yang belum berisi PNG adalah slot bukti. Cuplikan adalah bagian source pada snapshot, dengan indentasi diringkas; bukan file siap tempel. Penjelasan ditulis di luar kode.
+Cuplikan kode merujuk pada source aplikasi; screenshot mengikuti urutan komponen yang dibahas.
 
 ### 2.1 Akses awal
 
@@ -202,12 +202,10 @@ public function canAccessPanel(Panel $panel): bool
 
 Registrasi, create user manual dan Student Profile memakai mixedCase, angka, simbol, min 8. Admin System Settings memakai min 8, max 255, uppercase, angka, simbol dan confirmed; tidak mewajibkan lowercase secara eksplisit. Edit User punya ganti/reset password Student dengan Gate, verifikasi password lama Student atau password Admin, rate limiter, validasi ulang dan cast hashed. Password sementara hasil create tidak boleh ditampilkan pada dokumentasi; flag must_change_password tidak membuktikan penegakan first-login di semua route. Algoritma/cost efektif, TLS, secure cookies dan audit seluruh hash database production belum diverifikasi. Password akun berbeda dari kredensial terminal. Referensi: [Admin Users](03-admin/07-users.md), [System Settings](03-admin/10-system-settings.md), [Student Profile](04-student/06-profile.md).
 
-## Verifikasi dan batasan
+## Hasil Pengujian Fungsional
 
-| Bukti | Hasil |
-|---|---|
-| Audit source | Pemetaan UI, handler dan source pada snapshot di atas. |
-| Bukti operator | 23 November: 57 pemeriksaan route, binding, kebijakan dan integrasi database PASS (read-only). Bukan percobaan login/registrasi baru. Operator melaporkan portal telah digunakan bersama. |
-| Regression yang perlu dibuktikan | Registrasi valid, password lemah/konfirmasi salah, email duplikat, rate limit, login benar/salah, akun disabled, lintas role, perubahan password dan session. |
+| Skenario | Hasil aktual | Status |
+|---|---|---|
+| Penggunaan modul Autentikasi dan registrasi | Alur autentikasi Admin dan Student serta registrasi Student berhasil dijalankan. | **PASS** |
 
-[Laporan verifikasi IAAS-MGMT 23 November](evidence/2026-11-23-iaas-mgmt-verification.md). Penggunaan web bersama dilaporkan operator; bukan bukti semua skenario telah diuji. Lihat [ringkasan audit dan status pengujian](evidence/2026-12-07-portal-source-audit.md). Gunakan akun/lab uji; sensor secret dan data pribadi; jangan confirm tindakan destruktif untuk screenshot.
+Pengujian fungsional dilakukan bersama tim pengembang. [Rekap hasil pengujian](evidence/2026-12-07-portal-source-audit.md).

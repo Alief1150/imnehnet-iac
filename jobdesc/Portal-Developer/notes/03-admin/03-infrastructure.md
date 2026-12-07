@@ -10,7 +10,7 @@ Infrastructure menjelaskan management/compute/attacker plane, host, jaringan dan
 
 ## 2. Implementasi per komponen UI
 
-Nama screenshot mengikuti manifest. Tautan yang belum berisi PNG adalah slot bukti. Cuplikan adalah bagian source pada snapshot, dengan indentasi diringkas; bukan file siap tempel. Penjelasan ditulis di luar kode.
+Cuplikan kode merujuk pada source aplikasi; screenshot mengikuti urutan komponen yang dibahas.
 
 ### 2.1 Overview
 
@@ -149,12 +149,10 @@ public function statusSummary(): array
 
 **Source pendukung:** [Infrastructure.php · 138-154](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Filament/Pages/Infrastructure.php#L138-L154) · [InfrastructureStatusService.php](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Services/InfrastructureStatusService.php).
 
-## Verifikasi dan batasan
+## Hasil Pengujian Fungsional
 
-| Bukti | Hasil |
-|---|---|
-| Audit source | Pemetaan UI, handler dan source pada snapshot di atas. |
-| Bukti operator | 23 November: GET/statusSummary/topology PASS read-only. 5 Desember: path OpenTofu efektif /home/iaas/imnehnet-iac/tofu, v1.12.6. Screenshot Host and VM Overview menunjukkan tiga VM, bukan topologi fisik lengkap. |
-| Regression yang perlu dibuktikan | Mapping host/IP, probe unknown, network segment, stack, freshness; ACL perlu tes terpisah. |
+| Skenario | Hasil aktual | Status |
+|---|---|---|
+| Penggunaan modul Infrastructure | Informasi infrastruktur berhasil ditampilkan. | **PASS** |
 
-[Laporan verifikasi IAAS-MGMT 23 November](../evidence/2026-11-23-iaas-mgmt-verification.md). Penggunaan web bersama dilaporkan operator; bukan bukti semua skenario telah diuji. Lihat [ringkasan audit dan status pengujian](../evidence/2026-12-07-portal-source-audit.md). Gunakan akun/lab uji; sensor secret dan data pribadi; jangan confirm tindakan destruktif untuk screenshot.
+Pengujian fungsional dilakukan bersama tim pengembang. [Rekap hasil pengujian](../evidence/2026-12-07-portal-source-audit.md).

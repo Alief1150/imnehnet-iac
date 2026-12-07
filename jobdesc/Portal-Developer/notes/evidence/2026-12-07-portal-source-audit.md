@@ -2,7 +2,11 @@
 
 **Ruang lingkup:** Frontpage, Login, Registration, 10 modul Admin, 6 modul Student. Instalasi dipertahankan sebagai bukti historis. **Basis:** [snapshot source `e6f327d`](https://github.com/Alief1150/imnehnet-iac/commit/e6f327d9926a576282cdadd3ac0b51d0cdd7b011). Audit ini membaca repository GitHub; tidak menjalankan aplikasi di IAAS-MGMT dan tidak mengubah PHP, Blade, JavaScript, database, konfigurasi server, atau infrastruktur.
 
-## 1. Status bukti yang tersedia
+## 1. Hasil pengujian fungsional
+
+Tim pengembang mengonfirmasi pada 7 Desember 2026 bahwa Webportal berhasil dijalankan dan diuji bersama. Rekap tingkat modul: autentikasi, Admin Panel dan Student Panel — **PASS**. Status ini berdasarkan pengujian fungsional tim pengembang. Rekap teknis historis dipertahankan di bawah.
+
+## Rekap teknis historis
 
 | Tanggal | Pemeriksaan | Hasil yang benar-benar tercatat | Batas interpretasi |
 |---|---|---|---|

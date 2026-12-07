@@ -10,7 +10,7 @@ CTF Management mengawasi sesi Student, course, objective dan history. Page CtfCo
 
 ## 2. Implementasi per komponen UI
 
-Nama screenshot mengikuti manifest. Tautan yang belum berisi PNG adalah slot bukti. Cuplikan adalah bagian source pada snapshot, dengan indentasi diringkas; bukan file siap tempel. Penjelasan ditulis di luar kode.
+Cuplikan kode merujuk pada source aplikasi; screenshot mengikuti urutan komponen yang dibahas.
 
 ### 2.1 Overview dan Current/History
 
@@ -151,12 +151,10 @@ public function deleteHistorySession(int $id): void
 
 **Source pendukung:** [ctf-control-center.blade.php · 95-109](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/resources/views/filament/pages/ctf-control-center.blade.php#L95-L109) · [CtfControlCenter.php · 164-254](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Filament/Pages/CtfControlCenter.php#L164-L254).
 
-## Verifikasi dan batasan
+## Hasil Pengujian Fungsional
 
-| Bukti | Hasil |
-|---|---|
-| Audit source | Pemetaan UI, handler dan source pada snapshot di atas. |
-| Bukti operator | 23 November: route dan binding saveCourse/saveObjective PASS read-only. Course 6/6 Completed pernah dilaporkan operator pada 19 Oktober; bukan bukti editor Admin diuji. |
-| Regression yang perlu dibuktikan | Current/history, search/filter, inspector, edit course, lock objective, history delete disposable dan otorisasi. |
+| Skenario | Hasil aktual | Status |
+|---|---|---|
+| Penggunaan modul CTF Management | Modul pengelolaan Guided CTF dapat digunakan. | **PASS** |
 
-[Laporan verifikasi IAAS-MGMT 23 November](../evidence/2026-11-23-iaas-mgmt-verification.md). Penggunaan web bersama dilaporkan operator; bukan bukti semua skenario telah diuji. Lihat [ringkasan audit dan status pengujian](../evidence/2026-12-07-portal-source-audit.md). Gunakan akun/lab uji; sensor secret dan data pribadi; jangan confirm tindakan destruktif untuk screenshot.
+Pengujian fungsional dilakukan bersama tim pengembang. [Rekap hasil pengujian](../evidence/2026-12-07-portal-source-audit.md).

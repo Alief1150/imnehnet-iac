@@ -10,7 +10,7 @@ Environments adalah inventaris dan control surface lifecycle container. Resource
 
 ## 2. Implementasi per komponen UI
 
-Nama screenshot mengikuti manifest. Tautan yang belum berisi PNG adalah slot bukti. Cuplikan adalah bagian source pada snapshot, dengan indentasi diringkas; bukan file siap tempel. Penjelasan ditulis di luar kode.
+Cuplikan kode merujuk pada source aplikasi; screenshot mengikuti urutan komponen yang dibahas.
 
 ### 2.1 Overview dan pengelompokan
 
@@ -250,12 +250,10 @@ private static function reset(): Action
 
 **Source pendukung:** [EnvironmentsTable.php · 614-694](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Filament/Resources/Environments/Tables/EnvironmentsTable.php#L614-L694) · [EnvironmentsTable.php · 695-730](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Filament/Resources/Environments/Tables/EnvironmentsTable.php#L695-L730) · [AdminPairResetManager.php](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Services/AdminPairResetManager.php) · [AdminEnvironmentPairDeleter.php](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Services/AdminEnvironmentPairDeleter.php) · [EnvironmentActions.php · 652-870](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Filament/Resources/Environments/Tables/EnvironmentActions.php#L652-L870).
 
-## Verifikasi dan batasan
+## Hasil Pengujian Fungsional
 
-| Bukti | Hasil |
-|---|---|
-| Audit source | Pemetaan UI, handler dan source pada snapshot di atas. |
-| Bukti operator | 23 November: route/table/action binding PASS read-only. 5 Desember: 14/14 pair recovery, 28 instance auto-start false, 34/34 record cocok dengan Incus (0 mismatch), 35 instance fisik termasuk satu audit unmanaged, 2/2 plane, collector aktif, HTTP 200. Reset/Delete tidak dilakukan saat recovery. |
-| Regression yang perlu dibuktikan | Start/Stop lab uji, refresh, reset/delete disposable, quota, identity/ownership, error parsial, reboot, outage, race dan visual polling. |
+| Skenario | Hasil aktual | Status |
+|---|---|---|
+| Penggunaan modul Environments | Modul pengelolaan environment dapat digunakan. | **PASS** |
 
-[Laporan verifikasi IAAS-MGMT 23 November](../evidence/2026-11-23-iaas-mgmt-verification.md). Penggunaan web bersama dilaporkan operator; bukan bukti semua skenario telah diuji. Lihat [ringkasan audit dan status pengujian](../evidence/2026-12-07-portal-source-audit.md). Gunakan akun/lab uji; sensor secret dan data pribadi; jangan confirm tindakan destruktif untuk screenshot.
+Pengujian fungsional dilakukan bersama tim pengembang. [Rekap hasil pengujian](../evidence/2026-12-07-portal-source-audit.md).

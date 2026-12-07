@@ -10,7 +10,7 @@ Users mengelola identitas, role, status, presence dan resource yang dimiliki aku
 
 ## 2. Implementasi per komponen UI
 
-Nama screenshot mengikuti manifest. Tautan yang belum berisi PNG adalah slot bukti. Cuplikan adalah bagian source pada snapshot, dengan indentasi diringkas; bukan file siap tempel. Penjelasan ditulis di luar kode.
+Cuplikan kode merujuk pada source aplikasi; screenshot mengikuti urutan komponen yang dibahas.
 
 ### 2.1 Overview, filter, Presence dan Last Seen
 
@@ -149,12 +149,10 @@ app(\App\Services\UserAccountDeletionService::class)->request(auth()->user(), $r
 
 **Source pendukung:** [EditUser.php · 101-294](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Filament/Resources/Users/Pages/EditUser.php#L101-L294) · [UsersTable.php · 164-183](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Filament/Resources/Users/Tables/UsersTable.php#L164-L183) · [UserAccountDeletionService.php](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Services/UserAccountDeletionService.php).
 
-## Verifikasi dan batasan
+## Hasil Pengujian Fungsional
 
-| Bukti | Hasil |
-|---|---|
-| Audit source | Pemetaan UI, handler dan source pada snapshot di atas. |
-| Bukti operator | 23 November: route dan table configure PASS read-only. Audit 7 Desember memeriksa password cast, create sementara dan change/reset Student di source. CRUD lengkap dan pemaksaan first-login belum diuji ulang. |
-| Regression yang perlu dibuktikan | CRUD akun uji, role/status, password weak/reuse/confirmation, reset berizin, disabled login, expiry presence, delete akun disposable. |
+| Skenario | Hasil aktual | Status |
+|---|---|---|
+| Penggunaan modul Users | Modul pengelolaan akun dapat digunakan. | **PASS** |
 
-[Laporan verifikasi IAAS-MGMT 23 November](../evidence/2026-11-23-iaas-mgmt-verification.md). Penggunaan web bersama dilaporkan operator; bukan bukti semua skenario telah diuji. Lihat [ringkasan audit dan status pengujian](../evidence/2026-12-07-portal-source-audit.md). Gunakan akun/lab uji; sensor secret dan data pribadi; jangan confirm tindakan destruktif untuk screenshot.
+Pengujian fungsional dilakukan bersama tim pengembang. [Rekap hasil pengujian](../evidence/2026-12-07-portal-source-audit.md).

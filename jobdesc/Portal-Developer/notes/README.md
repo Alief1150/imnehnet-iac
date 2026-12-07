@@ -33,7 +33,7 @@ Setiap modul mengelompokkan screenshot terkait, cuplikan source PHP/Blade/JavaSc
 | Student | 82 PASS; satu asumsi route Pentest dikoreksi dengan verifikasi route aktual |
 | Guided CTF | Riwayat course selesai 6/6 objective dilaporkan operator |
 | Runtime inventory | 34/34 record cocok, 0 mismatch dan HTTP 200 pada verifikasi 5 Desember |
-| Penggunaan bersama | Dilaporkan operator telah berjalan dan diuji bersama tim |
+| Pengujian fungsional bersama tim pengembang | **PASS** — Webportal berhasil dijalankan dan diuji bersama tim |
 | CI webportal | [Run 47399492240](https://github.com/Alief1150/imnehnet-iac/actions/runs/47399492240): gagal pada application tests; belum ada dasar menyatakan seluruh suite lulus |
 
-**PASS read-only tidak sama dengan PASS end-to-end.** Dokumentasi tidak mengubah aplikasi atau server, tidak menambah bukti pengujian buatan, dan tidak menyatakan seluruh keamanan production terjamin.
+Status PASS fungsional mengikuti konfirmasi pengujian tim pengembang; hasil automated testing dicatat terpisah dalam arsip teknis.

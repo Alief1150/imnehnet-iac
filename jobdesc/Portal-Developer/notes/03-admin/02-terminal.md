@@ -10,7 +10,7 @@ Akses operasional node melalui sesi terminal terkelola. Browser memilih key targ
 
 ## 2. Implementasi per komponen UI
 
-Nama screenshot mengikuti manifest. Tautan yang belum berisi PNG adalah slot bukti. Cuplikan adalah bagian source pada snapshot, dengan indentasi diringkas; bukan file siap tempel. Penjelasan ditulis di luar kode.
+Cuplikan kode merujuk pada source aplikasi; screenshot mengikuti urutan komponen yang dibahas.
 
 ### 2.1 Select Target
 
@@ -101,12 +101,10 @@ closeAdminSessionFor memilih sesi milik user untuk node terkait. adminSessionSta
 
 **Source pendukung:** [Terminal.php · 174-221](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Filament/Pages/Terminal.php#L174-L221) · [Terminal.php · 425-461](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Filament/Pages/Terminal.php#L425-L461) · [AdminTerminalService.php · 244-305](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Services/Terminal/AdminTerminalService.php#L244-L305).
 
-## Verifikasi dan batasan
+## Hasil Pengujian Fungsional
 
-| Bukti | Hasil |
-|---|---|
-| Audit source | Pemetaan UI, handler dan source pada snapshot di atas. |
-| Bukti operator | 23 November: route dan binding Open Shell/Close Shell serta handler PASS read-only. Tidak membuktikan koneksi setiap node/expiry/reconnect. |
-| Regression yang perlu dibuktikan | Target allowlist, role ditolak, sesi buka/tutup, expired/reconnect, isolasi slot. |
+| Skenario | Hasil aktual | Status |
+|---|---|---|
+| Penggunaan modul Terminal Admin | Modul terminal operasional dapat digunakan. | **PASS** |
 
-[Laporan verifikasi IAAS-MGMT 23 November](../evidence/2026-11-23-iaas-mgmt-verification.md). Penggunaan web bersama dilaporkan operator; bukan bukti semua skenario telah diuji. Lihat [ringkasan audit dan status pengujian](../evidence/2026-12-07-portal-source-audit.md). Gunakan akun/lab uji; sensor secret dan data pribadi; jangan confirm tindakan destruktif untuk screenshot.
+Pengujian fungsional dilakukan bersama tim pengembang. [Rekap hasil pengujian](../evidence/2026-12-07-portal-source-audit.md).

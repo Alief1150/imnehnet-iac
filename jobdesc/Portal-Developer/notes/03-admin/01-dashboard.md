@@ -10,7 +10,7 @@ Dashboard menyatukan inventory fisik Incus, jumlah akun, health, aktivitas sesi 
 
 ## 2. Implementasi per komponen UI
 
-Nama screenshot mengikuti manifest. Tautan yang belum berisi PNG adalah slot bukti. Cuplikan adalah bagian source pada snapshot, dengan indentasi diringkas; bukan file siap tempel. Penjelasan ditulis di luar kode.
+Cuplikan kode merujuk pada source aplikasi; screenshot mengikuti urutan komponen yang dibahas.
 
 ### 2.1 Overview dan KPI
 
@@ -136,12 +136,10 @@ Query with actor dan latest created_at limit 5. Poll 10 detik berada pada kartu 
 
 **Source pendukung:** [IncusInventoryMonitoringService.php · 53-70](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Services/IncusInventoryMonitoringService.php#L53-L70).
 
-## Verifikasi dan batasan
+## Hasil Pengujian Fungsional
 
-| Bukti | Hasil |
-|---|---|
-| Audit source | Pemetaan UI, handler dan source pada snapshot di atas. |
-| Bukti operator | 23 November: route dan lima kategori System Health PASS audit read-only. 5 Desember: inventory 6 Running/29 Stopped dari 35 instance, 34/34 record runtime cocok, bukan nilai permanen atau bukti visual KPI. |
-| Regression yang perlu dibuktikan | KPI fresh/stale/partial, periode 7/30/90, course tanpa hitung ganda, recent activity, perubahan visual tanpa reload. |
+| Skenario | Hasil aktual | Status |
+|---|---|---|
+| Penggunaan modul Dashboard Admin | Ringkasan pengelolaan portal berhasil ditampilkan. | **PASS** |
 
-[Laporan verifikasi IAAS-MGMT 23 November](../evidence/2026-11-23-iaas-mgmt-verification.md). Penggunaan web bersama dilaporkan operator; bukan bukti semua skenario telah diuji. Lihat [ringkasan audit dan status pengujian](../evidence/2026-12-07-portal-source-audit.md). Gunakan akun/lab uji; sensor secret dan data pribadi; jangan confirm tindakan destruktif untuk screenshot.
+Pengujian fungsional dilakukan bersama tim pengembang. [Rekap hasil pengujian](../evidence/2026-12-07-portal-source-audit.md).

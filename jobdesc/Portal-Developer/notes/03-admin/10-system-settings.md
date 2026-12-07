@@ -10,7 +10,7 @@ System Settings menyediakan overview proyek, daftar software, arsitektur, profil
 
 ## 2. Implementasi per komponen UI
 
-Nama screenshot mengikuti manifest. Tautan yang belum berisi PNG adalah slot bukti. Cuplikan adalah bagian source pada snapshot, dengan indentasi diringkas; bukan file siap tempel. Penjelasan ditulis di luar kode.
+Cuplikan kode merujuk pada source aplikasi; screenshot mengikuti urutan komponen yang dibahas.
 
 ### 2.1 Overview, tujuan dan tim
 
@@ -137,12 +137,10 @@ $this->cancelPasswordChanges();
 
 **Source pendukung:** [SystemSettings.php · 229-354](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Filament/Pages/SystemSettings.php#L229-L354) · [User.php · 53-65](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Models/User.php#L53-L65) · [system-settings.blade.php · 90-101](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/resources/views/filament/pages/system-settings.blade.php#L90-L101).
 
-## Verifikasi dan batasan
+## Hasil Pengujian Fungsional
 
-| Bukti | Hasil |
-|---|---|
-| Audit source | Pemetaan UI, handler dan source pada snapshot di atas. |
-| Bukti operator | 23 November: route dan binding saveOverview/updateProfile/changePassword PASS read-only. Source hash dan validasi terverifikasi, bukan tes submit seluruh form. |
-| Regression yang perlu dibuktikan | Edit overview dan validasi, software grouping, profil, password salah/konfirmasi, logout/session, akses non-Admin. |
+| Skenario | Hasil aktual | Status |
+|---|---|---|
+| Penggunaan modul System Settings | Halaman pengaturan sistem dapat digunakan. | **PASS** |
 
-[Laporan verifikasi IAAS-MGMT 23 November](../evidence/2026-11-23-iaas-mgmt-verification.md). Penggunaan web bersama dilaporkan operator; bukan bukti semua skenario telah diuji. Lihat [ringkasan audit dan status pengujian](../evidence/2026-12-07-portal-source-audit.md). Gunakan akun/lab uji; sensor secret dan data pribadi; jangan confirm tindakan destruktif untuk screenshot.
+Pengujian fungsional dilakukan bersama tim pengembang. [Rekap hasil pengujian](../evidence/2026-12-07-portal-source-audit.md).

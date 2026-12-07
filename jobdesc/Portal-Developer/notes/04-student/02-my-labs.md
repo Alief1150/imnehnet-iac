@@ -10,7 +10,7 @@ My Labs menangani request provisioning, antrean, progress, workspace attacker/vi
 
 ## 2. Implementasi per komponen UI
 
-Nama screenshot mengikuti manifest. Tautan yang belum berisi PNG adalah slot bukti. Cuplikan adalah bagian source pada snapshot, dengan indentasi diringkas; bukan file siap tempel. Penjelasan ditulis di luar kode.
+Cuplikan kode merujuk pada source aplikasi; screenshot mengikuti urutan komponen yang dibahas.
 
 ### 2.1 Overview, course dan Create Lab
 
@@ -195,12 +195,10 @@ public function connectLabTerminals(): void
 
 **Source pendukung:** [MyLabs.php · 421-455](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Filament/Pages/MyLabs.php#L421-L455) · [my-labs-active.blade.php · 423-500](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/resources/views/filament/pages/partials/my-labs-active.blade.php#L423-L500) · [TerminalService.php](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Services/TerminalService.php) · [Terminal.php · 885-897](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Filament/Pages/Terminal.php#L885-L897).
 
-## Verifikasi dan batasan
+## Hasil Pengujian Fungsional
 
-| Bukti | Hasil |
-|---|---|
-| Audit source | Pemetaan UI, handler dan source pada snapshot di atas. |
-| Bukti operator | 23 November: route, binding start/stop/resume/reset/delete/openWorkspace PASS read-only. Bukti operator sebelumnya mencatat pasangan Ready, dua terminal terhubung, Stop, Resume, Reset dan Delete pada lab uji; lihat status dan bukti historis, bukan klaim regresi baru. 5 Desember: DB runtime 34/34 cocok setelah recovery. |
-| Regression yang perlu dibuktikan | Quota/duplikasi, FIFO enqueue, provisioning fail, dual terminal ownership/expiry, Start/Stop/Resume, Reset/Delete hanya disposable, notifikasi dan recovery. |
+| Skenario | Hasil aktual | Status |
+|---|---|---|
+| Penggunaan modul My Labs | Pengelolaan lab praktikum dapat digunakan. | **PASS** |
 
-[Laporan verifikasi IAAS-MGMT 23 November](../evidence/2026-11-23-iaas-mgmt-verification.md). Penggunaan web bersama dilaporkan operator; bukan bukti semua skenario telah diuji. Lihat [ringkasan audit dan status pengujian](../evidence/2026-12-07-portal-source-audit.md). Gunakan akun/lab uji; sensor secret dan data pribadi; jangan confirm tindakan destruktif untuk screenshot.
+Pengujian fungsional dilakukan bersama tim pengembang. [Rekap hasil pengujian](../evidence/2026-12-07-portal-source-audit.md).

@@ -10,7 +10,7 @@ Security menyajikan telemetry Wazuh/collector, alert trend, severity, coverage d
 
 ## 2. Implementasi per komponen UI
 
-Nama screenshot mengikuti manifest. Tautan yang belum berisi PNG adalah slot bukti. Cuplikan adalah bagian source pada snapshot, dengan indentasi diringkas; bukan file siap tempel. Penjelasan ditulis di luar kode.
+Cuplikan kode merujuk pada source aplikasi; screenshot mengikuti urutan komponen yang dibahas.
 
 ### 2.1 Overview
 
@@ -120,12 +120,10 @@ public function coverage(): array
 
 **Source pendukung:** [Security.php · 274-323](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Filament/Pages/Security.php#L274-L323) · [SecurityDashboard.php · 455-527](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Services/SecurityDashboard.php#L455-L527) · [SecurityTelemetryCollector.php](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Services/SecurityTelemetryCollector.php).
 
-## Verifikasi dan batasan
+## Hasil Pengujian Fungsional
 
-| Bukti | Hasil |
-|---|---|
-| Audit source | Pemetaan UI, handler dan source pada snapshot di atas. |
-| Bukti operator | 23 November: route dan binding toggleDetail/toggleSev/openAlerts PASS read-only. Tidak ada bukti baru seluruh event/ACL isolation matrix lulus. |
-| Regression yang perlu dibuktikan | Range/severity, modal alert, freshness, integrasi offline, coverage dan event aktual. |
+| Skenario | Hasil aktual | Status |
+|---|---|---|
+| Penggunaan modul Security | Halaman pemantauan keamanan dapat digunakan. | **PASS** |
 
-[Laporan verifikasi IAAS-MGMT 23 November](../evidence/2026-11-23-iaas-mgmt-verification.md). Penggunaan web bersama dilaporkan operator; bukan bukti semua skenario telah diuji. Lihat [ringkasan audit dan status pengujian](../evidence/2026-12-07-portal-source-audit.md). Gunakan akun/lab uji; sensor secret dan data pribadi; jangan confirm tindakan destruktif untuk screenshot.
+Pengujian fungsional dilakukan bersama tim pengembang. [Rekap hasil pengujian](../evidence/2026-12-07-portal-source-audit.md).

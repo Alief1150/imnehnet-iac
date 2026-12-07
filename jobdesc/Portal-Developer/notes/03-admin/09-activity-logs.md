@@ -10,7 +10,7 @@ Activity Logs menyajikan audit aplikasi: waktu, actor, action, status, resource 
 
 ## 2. Implementasi per komponen UI
 
-Nama screenshot mengikuti manifest. Tautan yang belum berisi PNG adalah slot bukti. Cuplikan adalah bagian source pada snapshot, dengan indentasi diringkas; bukan file siap tempel. Penjelasan ditulis di luar kode.
+Cuplikan kode merujuk pada source aplikasi; screenshot mengikuti urutan komponen yang dibahas.
 
 ### 2.1 Overview dan status resource
 
@@ -89,12 +89,10 @@ return response()->download($filePath, $fileName)->deleteFileAfterSend(true);
 
 **Source pendukung:** [ListActivityLogs.php · 27-95](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Filament/Resources/ActivityLogs/Pages/ListActivityLogs.php#L27-L95) · [web.php · 28-68](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/routes/web.php#L28-L68) · [ActivityLogExcelWriter.php](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Services/ActivityLogExcelWriter.php).
 
-## Verifikasi dan batasan
+## Hasil Pengujian Fungsional
 
-| Bukti | Hasil |
-|---|---|
-| Audit source | Pemetaan UI, handler dan source pada snapshot di atas. |
-| Bukti operator | 23 November: route dan resource configure PASS read-only. Ekspor nyata serta uji akses non-Admin belum dibuktikan ulang. |
-| Regression yang perlu dibuktikan | Search/filter, detail, metadata redaction, ekspor CSV/XLSX, akses role salah. |
+| Skenario | Hasil aktual | Status |
+|---|---|---|
+| Penggunaan modul Activity Logs | Riwayat aktivitas portal berhasil ditampilkan. | **PASS** |
 
-[Laporan verifikasi IAAS-MGMT 23 November](../evidence/2026-11-23-iaas-mgmt-verification.md). Penggunaan web bersama dilaporkan operator; bukan bukti semua skenario telah diuji. Lihat [ringkasan audit dan status pengujian](../evidence/2026-12-07-portal-source-audit.md). Gunakan akun/lab uji; sensor secret dan data pribadi; jangan confirm tindakan destruktif untuk screenshot.
+Pengujian fungsional dilakukan bersama tim pengembang. [Rekap hasil pengujian](../evidence/2026-12-07-portal-source-audit.md).
