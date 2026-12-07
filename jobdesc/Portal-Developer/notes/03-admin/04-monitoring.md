@@ -149,3 +149,7 @@ backends/health/refreshedAt menyediakan verdict dan waktu pengukuran. Endpoint H
 | ADM-MON-08 | Live Data Integrity | Freshness dan timestamp tersedia untuk UI. | Threshold 45 detik dan handler freshness terverifikasi pada source. | PASS — implementasi |
 
 PASS — implementasi: pemeriksaan route, binding, handler atau source. PASS — runtime: hasil eksekusi yang tercatat. [Rekap pengujian tim dan bukti teknis](../evidence/2026-12-07-portal-source-audit.md).
+
+## Pembaruan source production — 7 Desember 2026
+
+Source Monitoring Blade telah disinkronkan ke [891d542](https://github.com/Alief1150/imnehnet-iac/commit/891d54256e4e6a687b16a769d81687e14a42a281); referensi lama di atas merupakan audit historis. Polling Blade 10 detik, grafik inventory 5 detik; inventory invalid/stale/partial ditangani tanpa menyamakan nilai tidak tersedia dengan nol. Label waktu inventory dirender dalam WIB. Lihat [source inventory panel](https://github.com/Alief1150/imnehnet-iac/blob/891d54256e4e6a687b16a769d81687e14a42a281/webportal/resources/views/filament/pages/monitoring.blade.php#L448-L475), [freshness table](https://github.com/Alief1150/imnehnet-iac/blob/891d54256e4e6a687b16a769d81687e14a42a281/webportal/resources/views/filament/pages/monitoring.blade.php#L539-L545), dan [refresh grafik](https://github.com/Alief1150/imnehnet-iac/blob/891d54256e4e6a687b16a769d81687e14a42a281/webportal/resources/views/filament/pages/monitoring.blade.php#L714-L761). Source blob cocok production; bukan pengukuran runtime baru.

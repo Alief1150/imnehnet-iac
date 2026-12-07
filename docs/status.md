@@ -1,8 +1,16 @@
 # Current Verified Status
 
-Last update: 2026-12-05 (runtime checkpoint; older sections retain original observation dates)
+Last update: 2026-12-07 (CTF/History production checkpoint; older sections retain original observation dates)
 
 This file records only facts that have been observed or explicitly confirmed. Planned architecture belongs in `architecture.md` or `networking.md`.
+
+## 2026-12-07 — CTF/History V41.1 and production source synchronization (operator evidence)
+
+- V40.1 migration for independent Admin/Student visibility succeeded. Backend tests: current 16, history 48, Completed+Deleted 17, Incomplete+Deleted 29, Completed+Ready 1, all four page sizes passed. No destructive test executed.
+- Initial authenticated page HTTP 500 traced to compiled Blade mode 700; V40.2 ACL repair verified www-data access. V40.3, V41 Lite and V41.1 compiled affected views as www-data; syntax and health HTTP 200 passed.
+- Admin context-aware Lab Status, ordinary Delete/Restore and archived-only Permanent Delete use distinct lifecycle/CTF semantics. Operator confirmed Admin UI correct; screenshot showed History 45 / Archived 3 and Completed 21. Student V41.1 dynamic filter deployed; final browser and destructive/cross-role mutation tests remain unverified.
+- [Production commit 891d542](https://github.com/Alief1150/imnehnet-iac/commit/891d54256e4e6a687b16a769d81687e14a42a281): all 11 exported source blobs match snapshot (9 changed, 2 already identical). 443-path inventory: 296 identical, 17 differing tracked, 130 untracked entries (129 backups/experiments and one storage-pool migration). The remaining source bytes were not exported; no blanket sync or deletion.
+- [Latest handoff](chat-archive/2026-12-07-ctf-history-production-handoff.md) records details and limitations. No live container operations, database export, or server checkout mutation during GitHub synchronization.
 
 ## 2026-12-05 — Runtime inventory and environment recovery (operator evidence, WIB)
 

@@ -267,3 +267,7 @@ private static function reset(): Action
 | ADM-ENV-07 | Reset/Delete | Dialog dan handler lifecycle tersedia. | Deklarasi resetAdminPair/deleteAdminPair terverifikasi; tidak menjalankan penghapusan pada audit. | PASS — implementasi |
 
 PASS — implementasi: pemeriksaan route, binding, handler atau source. PASS — runtime: hasil eksekusi yang tercatat. [Rekap pengujian tim dan bukti teknis](../evidence/2026-12-07-portal-source-audit.md).
+
+## Pembaruan source production — 7 Desember 2026
+
+EnvironmentsTable telah disinkronkan ke [891d542](https://github.com/Alief1150/imnehnet-iac/commit/891d54256e4e6a687b16a769d81687e14a42a281). Referensi lama di atas merupakan audit historis. Polling tabel menggunakan closure 4 detik ketika shouldPoll bernilai true, selain itu 5 detik. [Source terbaru](https://github.com/Alief1150/imnehnet-iac/blob/891d54256e4e6a687b16a769d81687e14a42a281/webportal/app/Filament/Resources/Environments/Tables/EnvironmentsTable.php#L743-L766). Environments resource, actions dan beberapa job terkait masih berbeda di inventory tetapi belum tersedia source production; jangan mengklaim seluruh modul identik.

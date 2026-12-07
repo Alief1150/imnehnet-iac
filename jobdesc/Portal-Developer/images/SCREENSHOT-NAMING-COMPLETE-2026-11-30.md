@@ -231,3 +231,7 @@
 - Kegiatan CLI reset, delete, deploy, submit flag **bukan** bagian dari pengambilan screenshot biasa. Jangan memicu operasi destruktif hanya untuk bukti.
 - Jangan unggah password, cookies, token, session key, private flag, atau data mahasiswa.
 - Fitur yang hanya tersedia dalam patch lokal server perlu dipush dan diuji sebelum dokumentasi source GitHub diklaim sesuai versi produksi. Jika action tidak tersedia pada UI, catat sebagai belum teruji, bukan membuat gambar pengganti.
+
+## Pembaruan petunjuk CTF/History — V41.1 (7 Desember 2026)
+
+Nama dan jumlah slot tetap. Admin `02-ctf-current-history.png`: History dengan filter Completed + Deleted dan pilihan visibility. `07-ctf-history-delete.png`: popup Permanent Delete dari Archived, kemudian Cancel. Student `02-history-status.png`: dua badge; `05-history-status-filter.png`: dropdown independen dan pilihan Lab Status yang relevan; `04-history-action.png`: pagination dan Archive/Restore. Gunakan data milik sendiri dan jangan menghapus permanen record akademik untuk screenshot.
