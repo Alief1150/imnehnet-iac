@@ -78,7 +78,7 @@ public function selectInspectorTab(string $tab): void
 
 **Source pendukung:** [ctf-inspector-v38.blade.php · 99-297](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/resources/views/filament/pages/partials/ctf-inspector-v38.blade.php#L99-L297).
 
-### 2.3 Course dan Objective Editor
+### 2.3 Course Management dan Challenge Management (Locked)
 
 ![Course dan daftar objective.](../../images/03-admin/08-ctf-management/04-ctf-course-objective.png)
 
@@ -88,11 +88,11 @@ public function selectInspectorTab(string $tab): void
 
 *Bukti: `05-ctf-edit-course.png` — Form Edit Course.*
 
-![Form Edit Challenge jika unlocked; Locked bila course telah mempunyai history.](../../images/03-admin/08-ctf-management/06-ctf-edit-challenge.png)
+![Daftar enam objective dengan status Locked karena course memiliki session history.](../../images/03-admin/08-ctf-management/06-ctf-challenge-locked.png)
 
-*Bukti: `06-ctf-edit-challenge.png` — Form Edit Challenge jika unlocked; Locked bila course telah mempunyai history.*
+*Bukti: `06-ctf-challenge-locked.png` — Daftar enam objective dengan status Locked karena course memiliki session history.*
 
-saveCourse memvalidasi title, difficulty, summary, mengambil record berdasarkan editingCourse dan menyimpan. editObjective dan saveObjective menolak perubahan ketika course telah memiliki session history (409) sehingga progres lama tidak diubah maknanya. Jangan membuka lock atau menghapus history untuk mendapat screenshot.
+Edit Course hanya mengubah metadata Title, Difficulty dan Summary. saveCourse memvalidasi ketiga field tersebut dan memperbarui record Course; tidak mengubah sistem challenge, konfigurasi container, flag atau validator. Pada tampilan aktual, course IMNEHNET Web Server Breach memiliki enam objective dan session history. Blade menampilkan label Locked, bukan tombol Edit, untuk setiap objective. Backend editObjective dan saveObjective juga menolak perubahan ketika session history ada (HTTP 409). Pembatasan ini menjaga konsistensi progres peserta.
 
 **Cuplikan source** — [CtfControlCenter.php · 68–85](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Filament/Pages/CtfControlCenter.php#L68-L85)
 
@@ -121,6 +121,16 @@ public function saveCourse(): void
 
 ```php
 abort_if(LabSession::query()->where('course_id', $objective->course_id)->exists(), 409, 'This course already has session history; editing objectives is locked.');
+```
+
+**Cuplikan source UI** — [ctf-control-center.blade.php · 183–187](https://github.com/Alief1150/imnehnet-iac/blob/fbac27896810004b269454cca21903eb5674444d/webportal/resources/views/filament/pages/ctf-control-center.blade.php#L183-L187)
+
+```blade
+@php($locked = \App\Models\LabSession::query()->where('course_id', $course->id)->exists())
+@foreach ($course->objectives as $objective)
+    <div class="flex items-center justify-between gap-2 py-1 text-xs"><span>{{ $objective->sequence }}. {{ $objective->title }}</span>
+    @if (!$locked)<button wire:click="editObjective({{ $objective->id }})" class="font-semibold text-teal-600">Edit</button>@else<span class="text-gray-400">Locked</span>@endif</div>
+@endforeach
 ```
 
 **Source pendukung:** [CtfControlCenter.php · 87-117](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Filament/Pages/CtfControlCenter.php#L87-L117) · [ctf-control-center.blade.php · 170-197](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/resources/views/filament/pages/ctf-control-center.blade.php#L170-L197).
@@ -163,7 +173,7 @@ public function deleteHistorySession(int $id): void
 | ADM-CTF-02 | Current/History | Mode sesi dan filter tersedia. | Handler switchView dan binding tersedia. | PASS — implementasi |
 | ADM-CTF-03 | Session Inspector | Inspector memilih sesi berdasarkan ID dengan guard. | Handler inspect terverifikasi pada source. | PASS — implementasi |
 | ADM-CTF-04 | Edit Course | Form terhubung ke saveCourse(). | Binding saveCourse lolos audit. | PASS — implementasi |
-| ADM-CTF-05 | Edit Objective | Form terhubung ke saveObjective() dengan lock history. | Binding lolos audit; guard history tersedia. | PASS — implementasi |
+| ADM-CTF-05 | Challenge Management — proteksi objective | Objective course dengan session history ditampilkan Locked dan tidak menyediakan tombol Edit. | Tampilan web 7 Desember menunjukkan keenam objective Locked; guard backend tersedia. | PASS — UI dan implementasi |
 | ADM-CTF-06 | History Delete | Handler penghapusan riwayat tersedia. | Source handler dan guard Admin tersedia. | PASS — implementasi |
 
 PASS — implementasi: pemeriksaan route, binding, handler atau source. PASS — runtime: hasil eksekusi yang tercatat. [Rekap pengujian tim dan bukti teknis](../evidence/2026-12-07-portal-source-audit.md).

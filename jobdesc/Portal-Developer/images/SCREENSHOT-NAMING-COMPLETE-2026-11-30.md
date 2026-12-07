@@ -106,7 +106,7 @@
 03-ctf-session-inspector.png
 04-ctf-course-objective.png
 05-ctf-edit-course.png
-06-ctf-edit-challenge.png
+06-ctf-challenge-locked.png
 07-ctf-history-delete.png
 ```
 
