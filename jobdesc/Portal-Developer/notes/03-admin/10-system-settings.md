@@ -1,7 +1,7 @@
 # 03.10 — Admin System Settings
 
 **Proyek:** IMNEHNET — Lab as a Service · **PIC:** Septihadi Malik (Portal Developer)  
-**Audit source:** 7 Desember 2026 · [snapshot e6f327d](https://github.com/Alief1150/imnehnet-iac/commit/e6f327d9926a576282cdadd3ac0b51d0cdd7b011)  
+**Audit source:** 7 Desember 2026 · [snapshot source cb18197](https://github.com/Alief1150/imnehnet-iac/commit/cb1819796c96b3077dfd2b5e6ffe37f25ad9aca4) · uraian per gambar terbaru  
 **Rute:** `/admin/system-settings`
 
 ## 1. Fungsi dan alur

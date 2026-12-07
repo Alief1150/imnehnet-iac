@@ -1,7 +1,7 @@
 # 03.08 — Admin CTF Management
 
 **Proyek:** IMNEHNET — Lab as a Service · **PIC:** Septihadi Malik (Portal Developer)  
-**Audit source production:** 7 Desember 2026 · [V41.1 / commit 891d542](https://github.com/Alief1150/imnehnet-iac/commit/891d54256e4e6a687b16a769d81687e14a42a281)  
+**Audit source:** 7 Desember 2026 · [snapshot source 891d542](https://github.com/Alief1150/imnehnet-iac/commit/891d54256e4e6a687b16a769d81687e14a42a281) · uraian per gambar terbaru  
 **Rute:** `/admin/ctf-management`
 
 ## 1. Fungsi dan alur
