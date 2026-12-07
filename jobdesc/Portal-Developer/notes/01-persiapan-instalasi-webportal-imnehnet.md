@@ -7,6 +7,8 @@
 **Lokasi source aplikasi:** `/home/iaas/projects/webportal-iaas`  
 **Repository:** [`imnehnet-iac/webportal`](../../../webportal/)  
 
+**Pembaruan dokumentasi 7 Desember 2026:** bab ini mempertahankan 11 bukti instalasi historis. Analisis implementasi terkini menggunakan [snapshot source `e6f327d`](https://github.com/Alief1150/imnehnet-iac/commit/e6f327d9926a576282cdadd3ac0b51d0cdd7b011); lihat [indeks modul](README.md) dan [audit bukti](evidence/2026-12-07-portal-source-audit.md). Tidak ada instalasi ulang atau perubahan runtime dalam audit ini.
+
 ---
 
 ## 1. Deskripsi Pekerjaan

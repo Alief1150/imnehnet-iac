@@ -1,221 +1,149 @@
-# 04.01 — Dashboard Student Webportal IMNEHNET
+# 04.01 — Student Dashboard
 
-**Proyek:** IMNEHNET · **PIC:** Malik · **Panel:** Student · **Acuan:** commit [`b3370b5`](https://github.com/Alief1150/imnehnet-iac/commit/b3370b58f5cda76e6b982cc788a1cf42ef75ecdf), 23 November 2026.
+**Proyek:** IMNEHNET — Lab as a Service · **PIC:** Septihadi Malik (Portal Developer)  
+**Audit source:** 7 Desember 2026 · [snapshot e6f327d](https://github.com/Alief1150/imnehnet-iac/commit/e6f327d9926a576282cdadd3ac0b51d0cdd7b011)  
+**Rute:** `/student`
 
-**Status:** Source final tersedia dan telah diaudit. Pengujian individual dicatat sesuai bukti, bukan diasumsikan PASS otomatis.
+## 1. Fungsi dan alur
 
-## 1. Tujuan dan Cakupan
+Dashboard Student menyajikan ringkasan lab, progress CTF, akumulasi waktu dan aktivitas milik akun yang sedang login. StudentDashboard::dashboardData mengambil data LabSession dan TerminalSession, Blade merender kartu, chart dan tiga riwayat terbaru. Tidak menggunakan inventory global Admin untuk statistik pribadi.
 
-Dashboard Student menyajikan data ringkasan mahasiswa melalui StudentDashboard::dashboardData, sementara Blade menyusun tampilan dan partial shell. KPI harus dibaca dari hasil query sesuai akun aktif.
+## 2. Implementasi per komponen UI
 
-## 2. Arsitektur dan Alur
+Nama screenshot mengikuti manifest. Tautan yang belum berisi PNG adalah slot bukti. Cuplikan adalah bagian source pada snapshot, dengan indentasi diringkas; bukan file siap tempel. Penjelasan ditulis di luar kode.
 
-1. Student mengakses halaman di panel Filament yang sesuai; pemeriksaan role dilakukan oleh class PHP/panel.
-2. Page PHP menyediakan query, lifecycle, dan aksi Livewire sesuai sumber data.
-3. Blade mengikat state dan interaksi pengguna; komponen yang memerlukan update ditampilkan ulang sesuai mekanisme Livewire.
-4. Service/queue melaksanakan operasi backend yang memerlukan pemrosesan asinkron (bila digunakan oleh handler).
+### 2.1 Overview dan kartu statistik
 
-## 3. Pembahasan Fitur dan Implementasi Backend/Frontend
+![Halaman Dashboard Student.](../../images/04-student/01-dashboard/01-dashboard-overview.png)
 
-**Bukti tampilan — dashboard overview**
+*Bukti: `01-dashboard-overview.png` — Halaman Dashboard Student.*
 
-![Tampilan keseluruhan halaman](../../images/04-student/01-dashboard/01-dashboard-overview.png)
+![Total Labs, Active Lab, CTF Progress dan Total Lab Time.](../../images/04-student/01-dashboard/02-dashboard-main.png)
 
-<sub>File: `01-dashboard-overview.png` · gambaran umum halaman; gambar ditampilkan jika sudah diunggah.</sub>
+*Bukti: `02-dashboard-main.png` — Total Labs, Active Lab, CTF Progress dan Total Lab Time.*
 
+auth()->id menentukan pemilik query; jika tidak ada user, handler menyediakan struktur kosong. Total Labs menghitung sesi yang ditemukan, Active Lab menghitung status READY/RUNNING (status sesi, bukan cek live dua Incus). Course diambil dari sesi terbaru atau Web Server Breach; progress menghitung objective Completed pada attempt terbaru dan dibatasi total objective. Total Lab Time adalah akumulasi durasi sesi dengan started_at dan completed_at, atau now untuk sesi aktif. Tidak sama dengan jam terminal.
 
-Komentar penjelas berada di luar cuplikan agar baris kode tetap persis sama dengan source yang di-commit.
-
-### 3.1 Statistik Lab dan Aktivitas Student
-
-**Bukti tampilan — dashboard main**
-
-![Komponen KPI/daftar utama](../../images/04-student/01-dashboard/02-dashboard-main.png)
-
-<sub>File: `02-dashboard-main.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
-
-
-<sub>Implementasi: `StudentDashboard.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/StudentDashboard.php#L49-L67)</sub>
-
-Method `dashboardData()` perlu dibaca bersama validasi, state, dan pemanggilan service setelah cuplikan; perhatikan parameter, guard, serta pemutakhiran state.
+**Cuplikan source** — [StudentDashboard.php · 66–70](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Filament/Pages/StudentDashboard.php#L66-L70)
 
 ```php
-// PENJELASAN DOKUMENTASI (bukan bagian source): Mengambil data ringkasan untuk Dashboard Student; output dikonsumsi oleh tampilan.
-    public function dashboardData(): array
-    {
-        $uid = auth()->id();
-        $days = collect(range(6, 0))->map(fn ($i) => now()->startOfDay()->subDays($i));
-        $empty = [
-            'total' => 0, 'active' => 0, 'completed' => 0, 'objectives' => 0,
-            'hours' => 0, 'activity' => array_fill(0, 7, 0),
-            'usage' => array_fill(0, 7, 0), 'history' => collect(),
-            'days' => $days->map(fn ($day) => $day->format('D'))->all(),
-            'course_name' => 'Web Server Breach',
-        ];
-        if (! $uid) {
-            return $empty;
-        }
-
-        $sessions = LabSession::query()->where('user_id', $uid)
-            ->with('course')->orderByDesc('id')->get();
+$sessions = LabSession::query()->where('user_id', $uid)
+    ->with('course')->orderByDesc('id')->get();
+$active = $sessions->filter(fn ($s) => in_array(
+    $s->status?->value ?? $s->status, ['READY', 'RUNNING'], true
+))->count();
 ```
 
-**[Buka kode asli: `app/Filament/Pages/StudentDashboard.php` baris 49–67](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/StudentDashboard.php#L49-L67)**
-
-- **Data Statistik Lab, Usage dan Progres Pentest** — `dashboardData()` mengumpulkan ringkasan aktivitas/pemakaian lab untuk akun Student; angka hasil query seharusnya tidak disalin menjadi konstanta di HTML. <sub>[Source lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/StudentDashboard.php)</sub>
-
-### 3.2 Pembatasan Akses Dashboard Student
-
-<sub>Implementasi: `StudentDashboard.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/StudentDashboard.php#L169-L183)</sub>
-
-Method `canAccess()` perlu dibaca bersama validasi, state, dan pemanggilan service setelah cuplikan; perhatikan parameter, guard, serta pemutakhiran state.
+**Cuplikan source** — [StudentDashboard.php · 76–85](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Filament/Pages/StudentDashboard.php#L76-L85)
 
 ```php
-// PENJELASAN DOKUMENTASI (bukan bagian source): Memeriksa akses halaman sesuai autentikasi dan role Student.
-
-
-    public static function canAccess(): bool
-
-    {
-
-        return \Filament\Facades\Filament::getCurrentPanel()?->getId() === 'student'
-
-            && auth()->user()?->isActive() === true;
-
-    }
-
-
-}
-
+$courseSessions = $course
+    ? $sessions->where('course_id', $course->id)
+    : collect();
+$latestAttempt = $courseSessions->first();
+$objectives = $course?->objectives()->count() ?? 0;
+$completed = $latestAttempt
+    ? min($objectives, $latestAttempt->progress()
+        ->where('status', \App\Enums\ObjectiveStatus::Completed->value)
+        ->count())
+    : 0;
 ```
 
-**[Buka kode asli: `app/Filament/Pages/StudentDashboard.php` baris 169–183](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/StudentDashboard.php#L169-L183)**
+**Source pendukung:** [StudentDashboard.php · 51-86](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Filament/Pages/StudentDashboard.php#L51-L86) · [StudentDashboard.php · 132-168](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Filament/Pages/StudentDashboard.php#L132-L168) · [student-dashboard.blade.php · 52-58](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/resources/views/filament/pages/student-dashboard.blade.php#L52-L58).
 
-- **Akses Dashboard Khusus Student** — `canAccess()` menjaga halaman berada pada panel/role yang tepat, sehingga menyembunyikan navigasi bukan satu-satunya pengaman. <sub>[Source lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/StudentDashboard.php)</sub>
+### 2.2 Interaksi dan detail riwayat
 
-### 3.3 Grafik dan Ringkasan Pemakaian Lab
+![Lihat Semua atau navigasi aktivitas.](../../images/04-student/01-dashboard/03-dashboard-interaction.png)
 
-**Bukti tampilan — dashboard interaction**
+*Bukti: `03-dashboard-interaction.png` — Lihat Semua atau navigasi aktivitas.*
 
-![Kontrol dan status alur](../../images/04-student/01-dashboard/03-dashboard-interaction.png)
+![Detail tabel/riwayat sesi di Dashboard.](../../images/04-student/01-dashboard/04-dashboard-detail.png)
 
-<sub>File: `03-dashboard-interaction.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
+*Bukti: `04-dashboard-detail.png` — Detail tabel/riwayat sesi di Dashboard.*
 
-**Bukti tampilan — dashboard detail**
+Blade mengambil tiga riwayat pertama dari history yang dikembalikan backend. Kolom Course, Status, Started At dan Duration berasal dari sesi, durasi null dirender em dash. Tautan Lihat Semua pada source snapshot mengarah ke /student/my-labs, bukan mengubah sesi. Halaman History terpisah memiliki filter sendiri.
 
-![Detail atau hasil pada data uji](../../images/04-student/01-dashboard/04-dashboard-detail.png)
-
-<sub>File: `04-dashboard-detail.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
-
-**Bukti tampilan — usage statistics**
-
-![05-usage-statistics.png](../../images/04-student/01-dashboard/05-usage-statistics.png)
-
-<sub>File: `05-usage-statistics.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
-
-**Bukti tampilan — lab session activity**
-
-![06-lab-session-activity.png](../../images/04-student/01-dashboard/06-lab-session-activity.png)
-
-<sub>File: `06-lab-session-activity.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
-
-**Bukti tampilan — pentest objective progress**
-
-![07-pentest-objective-progress.png](../../images/04-student/01-dashboard/07-pentest-objective-progress.png)
-
-<sub>File: `07-pentest-objective-progress.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
-
-**Bukti tampilan — pentest terminal usage**
-
-![08-pentest-terminal-usage.png](../../images/04-student/01-dashboard/08-pentest-terminal-usage.png)
-
-<sub>File: `08-pentest-terminal-usage.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
-
-
-<sub>Implementasi: `student-dashboard.blade.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-dashboard.blade.php#L46-L65)</sub>
-
-Blade menggunakan ekspresi PHP/komponen dan atribut Livewire untuk merender data. Elemen markup hanya tampilan; operasi sesungguhnya berada di method PHP yang dipanggil.
+**Cuplikan source** — [student-dashboard.blade.php · 67](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/resources/views/filament/pages/student-dashboard.blade.php#L67)
 
 ```blade
-{{-- PENJELASAN DOKUMENTASI (bukan bagian source): Blade adalah lapisan presentasi: tampilkan state, lakukan binding event, jangan menaruh otorisasi hanya di markup. --}}
-<div id="im-v4" class="im-v4" data-theme="dark" data-im-v4-root wire:ignore.self>
-    <div class="im-v4-ambient" aria-hidden="true"></div>
-    @include('filament.pages.partials.student-shell-sidebar')
-    <div class="im-v4-workspace">
-        @include('filament.pages.partials.student-shell-header')
-        <main class="im-v4-content" id="im-v4-main">
-            <section class="im-v4-welcome"><span class="im-v4-welcome-icon">{!! $svg('sun') !!}</span><div><h1>Welcome back, {{ $user?->name ?? 'Student' }}!</h1><p>Continue your cybersecurity learning journey.</p></div></section>
-            <section class="im-v4-stats" aria-label="Your lab statistics">
-                <article class="card im-v4-stat"><span class="im-v4-stat-icon teal">{!! $svg('server') !!}</span><p>Total Labs</p><strong>{{ $d['total'] }}</strong><small>Aktif &amp; sudah dihapus</small></article>
-                <article class="card im-v4-stat"><span class="im-v4-stat-icon blue">{!! $svg('activity') !!}</span><p>Active Lab</p><strong>{{ $d['active'] }}</strong><small>{{ $d['active'] > 0 ? 'Running / Ready' : 'No active labs' }}</small></article>
-                <article class="card im-v4-stat"><span class="im-v4-stat-icon violet">{!! $svg('circle-check') !!}</span><p>CTF Progress</p><strong>{{ $completed }} / {{ $objectives }}</strong><small>{{ $d['course_name'] }} · latest attempt</small></article>
-                <article class="card im-v4-stat"><span class="im-v4-stat-icon amber">{!! $svg('clock') !!}</span><p>Total Lab Time</p><strong id="imnehnet-lab-time-v3" data-seconds="{{ (int) ($d['lab_time_seconds'] ?? 0) }}" data-live="{{ (int) ($d['lab_time_active_count'] ?? 0) }}">{{ intdiv(max(0, (int) ($d['lab_time_seconds'] ?? 0)), 60) }}</strong><small>Akumulasi waktu lab</small></article>
-            </section>
-            <div class="im-v4-section-head"><h2>Usage Statistics</h2><span class="im-v4-period badge">Last 7 Days</span></div>
-            <section class="im-v4-charts" aria-label="Usage charts">
-                <article class="card im-v4-chart"><h3>Lab Session Activity (Daily)</h3><div class="im-v4-chart-area" id="im-v4-activity" aria-label="Activity in the last 7 days"></div></article>
-                <article class="card im-v4-chart"><h3>Pentest Objective Progress</h3><div class="im-v4-chart-area" id="im-v4-completion" aria-label="Completed objectives"></div><p class="im-v4-chart-caption">{{ $completed }} / {{ $objectives }} objectives</p></article>
-                <article class="card im-v4-chart"><h3>Pentest Terminal Usage (Hours)</h3><div class="im-v4-chart-area" id="im-v4-usage" aria-label="Usage hours in the last 7 days"></div></article>
-            </section>
-            <section class="im-v4-history" id="im-v4-history"><div class="im-v4-section-head"><div><h2>History</h2><p class="im-v4-history-sub">Tiga sesi lab terbaru</p></div><a href="{{ url('/student/my-labs') }}" class="im-v4-see-all">Lihat Semua {!! $svg('arrow-right') !!}</a></div>
+@forelse($d['history']->take(3) as $session)
 ```
 
-**[Buka kode asli: `resources/views/filament/pages/student-dashboard.blade.php` baris 46–65](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-dashboard.blade.php#L46-L65)**
+**Source pendukung:** [student-dashboard.blade.php · 65-76](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/resources/views/filament/pages/student-dashboard.blade.php#L65-L76) · [StudentDashboard.php · 155-168](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Filament/Pages/StudentDashboard.php#L155-L168) · [LabSession.php](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Models/LabSession.php).
 
+### 2.3 Usage Statistics dan aktivitas harian
 
-## Interaksi dan Alur Backend
+![Seluruh kelompok chart tujuh hari.](../../images/04-student/01-dashboard/05-usage-statistics.png)
 
-**Referensi handler dashboard terbaru:** **[Buka kode asli — app/Filament/Pages/StudentDashboard.php (L51–L83)](https://github.com/Alief1150/imnehnet-iac/blob/b3370b58f5cda76e6b982cc788a1cf42ef75ecdf/webportal/app/Filament/Pages/StudentDashboard.php#L51-L83)**
+*Bukti: `05-usage-statistics.png` — Seluruh kelompok chart tujuh hari.*
 
-### Pemetaan tombol, aksi, dan handler
+![Lab Session Activity (Daily).](../../images/04-student/01-dashboard/06-lab-session-activity.png)
 
-| Elemen UI | Perilaku riil | Kode dan logika |
-|---|---|---|
-| Total Labs | Menampilkan jumlah sesi lab mahasiswa | `StudentDashboard::dashboardData()` mengumpulkan sesi yang terikat `auth()->id()`; card hanya menampilkan nilai, bukan tombol |
-| Active Lab | Menampilkan jumlah sesi aktif | Data berasal dari query backend, bukan angka statis |
-| CTF Progress | Menampilkan objective selesai dibanding objective course pada *latest attempt* | Query progress di class PHP; Blade menggunakan `$completed` dan `$objectives` |
-| Total Lab Time | Menampilkan akumulasi durasi lab | Blade mengisi atribut `data-seconds` dan `data-live` untuk penghitungan/tampilan waktu di sisi klien; backend tetap sumber data awal |
-| Lab Session Activity, Pentest Objective Progress, Terminal Usage | Merender tiga grafik statistik | Payload `days/activity/usage/completed/objectives` diproses pada sisi view/asset JavaScript; grafik bukan kontrol untuk memodifikasi sesi |
-| **Lihat Semua** pada History | Membuka `/student/my-labs` | Ini navigasi melalui `href`, **bukan** operasi Livewire maupun halaman `/student/history` |
-| Bottom navigation (Dashboard, Labs, Pentest, History, Documentation) | Pindah halaman | URL dihasilkan `StudentNavigation::items()`; `aria-current` menandai menu aktif |
+*Bukti: `06-lab-session-activity.png` — Lab Session Activity (Daily).*
 
+Backend membuat tujuh hari dari hari ini dan enam hari sebelumnya. Setiap sesi dengan started_at pada hari yang bersangkutan menambah satu hitungan. Tidak menghitung sesi yang belum mulai; data nol berarti tidak ada sesi tercatat pada hari itu, bukan kegagalan pengambilan data.
 
-**Uji yang harus dicatat:** buka dashboard sebagai Student; cocokkan angka statistik dengan data sesi milik akun uji; cek keadaan akun tanpa sesi; tekan Lihat Semua dan pastikan URL mengarah ke My Labs; periksa grafik dan pergantian menu mobile. Status PASS hanya boleh diisi setelah hasil aktual dan bukti tersimpan.
+**Cuplikan source** — [StudentDashboard.php · 88–99](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Filament/Pages/StudentDashboard.php#L88-L99)
 
-## 4. Perilaku yang Perlu Diverifikasi
+```php
+$activity = array_fill(0, 7, 0);
+foreach ($sessions as $session) {
+    if (! $session->started_at) {
+        continue;
+    }
+    foreach ($days as $i => $day) {
+        if ($session->started_at->isSameDay($day)) {
+            $activity[$i]++;
+            break;
+        }
+    }
+}
+```
 
-### Tujuan dan Metode Pengujian
+**Source pendukung:** [student-dashboard.blade.php · 59-64](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/resources/views/filament/pages/student-dashboard.blade.php#L59-L64) · [StudentDashboard.php · 51-64](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Filament/Pages/StudentDashboard.php#L51-L64).
 
-Pengujian bertujuan memverifikasi kesesuaian route, class PHP, antarmuka Blade, dan interaksi/handler yang dapat diperiksa di source modul. Lingkungan pengujian: server **IAAS-MGMT**, proyek `/home/iaas/projects/webportal-iaas`, **23 November 2026**. Metode: skrip PHP CLI Laravel **read-only** tanpa mutasi database atau infrastruktur.
+### 2.4 Pentest Objective Progress dan Terminal Usage
 
-### Tabel Hasil Pengujian
+![Grafik objective Completed dibanding total.](../../images/04-student/01-dashboard/07-pentest-objective-progress.png)
 
-| ID | Skenario pemeriksaan | Kriteria keberhasilan | Hasil aktual dari terminal | Status |
-|---|---|---|---|---|
-| ST-DB-01 | Route dashboard | Halaman Student terdaftar | GET `/student` terdeteksi | PASS |
-| ST-DB-02 | PHP dan Blade | Class dan view tersedia | `StudentDashboard` dan Blade ditemukan | PASS |
-| ST-DB-03 | Statistik dashboard | Method data tersedia | `dashboardData()` dan `canAccess()` terdeteksi | PASS |
-| ST-DB-04 | Data khusus pengguna | Query memperhatikan pengguna login | Pemeriksaan `auth()->id()` pada source berhasil | PASS |
-| ST-DB-05 | Navigasi My Labs | Rujukan UI tersedia | Tautan/referensi `my-labs` ditemukan | PASS |
+*Bukti: `07-pentest-objective-progress.png` — Grafik objective Completed dibanding total.*
 
-### Bukti dan Analisis
+![Grafik jam penggunaan terminal per hari.](../../images/04-student/01-dashboard/08-pentest-terminal-usage.png)
 
-**Rekap Student:** 82 pemeriksaan PASS pada skrip awal; 1 FAIL disebabkan asumsi URL Pentest yang salah dan telah diperbaiki dengan pemeriksaan ulang route `/student/guided-ctf` (PASS). Keenam modul lolos verifikasi implementasi.
+*Bukti: `08-pentest-terminal-usage.png` — Grafik jam penggunaan terminal per hari.*
 
-**Bukti terminal:** [Ringkasan transkrip hasil pengujian IAAS-MGMT](../evidence/2026-11-23-iaas-mgmt-verification.md). Cuplikan bukti berasal dari output yang diserahkan operator dan dikaitkan dengan source modul pada bagian implementasi dokumen ini.
+Grafik objective menggunakan completed/total dari attempt terbaru. Penggunaan terminal menghitung interval TerminalSession milik user dan attacker_environment_id dari sesi mereka; akhir diambil closed_at atau expires_at, dibatasi now jika masih di masa depan. Interval dipotong pada batas hari dan dikonversi ke jam. Ini durasi sesi terminal yang tercatat, bukan bukti aktivitas keyboard atau CPU usage.
 
-**Analisis:** pada skenario yang diuji, route, class, method dan/atau hubungan binding yang relevan berhasil ditemukan. Status **PASS** pada tabel merujuk pada pemeriksaan implementasi yang tercatat. Evaluasi penggunaan web oleh tim dijelaskan melalui fitur dan bukti terkait.
+**Cuplikan source** — [StudentDashboard.php · 105–111](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Filament/Pages/StudentDashboard.php#L105-L111)
 
-### Evaluasi Penggunaan
+```php
+$environmentIds = $sessions->pluck('attacker_environment_id')
+    ->filter()->unique()->values()->all();
+if ($environmentIds) {
+    $terminals = \App\Models\TerminalSession::query()
+        ->where('user_id', $uid)
+        ->whereIn('lab_environment_id', $environmentIds)
+        ->get(['created_at', 'closed_at', 'expires_at']);
+```
 
-Selain pemeriksaan struktur kode dan hubungan antarkomponen, webportal telah digunakan dan diuji melalui antarmuka oleh tim pengembang, sebagaimana dilaporkan operator. Hasil pemeriksaan otomatis disajikan pada tabel di atas; dokumentasi tampilan dan bukti penggunaan melengkapi evaluasi fitur.
+**Cuplikan source** — [StudentDashboard.php · 130–134](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Filament/Pages/StudentDashboard.php#L130-L134)
 
+```php
+$from = $start->greaterThan($day) ? $start : $day;
+$until = $end->lessThan($dayEnd) ? $end : $dayEnd;
+if ($until->greaterThan($from)) {
+    $usageSeconds[$i] += $from->diffInSeconds($until);
+}
+```
 
-## Referensi Source
+**Source pendukung:** [StudentDashboard.php · 102-130](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Filament/Pages/StudentDashboard.php#L102-L130) · [StudentDashboard.php · 155-168](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Filament/Pages/StudentDashboard.php#L155-L168) · [student-dashboard.blade.php · 62-63](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/resources/views/filament/pages/student-dashboard.blade.php#L62-L63).
 
-- [PHP — app/Filament/Pages/StudentDashboard.php](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/StudentDashboard.php)
-- [Blade — resources/views/filament/pages/student-dashboard.blade.php](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/student-dashboard.blade.php)
+## Verifikasi dan batasan
 
-## 6. Kesimpulan
+| Bukti | Hasil |
+|---|---|
+| Audit source | Pemetaan UI, handler dan source pada snapshot di atas. |
+| Bukti operator | 23 November: route, dashboardData dan user scope PASS audit read-only. Penggunaan portal dilaporkan operator. Angka screenshot merupakan kondisi akun saat diambil; jangan menetapkan nilai statistik tetap. |
+| Regression yang perlu dibuktikan | Isolasi statistik antar-user, data kosong, latest attempt, periode tujuh hari, waktu lab aktif dan riwayat. |
 
-Dokumen mengacu langsung ke implementasi pada commit final, dengan pemisahan tanggung jawab page PHP dan Blade. Pengujian implementasi dari IAAS-MGMT telah PASS. Penggunaan webportal dan screenshot mendukung evaluasi fitur.
+[Laporan verifikasi IAAS-MGMT 23 November](../evidence/2026-11-23-iaas-mgmt-verification.md). Penggunaan web bersama dilaporkan operator; bukan bukti semua skenario telah diuji. Lihat [ringkasan audit dan status pengujian](../evidence/2026-12-07-portal-source-audit.md). Gunakan akun/lab uji; sensor secret dan data pribadi; jangan confirm tindakan destruktif untuk screenshot.

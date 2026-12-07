@@ -22,4 +22,6 @@ Portal mengorkestrasi provider dan tidak menggantikan tanggung jawab OpenTofu at
 - [images/](images/) — screenshot bukti konfigurasi.
 
 
+**Audit 7 Desember 2026:** [Login/Register, 10 Admin, 6 Student dan indeks bukti](notes/README.md) diperbarui berdasarkan [snapshot source `e6f327d`](https://github.com/Alief1150/imnehnet-iac/commit/e6f327d9926a576282cdadd3ac0b51d0cdd7b011). [Status pengujian](notes/evidence/2026-12-07-portal-source-audit.md) membedakan audit source, penggunaan operator, runtime dan CI.
+
 **Status kontribusi individu:** dokumentasi implementasi tersedia di [notes/](notes/), termasuk 10 modul Admin dan 6 modul Student. Pembaruan runtime 5 Desember tercatat dalam [handoff](../../docs/chat-archive/2026-12-05-runtime-inventory-handoff.md). Bukti source, hasil runtime, dan pengujian browser dibedakan.

@@ -1,16 +1,29 @@
-# Portal Developer — images
+# Portal Developer — Bukti Screenshot
 
-**PIC:** Malik. Belum ada dokumentasi progres individu yang diserahkan untuk kategori ini pada sumber yang diperiksa. Folder ini adalah tempat pengumpulan berikutnya, **bukan bukti implementasi atau pengujian yang sudah selesai**.
+**PIC:** Septihadi Malik · **Snapshot audit:** 7 Desember 2026, [snapshot source `e6f327d`](https://github.com/Alief1150/imnehnet-iac/commit/e6f327d9926a576282cdadd3ac0b51d0cdd7b011).
 
-Dokumentasi tingkat repository untuk portal Laravel tetap berada pada lokasi aslinya dan tidak dipindahkan tanpa dasar kepemilikan.
+| Folder | Tersedia / target |
+|---|---:|
+| 01-instalasi-webportal | 11/11 |
+| 02-frontpage-auth | 6/6 |
+| 03-admin/01-dashboard | 5/5 |
+| 03-admin/02-terminal | 4/4 |
+| 03-admin/03-infrastructure | 5/5 |
+| 03-admin/04-monitoring | 7/7 |
+| 03-admin/05-security | 7/7 |
+| 03-admin/06-environments | 0/12 |
+| 03-admin/07-users | 0/7 |
+| 03-admin/08-ctf-management | 0/7 |
+| 03-admin/09-activity-logs | 0/5 |
+| 03-admin/10-system-settings | 0/8 |
+| 04-student/01-dashboard | 0/8 |
+| 04-student/02-my-labs | 0/12 |
+| 04-student/03-pentest | 0/9 |
+| 04-student/04-history | 0/6 |
+| 04-student/05-documentation | 0/9 |
+| 04-student/06-profile | 0/7 |
+| **Total** | **45/135** |
 
-## Pembaruan katalog gambar — 30 November 2026
+Admin + Student: **28/118**. Berikutnya: Admin Environments. Angka ini berdasarkan keberadaan file PNG di snapshot repository, bukan penilaian isi gambar. Upload terbaru setelah snapshot dapat menambah jumlah.
 
-Progres bukti gambar di repository: screenshot Admin Dashboard, Terminal, dan Infrastructure telah diunggah. Pada pemeriksaan branch `main`, folder **Admin Monitoring** dan modul sesudahnya berisi README tetapi belum memiliki screenshot PNG yang direferensikan oleh dokumentasi. Jangan menyatakan gambar sudah tersedia hanya karena tautan Markdown-nya ada.
-
-**Mulai dari Monitoring:** lihat [katalog nama file dan urutan unggah](SCREENSHOT-NAMING-2026-11-30.md). Nama file PNG yang dirujuk dokumen lama dipertahankan agar gambar otomatis tampil setelah diunggah. Katalog juga memuat screenshot tambahan fitur Create Lab, waiting room, serta notifikasi reset.
-
-**Catatan:** perubahan README/dokumentasi tidak memindahkan atau mengubah nama gambar yang belum diterima dari File Manager. Rename fisik dilakukan setelah gambar aslinya tersedia.
-
-
-**Manifest lengkap setelah audit UI:** [118 screenshot, Admin + Student](SCREENSHOT-NAMING-COMPLETE-2026-11-30.md).
+Gunakan [manifest lengkap](SCREENSHOT-NAMING-COMPLETE-2026-11-30.md) dan [katalog awal](SCREENSHOT-NAMING-2026-11-30.md). Seluruh nama dan path gambar dipertahankan. Pembahasan masing-masing tampilan dan source tersedia di [notes](../notes/README.md). Jangan upload kredensial, token, password, private key, cookie, flag rahasia, atau data pribadi yang tidak diperlukan; gunakan akun/lab uji yang diizinkan.

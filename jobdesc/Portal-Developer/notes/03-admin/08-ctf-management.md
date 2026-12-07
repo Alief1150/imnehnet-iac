@@ -1,284 +1,162 @@
-# 03 — Admin CTF Management: Dokumentasi Implementasi
+# 03.08 — Admin CTF Management
 
-**Proyek:** IMNEHNET  
-**Penanggung jawab:** Septihadi Malik — Portal Developer  
-**Source audit:** `Alief1150/imnehnet-iac`, branch `main`, 23 November 2026  
-**Status:** Dokumentasi source; screenshot dan pengujian fungsional masih perlu bukti.
+**Proyek:** IMNEHNET — Lab as a Service · **PIC:** Septihadi Malik (Portal Developer)  
+**Audit source:** 7 Desember 2026 · [snapshot e6f327d](https://github.com/Alief1150/imnehnet-iac/commit/e6f327d9926a576282cdadd3ac0b51d0cdd7b011)  
+**Rute:** `/admin/ctf-management`
 
-> Kode di bawah merupakan cuplikan **source asli** yang ditambahkan komentar penjelasan. Cuplikan parsial tidak selalu merupakan fungsi lengkap yang siap dieksekusi. Tautan setelah blok membuka baris sumber langsung di GitHub. Tidak ada perubahan source aplikasi.
+## 1. Fungsi dan alur
 
-## 1. Ruang lingkup dan fungsi
+CTF Management mengawasi sesi Student, course, objective dan history. Page CtfControlCenter mengambil data model dan menyediakan editor/inspector; setiap aksi mutasi memeriksa Admin. Editor course berbeda dari operasi provisioning dan validator objective.
 
-Panel Admin untuk memantau status Guided CTF mahasiswa, sesi current/history, course, objective, serta inspector sesi. Pengelolaan dilakukan melalui CtfControlCenter dan Blade.
+## 2. Implementasi per komponen UI
 
-## 2. Alur implementasi
+Nama screenshot mengikuti manifest. Tautan yang belum berisi PNG adalah slot bukti. Cuplikan adalah bagian source pada snapshot, dengan indentasi diringkas; bukan file siap tempel. Penjelasan ditulis di luar kode.
 
-1. Pengguna mengakses halaman melalui panel Admin yang telah diautentikasi.
-2. Class PHP Filament menyiapkan state, model, query atau service backend.
-3. Komponen Blade atau tabel Filament menampilkan data, form dan tombol aksi.
-4. Interaksi diteruskan ke method PHP melalui Livewire/Filament.
-5. Operasi yang memengaruhi data harus diverifikasi hasil dan otorisasinya di sisi server.
+### 2.1 Overview dan Current/History
 
-## 3. Penjelasan Fungsi Halaman dan Implementasi Kode
+![Ringkasan CTF Management.](../../images/03-admin/08-ctf-management/01-ctf-management-overview.png)
 
-**Bukti tampilan — ctf management overview**
+*Bukti: `01-ctf-management-overview.png` — Ringkasan CTF Management.*
 
-![Gambar 1 — CTF Management](../../images/03-admin/08-ctf-management/01-ctf-management-overview.png)
+![Tab Current dan History beserta filter.](../../images/03-admin/08-ctf-management/02-ctf-current-history.png)
 
-<sub>File: `01-ctf-management-overview.png` · gambaran umum halaman; gambar ditampilkan jika sudah diunggah.</sub>
+*Bukti: `02-ctf-current-history.png` — Tab Current dan History beserta filter.*
 
+switchView memvalidasi mode, mereset historyPage/statusFilter/selectedSession. Search debounce 500 ms dan polling 15 detik memanggil refreshDashboard. Data sesi berasal dari LabSession, bukan jumlah container aktif.
 
-### 3.1 Dashboard Pengelolaan CTF
-
-<sub>Implementasi: `CtfControlCenter.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/CtfControlCenter.php#L23-L35)</sub>
+**Cuplikan source** — [CtfControlCenter.php · 127–135](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Filament/Pages/CtfControlCenter.php#L127-L135)
 
 ```php
-// Penjelasan: Property Livewire digunakan sebagai keyword pencarian sesi.
-
-    public string $search = '';
-    public string $statusFilter = 'all';
-    public string $courseFilter = 'all';
-    public ?int $selectedSession = null;
-    public string $viewMode = 'current';
-    public int $historyPage = 1;
-    public string $inspectorTab = 'overview';
-    public ?int $editingCourse = null;
-    public string $courseTitle = '';
-    public string $courseDifficulty = '';
-    public string $courseSummary = '';
-    public ?int $editingObjective = null;
+public function switchView(string $mode): void
+{
+    $this->ensureAdmin();
+    abort_unless(in_array($mode, ['current', 'history'], true), 422);
+    $this->viewMode = $mode;
+    $this->historyPage = 1;
+    $this->statusFilter = 'all';
+    $this->selectedSession = null;
+}
 ```
 
-<sub>Kode asli:</sub> [CtfControlCenter.php — baris 23–35](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/CtfControlCenter.php#L23-L35).
+**Cuplikan source** — [ctf-control-center.blade.php · 11](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/resources/views/filament/pages/ctf-control-center.blade.php#L11)
 
-**Pembahasan:** Property Livewire digunakan sebagai keyword pencarian sesi. Method/properti PHP menerima state, melakukan pemeriksaan dan mengolah data sesuai kebutuhan modul. Validasi backend tetap diperlukan walaupun UI menyediakan indikator visual.
+```blade
+<div wire:poll.15s="refreshDashboard" class="space-y-4">
+```
 
-- **Ringkasan CTF Control Center** — `dashboard()` menyusun data keseluruhan control center untuk tampilan dan ringkasan. <sub>[Source lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/CtfControlCenter.php)</sub>
+**Source pendukung:** [ctf-control-center.blade.php · 23-44](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/resources/views/filament/pages/ctf-control-center.blade.php#L23-L44) · [CtfControlCenter.php · 268](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Filament/Pages/CtfControlCenter.php#L268).
 
-### 3.2 Daftar Sesi Aktif dan Riwayat
+### 2.2 Student Inspector
 
-**Bukti tampilan — ctf current history**
+![Inspector sesi: overview, assessment dan diagnostics.](../../images/03-admin/08-ctf-management/03-ctf-session-inspector.png)
 
-![Gambar 2 — CTF Management](../../images/03-admin/08-ctf-management/02-ctf-current-history.png)
+*Bukti: `03-ctf-session-inspector.png` — Inspector sesi: overview, assessment dan diagnostics.*
 
-<sub>File: `02-ctf-current-history.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
+inspect() menerima ID, memeriksa admin, memilih session yang ditemukan. Tab dibatasi allowlist. Inspector menyajikan status dan assessment, tidak menjalankan challenge.
 
-**Bukti tampilan — ctf history delete**
-
-![07-ctf-history-delete.png](../../images/03-admin/08-ctf-management/07-ctf-history-delete.png)
-
-<sub>File: `07-ctf-history-delete.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
-
-
-<sub>Implementasi: `CtfControlCenter.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/CtfControlCenter.php#L49-L61)</sub>
+**Cuplikan source** — [CtfControlCenter.php · 50–55](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Filament/Pages/CtfControlCenter.php#L50-L55)
 
 ```php
-// Penjelasan: Handler memilih sesi sesuai ID dan memeriksa hak Admin.
-
-    public function inspect(int $sessionId): void
-    {
-        $this->ensureAdmin();
-        $this->selectedSession = LabSession::query()->whereKey($sessionId)->value('id');
-        $this->inspectorTab = 'overview';
-    }
-
-    public function editCourse(int $id): void
-    {
-        $this->ensureAdmin();
-        $course = Course::query()->findOrFail($id);
-        $this->editingCourse = $course->id;
+public function inspect(int $sessionId): void
+{
+    $this->ensureAdmin();
+    $this->selectedSession = LabSession::query()->whereKey($sessionId)->value('id');
+    $this->inspectorTab = 'overview';
+}
 ```
 
-<sub>Kode asli:</sub> [CtfControlCenter.php — baris 49–61](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/CtfControlCenter.php#L49-L61).
-
-**Pembahasan:** Handler memilih sesi sesuai ID dan memeriksa hak Admin. Method/properti PHP menerima state, melakukan pemeriksaan dan mengolah data sesuai kebutuhan modul. Validasi backend tetap diperlukan walaupun UI menyediakan indikator visual.
-
-- **Penghapusan Sesi Historis secara Terkendali** — `deleteHistorySession()` adalah aksi mutasi histori; jangan dijalankan untuk mengambil gambar tanpa data uji dan persetujuan. <sub>[Source lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/CtfControlCenter.php)</sub>
-
-### 3.3 Inspektor Sesi dan Status Lab
-
-**Bukti tampilan — ctf session inspector**
-
-![Gambar 3 — CTF Management](../../images/03-admin/08-ctf-management/03-ctf-session-inspector.png)
-
-<sub>File: `03-ctf-session-inspector.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
-
-
-<sub>Implementasi: `CtfControlCenter.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/CtfControlCenter.php#L67-L79)</sub>
+**Cuplikan source** — [CtfControlCenter.php · 137–142](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Filament/Pages/CtfControlCenter.php#L137-L142)
 
 ```php
-// Penjelasan: Course hanya disimpan setelah validasi backend.
-
-    public function saveCourse(): void
-    {
-        $this->ensureAdmin();
-        $data = $this->validate([
-            'courseTitle' => 'required|string|max:128',
-            'courseDifficulty' => 'required|string|max:32',
-            'courseSummary' => 'nullable|string|max:5000',
-        ]);
-        abort_if($this->editingCourse === null, 404);
-        $course = Course::query()->findOrFail($this->editingCourse);
-        $course->update([
-            'title' => $data['courseTitle'],
+public function selectInspectorTab(string $tab): void
+{
+    $this->ensureAdmin();
+    abort_unless(in_array($tab, ['overview', 'assessment', 'diagnostics'], true), 422);
+    $this->inspectorTab = $tab;
+}
 ```
 
-<sub>Kode asli:</sub> [CtfControlCenter.php — baris 67–79](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/CtfControlCenter.php#L67-L79).
+**Source pendukung:** [ctf-inspector-v38.blade.php · 99-297](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/resources/views/filament/pages/partials/ctf-inspector-v38.blade.php#L99-L297).
 
-**Pembahasan:** Course hanya disimpan setelah validasi backend. Method/properti PHP menerima state, melakukan pemeriksaan dan mengolah data sesuai kebutuhan modul. Validasi backend tetap diperlukan walaupun UI menyediakan indikator visual.
+### 2.3 Course dan Objective Editor
 
-- **Inspeksi Sesi CTF Mahasiswa** — `inspect()` memilih satu LabSession untuk diperiksa dan membuka panel inspector; data yang ditampilkan harus mengikuti user/session terpilih. <sub>[Source lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/CtfControlCenter.php)</sub>
+![Course dan daftar objective.](../../images/03-admin/08-ctf-management/04-ctf-course-objective.png)
 
-### 3.4 Editor Course dan Objective
+*Bukti: `04-ctf-course-objective.png` — Course dan daftar objective.*
 
-**Bukti tampilan — ctf course objective**
+![Form Edit Course.](../../images/03-admin/08-ctf-management/05-ctf-edit-course.png)
 
-![Gambar 4 — CTF Management](../../images/03-admin/08-ctf-management/04-ctf-course-objective.png)
+*Bukti: `05-ctf-edit-course.png` — Form Edit Course.*
 
-<sub>File: `04-ctf-course-objective.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
+![Form Edit Challenge jika unlocked; Locked bila course telah mempunyai history.](../../images/03-admin/08-ctf-management/06-ctf-edit-challenge.png)
 
-**Bukti tampilan — ctf edit course**
+*Bukti: `06-ctf-edit-challenge.png` — Form Edit Challenge jika unlocked; Locked bila course telah mempunyai history.*
 
-![05-ctf-edit-course.png](../../images/03-admin/08-ctf-management/05-ctf-edit-course.png)
+saveCourse memvalidasi title, difficulty, summary, mengambil record berdasarkan editingCourse dan menyimpan. editObjective dan saveObjective menolak perubahan ketika course telah memiliki session history (409) sehingga progres lama tidak diubah maknanya. Jangan membuka lock atau menghapus history untuk mendapat screenshot.
 
-<sub>File: `05-ctf-edit-course.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
+**Cuplikan source** — [CtfControlCenter.php · 68–85](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Filament/Pages/CtfControlCenter.php#L68-L85)
 
-
-<sub>Implementasi: `ctf-control-center.blade.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/ctf-control-center.blade.php#L1-L13)</sub>
-
-```blade
-{{-- Penjelasan: Blade mengambil data agregat sesi, course, dan ringkasan KPI dari PHP. --}}
-<x-filament-panels::page>
-    @php($data = $this->dashboard())
-    <div id="ctf-ui-v31" class="space-y-6" style="--ctf-accent:#10b981">
-        <header class="flex flex-wrap items-center justify-between gap-3">
-            <div>
-
-                <p class="text-sm text-gray-500 dark:text-gray-400">Verified student progress and course oversight.</p>
-            </div>
-            <span class="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-xs font-semibold text-emerald-600 dark:text-emerald-400">● Live monitoring · 15s</span>
-        </header>
-        <div wire:poll.15s="refreshDashboard" class="space-y-4">
-            <div class="ctf-v31-kpis grid grid-cols-2 gap-3 xl:grid-cols-4">
-                @foreach ([['Current Students',$data['summary']['current_students'],'👥'],['Ready',$data['summary']['ready'],'▶'],['In Progress',$data['summary']['in_progress'],'◷'],['Completed',$data['summary']['completed'],'✓']] as $metric)
+```php
+public function saveCourse(): void
+{
+    $this->ensureAdmin();
+    $data = $this->validate([
+        'courseTitle' => 'required|string|max:128',
+        'courseDifficulty' => 'required|string|max:32',
+        'courseSummary' => 'nullable|string|max:5000',
+    ]);
+    abort_if($this->editingCourse === null, 404);
+    $course = Course::query()->findOrFail($this->editingCourse);
+    $course->update([
+        'title' => $data['courseTitle'],
+        'difficulty' => $data['courseDifficulty'],
+        'summary' => $data['courseSummary'],
+    ]);
+    $this->editingCourse = null;
+    \Filament\Notifications\Notification::make()->title('Course updated')->success()->send();
+}
 ```
 
-<sub>Kode asli:</sub> [ctf-control-center.blade.php — baris 1–13](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/ctf-control-center.blade.php#L1-L13).
+**Cuplikan source** — [CtfControlCenter.php · 91](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Filament/Pages/CtfControlCenter.php#L91)
 
-**Pembahasan:** Blade mengambil data agregat sesi, course, dan ringkasan KPI dari PHP. Sintaks `wire:click` / `wire:model` / `wire:submit` mengirim aksi atau nilai input ke Livewire. Blade hanya menangani tampilan, bukan keputusan akses.
-
-- **Memuat Course ke Form Edit** — `editCourse()` mengisi state form dari course yang dipilih, belum menyimpan perubahan. <sub>[Source lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/CtfControlCenter.php)</sub>
-- **Validasi dan Penyimpanan Course** — `saveCourse()` melakukan validasi sebelum menyimpan atribut course; keamanan perubahan konten berbeda dari penanganan lifecycle container. <sub>[Source lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/CtfControlCenter.php)</sub>
-- **Memuat Objective ke Form Edit** — `editObjective()` membuka state challenge/objective terpilih, terpisah dari action save. <sub>[Source lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/CtfControlCenter.php)</sub>
-- **Validasi dan Penyimpanan Objective** — `saveObjective()` menyimpan objective setelah validasi; nilai sensitif seperti flag tidak layak ditampilkan dalam screenshot. <sub>[Source lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/CtfControlCenter.php)</sub>
-
-### 3.5 Interaksi Detail Inspector
-
-<sub>Implementasi: `ctf-control-center.blade.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/ctf-control-center.blade.php#L22-L34)</sub>
-
-```blade
-{{-- Penjelasan: Tombol Current Students/History mengubah state melalui Livewire. --}}
-                    <div class="flex gap-2">
-                        <button type="button" wire:click="switchView('current')" class="rounded-lg px-4 py-2 text-sm font-semibold {{ $viewMode === 'current' ? 'bg-teal-600 text-white' : 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-200' }}">Current Students</button>
-                        <button type="button" wire:click="switchView('history')" class="rounded-lg px-4 py-2 text-sm font-semibold {{ $viewMode === 'history' ? 'bg-teal-600 text-white' : 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-200' }}">History · {{ $data['summary']['history'] }}</button>
-                    </div>
-
-
-<div class="flex items-center gap-2">
-    <span class="text-xs text-gray-500">
-        {{ $data['matched'] }} matching sessions
-    </span>
-</div>
-
-
+```php
+abort_if(LabSession::query()->where('course_id', $objective->course_id)->exists(), 409, 'This course already has session history; editing objectives is locked.');
 ```
 
-<sub>Kode asli:</sub> [ctf-control-center.blade.php — baris 22–34](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/ctf-control-center.blade.php#L22-L34).
+**Source pendukung:** [CtfControlCenter.php · 87-117](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Filament/Pages/CtfControlCenter.php#L87-L117) · [ctf-control-center.blade.php · 170-197](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/resources/views/filament/pages/ctf-control-center.blade.php#L170-L197).
 
-**Pembahasan:** Tombol Current Students/History mengubah state melalui Livewire. Sintaks `wire:click` / `wire:model` / `wire:submit` mengirim aksi atau nilai input ke Livewire. Blade hanya menangani tampilan, bukan keputusan akses.
+### 2.4 History delete
 
-### 3.6 Tampilan Form Pengelolaan Challenge
+![Kontrol penghapusan history yang tersedia; jangan confirm.](../../images/03-admin/08-ctf-management/07-ctf-history-delete.png)
 
-**Bukti tampilan — ctf edit challenge**
+*Bukti: `07-ctf-history-delete.png` — Kontrol penghapusan history yang tersedia; jangan confirm.*
 
-![06-ctf-edit-challenge.png](../../images/03-admin/08-ctf-management/06-ctf-edit-challenge.png)
-
-<sub>File: `06-ctf-edit-challenge.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
+deleteHistorySession adalah handler backend yang memeriksa Admin dan kondisi sesi. UI konfirmasi tidak membuktikan cleanup berhasil. Pengujian delete hanya pada history disposable dan tidak boleh menghapus progres peserta.
 
 
-<sub>Implementasi: `ctf-control-center.blade.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/ctf-control-center.blade.php#L36-L48)</sub>
+**Cuplikan source** — [CtfControlCenter.php · 164–173](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Filament/Pages/CtfControlCenter.php#L164-L173)
 
-```blade
-{{-- Penjelasan: Search menggunakan debounce 500 ms agar permintaan tidak terlalu sering. --}}
-                <div class="grid gap-2 p-4 md:grid-cols-3">
-                    <input type="search" wire:model.live.debounce.500ms="search" placeholder="Search student, email, course…" class="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm dark:border-gray-600 dark:bg-gray-800" />
-                    <select wire:model.live="statusFilter" class="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm dark:border-gray-600 dark:bg-gray-800">
-                        <option value="all">All statuses</option>
-                        @foreach (['CREATING','PROVISIONING','CONFIGURING','READY','RUNNING','STOPPED','RESETTING','COMPLETED','FAILED','DELETING','DELETED'] as $status)
-                            <option value="{{ $status }}">{{ ucwords(strtolower($status)) }}</option>
-                        @endforeach
-                    </select>
-                    <select wire:model.live="courseFilter" class="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm dark:border-gray-600 dark:bg-gray-800">
-                        <option value="all">All courses</option>
-                        @foreach ($data['courses'] as $course)
-                            <option value="{{ $course->id }}">{{ $course->title }}</option>
-                        @endforeach
+```php
+public function deleteHistorySession(int $id): void
+{
+    $this->ensureAdmin();
+
+    $connection = (new LabSession())->getConnection();
+
+    $connection->transaction(function () use ($id): void {
+        $session = LabSession::query()
+            ->whereKey($id)
+            ->lockForUpdate()
 ```
 
-<sub>Kode asli:</sub> [ctf-control-center.blade.php — baris 36–48](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/ctf-control-center.blade.php#L36-L48).
+**Source pendukung:** [ctf-control-center.blade.php · 95-109](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/resources/views/filament/pages/ctf-control-center.blade.php#L95-L109) · [CtfControlCenter.php · 164-254](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Filament/Pages/CtfControlCenter.php#L164-L254).
 
-**Pembahasan:** Search menggunakan debounce 500 ms agar permintaan tidak terlalu sering. Sintaks `wire:click` / `wire:model` / `wire:submit` mengirim aksi atau nilai input ke Livewire. Blade hanya menangani tampilan, bukan keputusan akses.
+## Verifikasi dan batasan
 
-## 5. Pemeriksaan dan pengujian
+| Bukti | Hasil |
+|---|---|
+| Audit source | Pemetaan UI, handler dan source pada snapshot di atas. |
+| Bukti operator | 23 November: route dan binding saveCourse/saveObjective PASS read-only. Course 6/6 Completed pernah dilaporkan operator pada 19 Oktober; bukan bukti editor Admin diuji. |
+| Regression yang perlu dibuktikan | Current/history, search/filter, inspector, edit course, lock objective, history delete disposable dan otorisasi. |
 
-### Tujuan dan Metode Pengujian
-
-Pengujian bertujuan memverifikasi kesesuaian route, class PHP, antarmuka Blade, dan interaksi/handler yang dapat diperiksa di source modul. Lingkungan pengujian: server **IAAS-MGMT**, proyek `/home/iaas/projects/webportal-iaas`, **23 November 2026**. Metode: skrip PHP CLI Laravel **read-only** tanpa mutasi database atau infrastruktur.
-
-### Tabel Hasil Pengujian
-
-| ID | Skenario pemeriksaan | Kriteria keberhasilan | Hasil aktual dari terminal | Status |
-|---|---|---|---|---|
-| AD-CTF-01 | Halaman CTF Management | Route dan class tersedia | GET `/admin/ctf-management`, class dan Blade terdeteksi | PASS |
-| AD-CTF-02 | Navigasi dan inspector | Handler interaksi tersedia | `switchView()`, `inspect()`, `editCourse()` cocok dengan binding | PASS |
-| AD-CTF-03 | Penyimpanan course | Form Blade memanggil method PHP | `wire:submit` → `saveCourse()`; indikator validasi/write source terdeteksi | PASS |
-| AD-CTF-04 | Penyimpanan objective | Form Blade memanggil method PHP | `wire:submit` → `saveObjective()`; indikator validasi/write source terdeteksi | PASS |
-| AD-CTF-05 | Riwayat | Handler navigasi dan delete tersedia | `deleteHistorySession()`, `previousHistoryPage()`, `nextHistoryPage()` cocok | PASS |
-
-### Bukti dan Analisis
-
-**Rekap Admin V2:** 10/10 modul PASS, 146 pemeriksaan PASS, 0 FAIL, pada 23 November 2026 pukul 05:04:41 menurut output terminal. Angka 146 merupakan total lintas Admin, bukan hanya modul ini.
-
-**Bukti terminal:** [Ringkasan transkrip hasil pengujian IAAS-MGMT](../evidence/2026-11-23-iaas-mgmt-verification.md). Cuplikan bukti berasal dari output yang diserahkan operator dan dikaitkan dengan source modul pada bagian implementasi dokumen ini.
-
-**Analisis:** pada skenario yang diuji, route, class, method dan/atau hubungan binding yang relevan berhasil ditemukan. Status **PASS** pada tabel menyatakan *verifikasi implementasi*, bukan kepastian setiap operasi tombol berhasil dieksekusi secara runtime.
-
-### Evaluasi Penggunaan
-
-Selain pemeriksaan kode, webportal juga telah digunakan dan diuji melalui antarmuka oleh tim pengembang, sebagaimana disampaikan operator. Hasil audit otomatis tercantum pada tabel di atas; bukti penggunaan aplikasi dilengkapi melalui screenshot dan catatan pengujian fitur terkait.
-
-
-## Interaksi dan Alur Backend
-
-### Pemetaan tombol, aksi, dan handler
-
-| Kontrol pada halaman | Handler atau state | Penjelasan alur dan hasil |
-|---|---|---|
-| **Current / History** | `switchView` | Mengubah mode daftar sesi yang disajikan. |
-| **Search, Status, Course** | `search / statusFilter / courseFilter` | Properti Livewire memfilter data dari query dashboard. |
-| **Inspect** | `inspect` | Membuka inspector sesi terpilih berdasarkan ID yang diproses PHP. |
-| **Hapus History** | `deleteHistorySession` | Aksi perubahan data permanen harus mengikuti otorisasi dan konfirmasi; jangan dieksekusi untuk screenshot. |
-| **Sebelumnya / Berikutnya** | `previousHistoryPage / nextHistoryPage` | Mengubah pagination pada riwayat. |
-| **Edit dan Save Course** | `editCourse / saveCourse` | Memuat metadata course dan menyimpan perubahan setelah pemeriksaan admin/validasi. |
-| **Edit dan Save Objective** | `editObjective / saveObjective` | Memuat objective terpilih dan memproses penyimpanannya di backend. |
-| **Cancel** | `cancelEdit` | Membatalkan state pengeditan tanpa menyimpan. |
-
-
-**Cara membaca interaksi:** atribut `wire:click` menjalankan method komponen Livewire melalui request server; `wire:model` mengikat input dan properti; `wire:loading` hanya mencerminkan request masih diproses. Jika terjadi error, status aktual harus mengikuti respons backend, bukan hanya perubahan tampilan.
-
-## 6. Kesimpulan dan tindak lanjut
-
-Source modul CTF Management telah diaudit dan terdokumentasi menggunakan 6 cuplikan kode dengan tautan ke baris aslinya. Verifikasi source dan hubungan handler di server `iaas-mgmt` telah lulus pengujian implementasi; uji interaksi langsung dan screenshot tetap dibedakan.
-
-
----
+[Laporan verifikasi IAAS-MGMT 23 November](../evidence/2026-11-23-iaas-mgmt-verification.md). Penggunaan web bersama dilaporkan operator; bukan bukti semua skenario telah diuji. Lihat [ringkasan audit dan status pengujian](../evidence/2026-12-07-portal-source-audit.md). Gunakan akun/lab uji; sensor secret dan data pribadi; jangan confirm tindakan destruktif untuk screenshot.

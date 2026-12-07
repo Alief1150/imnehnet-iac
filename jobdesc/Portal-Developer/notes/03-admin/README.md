@@ -1,8 +1,6 @@
 # 03 — Admin Panel IMNEHNET
 
-**PIC:** Septihadi Malik · **Audit final:** 23 November 2026 · **Source:** [commit `b3370b5`](https://github.com/Alief1150/imnehnet-iac/commit/b3370b58f5cda76e6b982cc788a1cf42ef75ecdf).
-
-**Update terfokus 5 Desember 2026:** Dashboard, Infrastructure, Monitoring, Environments mengikuti collector dan policy auto-start baru. Modul Terminal, Security, Users, CTF Management, Activity Logs, System Settings tidak diubah atau diklaim diuji ulang. [Handoff](../../../../docs/chat-archive/2026-12-05-runtime-inventory-handoff.md).
+**PIC:** Septihadi Malik · **Audit dokumentasi:** 7 Desember 2026 · **Basis:** [snapshot source `e6f327d`](https://github.com/Alief1150/imnehnet-iac/commit/e6f327d9926a576282cdadd3ac0b51d0cdd7b011).
 
 ## Modul dan Dokumentasi
 
@@ -21,4 +19,4 @@
 
 ## Metode Verifikasi
 
-Implementasi dibahas dari source `main` terbaru; cuplikan source tertaut ke GitHub. Screenshot dapat membuktikan rendering, sementara uji hasil backend, otorisasi, data uji, dan error path harus didokumentasikan per skenario. **Jangan mengubah status seluruh pengujian menjadi PASS tanpa log atau bukti hasil**. Hindari menjalankan aksi terminal atau container produksi demi screenshot.
+Implementasi dibahas dari snapshot source di atas, dengan cuplikan aktual dan tautan baris tetap. Bukti historis dan status CI dirangkum pada [audit 7 Desember](../evidence/2026-12-07-portal-source-audit.md). Screenshot dapat membuktikan rendering, sementara uji hasil backend, otorisasi, data uji, dan error path harus didokumentasikan per skenario. **Jangan mengubah status seluruh pengujian menjadi PASS tanpa log atau bukti hasil**. Hindari menjalankan aksi terminal atau container produksi demi screenshot.

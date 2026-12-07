@@ -1,300 +1,206 @@
-# 04.02 — My Labs Webportal IMNEHNET
+# 04.02 — Student My Labs
 
-**Proyek:** IMNEHNET · **PIC:** Malik · **Panel:** Student · **Acuan:** commit [`b3370b5`](https://github.com/Alief1150/imnehnet-iac/commit/b3370b58f5cda76e6b982cc788a1cf42ef75ecdf), 23 November 2026.
+**Proyek:** IMNEHNET — Lab as a Service · **PIC:** Septihadi Malik (Portal Developer)  
+**Audit source:** 7 Desember 2026 · [snapshot e6f327d](https://github.com/Alief1150/imnehnet-iac/commit/e6f327d9926a576282cdadd3ac0b51d0cdd7b011)  
+**Rute:** `/student/my-labs`
 
-**Status:** Source final tersedia dan telah diaudit. Pengujian individual dicatat sesuai bukti, bukan diasumsikan PASS otomatis.
+## 1. Fungsi dan alur
 
-## 1. Tujuan dan Cakupan
+My Labs menangani request provisioning, antrean, progress, workspace attacker/victim dan kontrol lifecycle akun Student. Page menyelesaikan sesi aktif milik user lalu mendelegasikan pekerjaan panjang ke queue dan lifecycle service. OpenTofu mengatur resource/power; Ansible guest; Incus runtime. UI bukan executor perintah arbitrary.
 
-My Labs mengatur sesi lab mahasiswa dengan state Livewire dan antrian pekerjaan; Start Lab, Stop/Resume, Reset, Delete serta terminal ganda memiliki validasi/konfirmasi dan tidak sekadar mengubah tampilan.
+## 2. Implementasi per komponen UI
 
-## 2. Arsitektur dan Alur
+Nama screenshot mengikuti manifest. Tautan yang belum berisi PNG adalah slot bukti. Cuplikan adalah bagian source pada snapshot, dengan indentasi diringkas; bukan file siap tempel. Penjelasan ditulis di luar kode.
 
-1. Student mengakses halaman di panel Filament yang sesuai; pemeriksaan role dilakukan oleh class PHP/panel.
-2. Page PHP menyediakan query, lifecycle, dan aksi Livewire sesuai sumber data.
-3. Blade mengikat state dan interaksi pengguna; komponen yang memerlukan update ditampilkan ulang sesuai mekanisme Livewire.
-4. Service/queue melaksanakan operasi backend yang memerlukan pemrosesan asinkron (bila digunakan oleh handler).
+### 2.1 Overview, course dan Create Lab
 
-## 3. Pembahasan Fitur dan Implementasi Backend/Frontend
+![Tampilan My Labs.](../../images/04-student/02-my-labs/01-my-labs-overview.png)
 
-**Bukti tampilan — my labs overview**
+*Bukti: `01-my-labs-overview.png` — Tampilan My Labs.*
 
-![Tampilan keseluruhan halaman](../../images/04-student/02-my-labs/01-my-labs-overview.png)
+![Kartu course dan status sesi.](../../images/04-student/02-my-labs/02-my-labs-main.png)
 
-<sub>File: `01-my-labs-overview.png` · gambaran umum halaman; gambar ditampilkan jika sudah diunggah.</sub>
+*Bukti: `02-my-labs-main.png` — Kartu course dan status sesi.*
 
+![Tombol Start Lab sebelum request.](../../images/04-student/02-my-labs/05-create-lab-start.png)
 
-Komentar penjelas berada di luar cuplikan agar baris kode tetap persis sama dengan source yang di-commit.
+*Bukti: `05-create-lab-start.png` — Tombol Start Lab sebelum request.*
 
-### 3.1 Memulai Lab dan Mengantrikan Provisioning
+MyLabs::startLab memeriksa user, course dan existing currentSession; jika lab sudah ada, tidak membuat pair kedua. Lock enqueue 90 detik dengan block 45 detik membatasi tahap pembuatan record dan dispatch agar urutan terjaga; lock tidak ditahan selama provisioning. LabSessionManager membuat sesi, queue memproses ProvisionLabSession jika record baru. Jika dispatch gagal, handler mencoba markFailed, bukan membiarkan Creating tanpa job. Notifikasi queued berbeda dari sukses provision.
 
-**Bukti tampilan — my labs main**
-
-![Komponen KPI/daftar utama](../../images/04-student/02-my-labs/02-my-labs-main.png)
-
-<sub>File: `02-my-labs-main.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
-
-**Bukti tampilan — create lab start**
-
-![05-create-lab-start.png](../../images/04-student/02-my-labs/05-create-lab-start.png)
-
-<sub>File: `05-create-lab-start.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
-
-**Bukti tampilan — provisioning queue**
-
-![06-provisioning-queue.png](../../images/04-student/02-my-labs/06-provisioning-queue.png)
-
-<sub>File: `06-provisioning-queue.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
-
-**Bukti tampilan — lab provisioning progress**
-
-![07-lab-provisioning-progress.png](../../images/04-student/02-my-labs/07-lab-provisioning-progress.png)
-
-<sub>File: `07-lab-provisioning-progress.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
-
-
-<sub>Implementasi: `MyLabs.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/MyLabs.php#L106-L124)</sub>
-
-Method `startLab()` perlu dibaca bersama validasi, state, dan pemanggilan service setelah cuplikan; perhatikan parameter, guard, serta pemutakhiran state.
+**Cuplikan source** — [MyLabs.php · 108–128](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Filament/Pages/MyLabs.php#L108-L128)
 
 ```php
-// PENJELASAN DOKUMENTASI (bukan bagian source): Memulai lifecycle sesi lab lewat backend; kondisi/kuota diperiksa sebelum membuat sesi.
-    public function startLab(): void
-    {
-        $user = auth()->user();
-        $course = $this->course();
+public function startLab(): void
+{
+    $user = auth()->user();
+    $course = $this->course();
 
-        if (! $user || ! $course) {
-            Notification::make()
-                ->title('Course tidak tersedia')
-                ->danger()
-                ->send();
-
-            return;
-        }
-
-        // Reopen an existing session. Never enqueue a duplicate job.
-        if ($this->currentSession()) {
-            Notification::make()
-```
-
-**[Buka kode asli: `app/Filament/Pages/MyLabs.php` baris 106–124](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/MyLabs.php#L106-L124)**
-
-- **Memilih Sesi Lab Aktif Mahasiswa** — `currentSession()` membaca lab aktif milik user dari course; kuota 1/1 dan tombol berasal dari status LabSession tersebut. <sub>[Source lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/MyLabs.php)</sub>
-- **Create Lab dan Antrean Provisioning** — `startLab()` memeriksa autentikasi/course, mencegah request duplikat, memakai lock untuk serialisasi enqueue, mencatat timeline, dan mendorong ProvisionLabSession ke database queue. Status CREATING berarti menunggu, bukan container sudah terbuat. <sub>[Source lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/MyLabs.php)</sub>
-
-Pada source terbaru, Student memilih **Start Lab**, lalu permintaan disimpan sebagai `LabSession` status `CREATING`. Proses enqueue memiliki lock singkat untuk menjaga urutan permintaan; job `ProvisionLabSession` menangani provisioning sesudahnya. Pada status `CREATING`, My Labs menampilkan **Provisioning Queue / You are in the queue**.
-
-Antarmuka waiting room menampilkan **Queue Position**, jumlah **Labs Provisioning**, jumlah **Requests Ahead of You**, dan nomor `LabSession`. Posisi dihitung dari jumlah sesi `CREATING` dengan ID lebih kecil ditambah satu; ini indikator urutan database, **bukan prediksi waktu tunggu**. Halaman My Labs menggunakan `wire:poll.5s` untuk memperbarui tampilan, dan permintaan tidak hilang hanya karena halaman ditutup.
-
-Ketika worker mulai memproses, status beralih melalui tahap provisioning/configuring. Mahasiswa dapat mengakses lab ketika kedua environment siap dan sesi mencapai `READY`.
-
-Referensi: [MyLabs.php](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/MyLabs.php), [Waiting Room Blade](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/partials/imnehnet-queue-waiting-room.blade.php), [my-labs.blade.php](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/my-labs.blade.php).
-
-Administrator dapat membuat lab untuk Student dari **Admin → Environments → Create Lab → For Student**. Service `AdminStudentLabProvisioner` memverifikasi Admin aktif, Student aktif dan belum memiliki lab, lalu menggunakan mekanisme alokasi sesi dan queue yang sama. Lab tetap menjadi milik Student terpilih, bukan otomatis menjadi milik Admin.
-
-### 3.2 Konfirmasi dan Alur Delete Lab
-
-**Bukti tampilan — stop resume controls**
-
-![09-stop-resume-controls.png](../../images/04-student/02-my-labs/09-stop-resume-controls.png)
-
-<sub>File: `09-stop-resume-controls.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
-
-**Bukti tampilan — admin reset notification**
-
-![10-admin-reset-notification.png](../../images/04-student/02-my-labs/10-admin-reset-notification.png)
-
-<sub>File: `10-admin-reset-notification.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
-
-**Bukti tampilan — reset delete confirmation**
-
-![12-reset-delete-confirmation.png](../../images/04-student/02-my-labs/12-reset-delete-confirmation.png)
-
-<sub>File: `12-reset-delete-confirmation.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
-
-
-<sub>Implementasi: `MyLabs.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/MyLabs.php#L170-L188)</sub>
-
-Method `requestDelete()` perlu dibaca bersama validasi, state, dan pemanggilan service setelah cuplikan; perhatikan parameter, guard, serta pemutakhiran state.
-
-```php
-// PENJELASAN DOKUMENTASI (bukan bagian source): Menampilkan/menyiapkan konfirmasi penghapusan tanpa langsung menghapus lab.
-    public function requestDelete(): void
-    {
-        if ($this->currentSession() === null) {
-            return;
-        }
-
-        $this->showDeleteConfirmation = true;
+    if (! $user || ! $course) {
+        Notification::make()
+            ->title('Course unavailable')
+            ->danger()
+            ->send();
+        return;
     }
 
-    public function cancelDelete(): void
-    {
-        $this->showDeleteConfirmation = false;
+    if ($this->currentSession()) {
+        Notification::make()
+            ->title('Lab limit reached')
+            ->body('You already have a lab. Complete or delete it before creating another.')
+            ->warning()
+            ->send();
+        return;
     }
-
-    public function confirmDelete(): void
-    {
-        $this->showDeleteConfirmation = false;
 ```
 
-**[Buka kode asli: `app/Filament/Pages/MyLabs.php` baris 170–188](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/MyLabs.php#L170-L188)**
+**Source pendukung:** [MyLabs.php · 128-180](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Filament/Pages/MyLabs.php#L128-L180) · [my-labs.blade.php · 169-211](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/resources/views/filament/pages/my-labs.blade.php#L169-L211) · [LabSessionManager.php](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Services/GuidedCtf/LabSessionManager.php) · [ProvisionLabSession.php](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Jobs/ProvisionLabSession.php).
 
-- **Dialog Konfirmasi Stop Lab** — `requestStop()` mengatur state konfirmasi hanya saat status yang diizinkan; event dialog tidak langsung mematikan Incus. <sub>[Source lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/MyLabs.php)</sub>
-- **Penjadwalan Start/Stop Pair** — `queuePower()` mengirim Stop/Resume melalui TerminalService; backend memverifikasi kedua container sebelum perubahan status final. <sub>[Source lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/MyLabs.php)</sub>
-- **Reset Evidence, Skenario dan Progress CTF** — `confirmReset()` memperoleh lifecycle lock, memeriksa state, menutup terminal, menandai Resetting, lalu enqueue ResetLabSession. Reset memulihkan scenario/evidence dan progres, bukan full rebuild. <sub>[Source lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/MyLabs.php)</sub>
-- **Penghapusan Lab dan Pengembalian Kuota** — `confirmDelete()` memakai lock dan status Deleting untuk mencegah penghapusan ganda; kuota tidak bebas sebelum teardown berhasil. <sub>[Source lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/MyLabs.php)</sub>
+### 2.2 Queue dan provisioning progress
 
-Power control Student dan Admin merupakan dua jalur job yang berkoordinasi melalui lifecycle lock. Source lokal IAAS-MGMT pada 29 November telah dipatch untuk memperbarui status environment saat Student Stop/Resume dan status session saat Admin Start/Stop; reload worker teramati berhasil. **Patch lokal tersebut belum termasuk commit GitHub main**, sehingga addendum ini membedakan implementasi repository dari bukti runtime server.
+![Waiting room saat request Creating/queued.](../../images/04-student/02-my-labs/06-provisioning-queue.png)
 
-Reset Student Pair memulihkan scenario dan objective, bukan factory reset filesystem Attacker/Victim. Pengujian operator pada Session #125 mencapai `READY`, `0/6` objective, kedua container `RUNNING`. Notifikasi “Lab Sedang Direset oleh Admin” sudah terpasang di Blade lokal dan kompilasi berhasil, tetapi kemunculan banner saat proses reset berlangsung belum diverifikasi melalui screenshot.
+*Bukti: `06-provisioning-queue.png` — Waiting room saat request Creating/queued.*
 
-### 3.3 Menghubungkan Dua Terminal Attacker dan Victim
+![Progress provisioning/configuration/failure dari lab uji.](../../images/04-student/02-my-labs/07-lab-provisioning-progress.png)
 
-**Bukti tampilan — dual terminal**
+*Bukti: `07-lab-provisioning-progress.png` — Progress provisioning/configuration/failure dari lab uji.*
 
-![11-dual-terminal.png](../../images/04-student/02-my-labs/11-dual-terminal.png)
+Blade poll 5 detik memilih partial sesuai state. Creating menampilkan waiting room; Provisioning/Configuring/Failed menampilkan progress; Ready/Running/Stopped/Completed menampilkan active workspace. Progress harus mengikuti record/timeline dan hasil job; jangan menampilkan Ready ketika hanya enqueue sukses.
 
-<sub>File: `11-dual-terminal.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
-
-
-<sub>Implementasi: `MyLabs.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/MyLabs.php#L396-L414)</sub>
-
-Method `connectLabTerminals()` perlu dibaca bersama validasi, state, dan pemanggilan service setelah cuplikan; perhatikan parameter, guard, serta pemutakhiran state.
-
-```php
-// PENJELASAN DOKUMENTASI (bukan bagian source): Menghubungkan terminal sesi lab berdasarkan status lingkungan dan izin pengguna.
-    public array $dualTerminalErrors = [];
-
-    public function connectLabTerminals(): void
-    {
-        $lab = $this->currentSession();
-        $user = auth()->user();
-        if (! $user || ! $user->isActive() || ! $lab
-            || (int) $lab->user_id !== (int) $user->getKey()
-            || ! $lab->status->allowsTerminal()
-            || Cache::has('imnehnet:terminal-hold:'.$lab->id)) {
-            $this->dualTerminal = [];
-            $this->dualTerminalErrors = ['general' => 'Lab belum siap untuk terminal.'];
-
-            return;
-        }
-
-        $service = app(TerminalService::class);
-        $this->dualTerminalErrors = [];
-        foreach (['attacker' => $lab->attackerEnvironment, 'victim' => $lab->victimEnvironment] as $role => $environment) {
-```
-
-**[Buka kode asli: `app/Filament/Pages/MyLabs.php` baris 396–414](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/MyLabs.php#L396-L414)**
-
-- **Dua Terminal Attacker dan Victim** — `connectLabTerminals()` memverifikasi pemilik sesi dan status terminal; setiap environment Attacker/Victim memperoleh embed ticket sendiri atau pesan kegagalan. <sub>[Source lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/MyLabs.php)</sub>
-
-### 3.4 Halaman My Labs: Queue, Progress dan Workspace
-
-**Bukti tampilan — my labs interaction**
-
-![Kontrol dan status alur](../../images/04-student/02-my-labs/03-my-labs-interaction.png)
-
-<sub>File: `03-my-labs-interaction.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
-
-**Bukti tampilan — my labs detail**
-
-![Detail atau hasil pada data uji](../../images/04-student/02-my-labs/04-my-labs-detail.png)
-
-<sub>File: `04-my-labs-detail.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
-
-**Bukti tampilan — student pair ready**
-
-![08-student-pair-ready.png](../../images/04-student/02-my-labs/08-student-pair-ready.png)
-
-<sub>File: `08-student-pair-ready.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
-
-
-<sub>Implementasi: `my-labs.blade.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/my-labs.blade.php#L153-L172)</sub>
-
-Blade menggunakan ekspresi PHP/komponen dan atribut Livewire untuk merender data. Elemen markup hanya tampilan; operasi sesungguhnya berada di method PHP yang dipanggil.
+**Cuplikan source** — [my-labs.blade.php · 158–167](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/resources/views/filament/pages/my-labs.blade.php#L158-L167)
 
 ```blade
-{{-- PENJELASAN DOKUMENTASI (bukan bagian source): Blade adalah lapisan presentasi: tampilkan state, lakukan binding event, jangan menaruh otorisasi hanya di markup. --}}
-<div id="im-v4" class="im-v4" data-theme="dark" data-im-v4-root wire:ignore.self>
-    <div class="im-v4-ambient" aria-hidden="true"></div>
-    @include('filament.pages.partials.student-shell-sidebar')
-    <div class="im-v4-workspace">
-        @include('filament.pages.partials.student-shell-header')
-        <main class="im-v4-content im-v5-content" id="im-v4-main" wire:poll.5s>
-            {{-- IMNEHNET CREATE LAB V1.1 --}}
-            @if ($session && in_array($session->status, [\App\Enums\LabSessionStatus::Creating, \App\Enums\LabSessionStatus::Provisioning, \App\Enums\LabSessionStatus::Configuring, \App\Enums\LabSessionStatus::Failed], true))
-                @include('filament.pages.partials.create-lab-progress')
-            @elseif ($session && in_array($session->status, [\App\Enums\LabSessionStatus::Ready, \App\Enums\LabSessionStatus::Running, \App\Enums\LabSessionStatus::Stopped, \App\Enums\LabSessionStatus::Completed], true))
-                @include('filament.pages.partials.my-labs-active')
-            @else
-            <section class="im-v6-heading">
-                <div class="im-v6-heading-title"><span class="im-v6-heading-icon">{!! $svg('server') !!}</span><div><h1>My Labs</h1><p>Pilih course untuk membuat lab environment baru.</p></div></div>
-                <div class="im-v6-quota">{{ $used }} / 1</div>
-            </section>
-            @if ($session?->last_error)
-                <div class="im-v6-error" role="alert"><strong>Operasi lab membutuhkan perhatian</strong><p>{{ $session->last_error }}</p></div>
-            @endif
-            <section class="im-v6-courses" aria-label="Course selection">
+<main class="im-v4-content im-v5-content" id="im-v4-main" wire:poll.5s>
+    {{-- IMNEHNET CREATE LAB V1.1 --}}
+    {{-- IMNEHNET_QUEUE_WAITING_ROOM_SERIAL_V1 --}}
+    @if ($session && $session->status === \App\Enums\LabSessionStatus::Creating)
+        @include('filament.pages.partials.imnehnet-queue-waiting-room')
+    @elseif ($session && in_array($session->status, [\App\Enums\LabSessionStatus::Provisioning, \App\Enums\LabSessionStatus::Configuring, \App\Enums\LabSessionStatus::Failed], true))
+        @include('filament.pages.partials.create-lab-progress')
+    @elseif ($session && in_array($session->status, [\App\Enums\LabSessionStatus::Ready, \App\Enums\LabSessionStatus::Running, \App\Enums\LabSessionStatus::Stopped, \App\Enums\LabSessionStatus::Completed], true))
+        @include('filament.pages.partials.my-labs-active')
+    @else
 ```
 
-**[Buka kode asli: `resources/views/filament/pages/my-labs.blade.php` baris 153–172](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/my-labs.blade.php#L153-L172)**
+**Source pendukung:** [imnehnet-queue-waiting-room.blade.php](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/resources/views/filament/pages/partials/imnehnet-queue-waiting-room.blade.php) · [create-lab-progress.blade.php](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/resources/views/filament/pages/partials/create-lab-progress.blade.php) · [ProvisioningTimeline.php](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Services/GuidedCtf/ProvisioningTimeline.php).
 
-- **Navigasi ke Workspace Pentest** — `openWorkspace()` memeriksa status yang mengizinkan terminal sebelum redirect ke Pentest/GuidedCtf. <sub>[Source lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/MyLabs.php)</sub>
+### 2.3 Workspace dan pair Ready
 
-## Interaksi dan Alur Backend
+![Kontrol Pentest dan interaksi workspace.](../../images/04-student/02-my-labs/03-my-labs-interaction.png)
 
-### Pemetaan tombol, aksi, dan handler
+*Bukti: `03-my-labs-interaction.png` — Kontrol Pentest dan interaksi workspace.*
 
-| Kontrol | Handler / state | Proses, validasi, dan hasil |
-|---|---|---|
-| **Start Lab** | `startLab` | Memeriksa autentikasi dan course, mencegah duplikasi sesi, kemudian memulai jalur provisioning sesuai layanan dan queue. |
-| **Open Workspace** | `openWorkspace` | Mengarahkan student ke workspace lab sesuai sesi yang tersedia dan aturan akses. |
-| **Stop** | `requestStop → stopLab` | Konfirmasi dilakukan sebelum lifecycle berhenti; aksi perubahan runtime ditangani backend. |
-| **Resume** | `resumeLab` | Meminta start ulang runtime sesi sesuai status dan batasannya. |
-| **Reset** | `requestReset → confirmReset` | Menampilkan konfirmasi dan meminta reset; efek pada state latihan harus diinformasikan kepada student. |
-| **Delete** | `requestDelete → confirmDelete` | Meminta konfirmasi lalu menghapus sesi/lab menurut alur backend; jangan dipakai hanya untuk screenshot. |
-| **Cancel dialog** | `cancelDelete / cancelStop / cancelReset` | Menutup dialog konfirmasi tanpa memicu operasi destruktif. |
-| **Dual Terminal** | `connectLabTerminals` | Menghubungkan terminal untuk lab yang siap, menyimpan state/kegagalan akses menurut handler. |
+![Container Information dan identitas resource.](../../images/04-student/02-my-labs/04-my-labs-detail.png)
 
+*Bukti: `04-my-labs-detail.png` — Container Information dan identitas resource.*
 
-**Penjelasan:** Blade menyajikan form, tombol, dan indikator loading; method PHP/Livewire menjalankan otorisasi, query, notifikasi, validasi, serta memanggil service atau queue ketika diperlukan. **Pengujian UI dan runtime dipisahkan** agar status keberhasilan tidak dilebihkan tanpa bukti kasus uji.
+![Attacker/Victim ketika sesi Ready.](../../images/04-student/02-my-labs/08-student-pair-ready.png)
 
-## 4. Perilaku yang Perlu Diverifikasi
+*Bukti: `08-student-pair-ready.png` — Attacker/Victim ketika sesi Ready.*
 
-### Tujuan dan Metode Pengujian
+Workspace membaca pair pada sesi milik user. openWorkspace memeriksa status allowsTerminal dan mengarahkan ke GuidedCtf. Ready berarti sesi bisa dipakai sesuai state, bukan jaminan kedua runtime selalu sehat. Container Information harus mengikuti observed runtime; bila satu anggota unavailable, tampilkan kondisi tersebut, bukan mengarang status.
 
-Pengujian bertujuan memverifikasi kesesuaian route, class PHP, antarmuka Blade, dan interaksi/handler yang dapat diperiksa di source modul. Lingkungan pengujian: server **IAAS-MGMT**, proyek `/home/iaas/projects/webportal-iaas`, **23 November 2026**. Metode: skrip PHP CLI Laravel **read-only** tanpa mutasi database atau infrastruktur.
+**Cuplikan source** — [MyLabs.php · 457–466](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Filament/Pages/MyLabs.php#L457-L466)
 
-### Tabel Hasil Pengujian
+```php
+public function openWorkspace(): void
+{
+    $session = $this->currentSession();
 
-| ID | Skenario pemeriksaan | Kriteria keberhasilan | Hasil aktual dari terminal | Status |
-|---|---|---|---|---|
-| ST-LAB-01 | Route dan UI My Labs | Halaman, class dan Blade tersedia | GET `/student/my-labs`, class dan view terdeteksi | PASS |
-| ST-LAB-02 | Start dan Workspace | Tombol cocok dengan method PHP | `startLab()` dan `openWorkspace()` terhubung lewat `wire:click` | PASS |
-| ST-LAB-03 | Stop dan Resume | Handler dan binding cocok | `requestStop()`, `stopLab()`, `resumeLab()` terdeteksi | PASS |
-| ST-LAB-04 | Reset dan konfirmasi | Handler reset tersedia dan terhubung | `requestReset()`, `cancelReset()`, `confirmReset()` ditemukan | PASS |
-| ST-LAB-05 | Delete dan konfirmasi | Handler delete tersedia dan terhubung | `requestDelete()`, `cancelDelete()`, `confirmDelete()` ditemukan | PASS |
+    if (! $session || ! $session->status->allowsTerminal()) {
+        return;
+    }
 
-### Bukti dan Analisis
+    $this->redirect(GuidedCtf::getUrl(panel: 'student'));
+}
+```
 
-**Rekap Student:** 82 pemeriksaan PASS pada skrip awal; 1 FAIL disebabkan asumsi URL Pentest yang salah dan telah diperbaiki dengan pemeriksaan ulang route `/student/guided-ctf` (PASS). Keenam modul lolos verifikasi implementasi.
+**Source pendukung:** [my-labs-active.blade.php · 173-190](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/resources/views/filament/pages/partials/my-labs-active.blade.php#L173-L190) · [my-labs-active.blade.php · 316-423](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/resources/views/filament/pages/partials/my-labs-active.blade.php#L316-L423) · [MyLabs.php · 90-107](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Filament/Pages/MyLabs.php#L90-L107).
 
-**Bukti terminal:** [Ringkasan transkrip hasil pengujian IAAS-MGMT](../evidence/2026-11-23-iaas-mgmt-verification.md). Cuplikan bukti berasal dari output yang diserahkan operator dan dikaitkan dengan source modul pada bagian implementasi dokumen ini.
+### 2.4 Stop, Resume, Reset, Delete dan notifikasi
 
-**Analisis:** pada skenario yang diuji, route, class, method dan/atau hubungan binding yang relevan berhasil ditemukan. Status **PASS** pada tabel merujuk pada pemeriksaan implementasi yang tercatat. Evaluasi penggunaan web oleh tim dijelaskan melalui fitur dan bukti terkait.
+![Kontrol Stop/Resume sesuai status.](../../images/04-student/02-my-labs/09-stop-resume-controls.png)
 
-### Evaluasi Penggunaan
+*Bukti: `09-stop-resume-controls.png` — Kontrol Stop/Resume sesuai status.*
 
-Selain pemeriksaan struktur kode dan hubungan antarkomponen, webportal telah digunakan dan diuji melalui antarmuka oleh tim pengembang, sebagaimana dilaporkan operator. Hasil pemeriksaan otomatis disajikan pada tabel di atas; dokumentasi tampilan dan bukti penggunaan melengkapi evaluasi fitur.
+![Notifikasi reset Admin yang benar-benar diterima akun uji.](../../images/04-student/02-my-labs/10-admin-reset-notification.png)
 
+*Bukti: `10-admin-reset-notification.png` — Notifikasi reset Admin yang benar-benar diterima akun uji.*
 
-## Referensi Source
+![Dialog Reset/Delete sebelum confirm.](../../images/04-student/02-my-labs/12-reset-delete-confirmation.png)
 
-- [PHP — app/Filament/Pages/MyLabs.php](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/MyLabs.php)
-- [Blade — resources/views/filament/pages/my-labs.blade.php](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/pages/my-labs.blade.php)
+*Bukti: `12-reset-delete-confirmation.png` — Dialog Reset/Delete sebelum confirm.*
 
-## 6. Kesimpulan
+stopLab dan resumeLab mendelegasikan queuePower dengan false/true. queueOwnedLabPower memakai sesi yang dimiliki user; UI menginformasikan bahwa status berubah setelah kedua container terverifikasi. Reset/Delete memiliki request, cancel, confirm terpisah. Reset dapat rebuild resource; Delete berpotensi menghapus data. Notifikasi dari Admin harus berasal dari operasi sah, bukan simulasi. Screenshot cukup modal; jangan confirm pada lab aktif atau hasil praktikum.
 
-Dokumen mengacu langsung ke implementasi pada commit final, dengan pemisahan tanggung jawab page PHP dan Blade. Pengujian implementasi dari IAAS-MGMT telah PASS. Penggunaan webportal dan screenshot mendukung evaluasi fitur.
+**Cuplikan source** — [MyLabs.php · 295–320](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Filament/Pages/MyLabs.php#L295-L320)
+
+```php
+public function stopLab(): void
+{
+    $this->showStopConfirmation = false;
+    $this->queuePower(false);
+}
+
+public function resumeLab(): void
+{
+    $this->queuePower(true);
+}
+
+private function queuePower(bool $start): void
+{
+    $lab = $this->currentSession();
+    if (! $lab) {
+        return;
+    }
+    try {
+        app(TerminalService::class)->queueOwnedLabPower($lab, $start);
+        Notification::make()->title(($start ? 'Resume' : 'Stop').' dijadwalkan')
+            ->body('Status berubah setelah kedua container diverifikasi.')->info()->send();
+    } catch (Throwable $error) {
+        $message = LifecycleFailure::record((int) $lab->id, $start ? 'Resume Lab' : 'Stop Lab', $error);
+        Notification::make()->title('Operasi belum dijalankan')->body($message)->danger()->send();
+    }
+}
+```
+
+**Source pendukung:** [MyLabs.php · 182-277](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Filament/Pages/MyLabs.php#L182-L277) · [MyLabs.php · 322-407](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Filament/Pages/MyLabs.php#L322-L407) · [my-labs.blade.php · 274-339](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/resources/views/filament/pages/my-labs.blade.php#L274-L339) · [StudentPairRuntimeManager.php](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Services/GuidedCtf/StudentPairRuntimeManager.php) · [web.php](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/routes/web.php).
+
+### 2.5 Dual terminal
+
+![Terminal Attacker dan Victim yang benar-benar terhubung.](../../images/04-student/02-my-labs/11-dual-terminal.png)
+
+*Bukti: `11-dual-terminal.png` — Terminal Attacker dan Victim yang benar-benar terhubung.*
+
+connectLabTerminals memeriksa user aktif, sesi milik akun, allowsTerminal dan terminal-hold. Loop memeriksa owner tiap environment, lalu service membuka sesi purpose sandbox. Embed memakai ticket/cookie berumur terbatas (HttpOnly, SameSite Lax, Secure mengikuti request HTTPS). Error masing-masing role ditangani sendiri; satu berhasil tidak berarti keduanya Connected. Credential, token dan URL tiket tidak ditampilkan di dokumentasi. Halaman Terminal Student terdaftar tetapi navigasi standalone dibatasi ke Admin; workspace My Labs dan Guided CTF adalah jalur bukti Student.
+
+**Cuplikan source** — [MyLabs.php · 408–420](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Filament/Pages/MyLabs.php#L408-L420)
+
+```php
+public function connectLabTerminals(): void
+{
+    $lab = $this->currentSession();
+    $user = auth()->user();
+    if (! $user || ! $user->isActive() || ! $lab
+        || (int) $lab->user_id !== (int) $user->getKey()
+        || ! $lab->status->allowsTerminal()
+        || Cache::has('imnehnet:terminal-hold:'.$lab->id)) {
+        $this->dualTerminal = [];
+        $this->dualTerminalErrors = ['general' => 'Lab belum siap untuk terminal.'];
+
+        return;
+    }
+```
+
+**Source pendukung:** [MyLabs.php · 421-455](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Filament/Pages/MyLabs.php#L421-L455) · [my-labs-active.blade.php · 423-500](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/resources/views/filament/pages/partials/my-labs-active.blade.php#L423-L500) · [TerminalService.php](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Services/TerminalService.php) · [Terminal.php · 885-897](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Filament/Pages/Terminal.php#L885-L897).
+
+## Verifikasi dan batasan
+
+| Bukti | Hasil |
+|---|---|
+| Audit source | Pemetaan UI, handler dan source pada snapshot di atas. |
+| Bukti operator | 23 November: route, binding start/stop/resume/reset/delete/openWorkspace PASS read-only. Bukti operator sebelumnya mencatat pasangan Ready, dua terminal terhubung, Stop, Resume, Reset dan Delete pada lab uji; lihat status dan bukti historis, bukan klaim regresi baru. 5 Desember: DB runtime 34/34 cocok setelah recovery. |
+| Regression yang perlu dibuktikan | Quota/duplikasi, FIFO enqueue, provisioning fail, dual terminal ownership/expiry, Start/Stop/Resume, Reset/Delete hanya disposable, notifikasi dan recovery. |
+
+[Laporan verifikasi IAAS-MGMT 23 November](../evidence/2026-11-23-iaas-mgmt-verification.md). Penggunaan web bersama dilaporkan operator; bukan bukti semua skenario telah diuji. Lihat [ringkasan audit dan status pengujian](../evidence/2026-12-07-portal-source-audit.md). Gunakan akun/lab uji; sensor secret dan data pribadi; jangan confirm tindakan destruktif untuk screenshot.

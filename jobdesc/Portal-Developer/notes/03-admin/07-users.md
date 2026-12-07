@@ -1,258 +1,160 @@
-# 03 — Admin Users: Dokumentasi Implementasi IMNEHNET
+# 03.07 — Admin Users
 
-**PIC:** Septihadi Malik — Portal Developer  
-**Source:** `Alief1150/imnehnet-iac` / `main`, audit 23 November 2026  
-**Status:** Audit source selesai; bukti screenshot dan pengujian perlu dilengkapi
+**Proyek:** IMNEHNET — Lab as a Service · **PIC:** Septihadi Malik (Portal Developer)  
+**Audit source:** 7 Desember 2026 · [snapshot e6f327d](https://github.com/Alief1150/imnehnet-iac/commit/e6f327d9926a576282cdadd3ac0b51d0cdd7b011)  
+**Rute:** `/admin/users`
 
-> Cuplikan berasal dari source asli dan diberi **komentar tambahan**. Potongan baris bukan file lengkap siap tempel. Source GitHub dan deployment server dapat berbeda jika ada patch lokal yang belum dipush.
+## 1. Fungsi dan alur
 
-## 1. Tujuan halaman
+Users mengelola identitas, role, status, presence dan resource yang dimiliki akun. UserResource menghubungkan form, tabel dan infolist dengan model User serta policy; perubahan akun diaudit.
 
-Resource akun untuk melihat, memfilter, dan mengelola User, role, status, environment, presence dan riwayat login. Form/Tabel menggunakan deklarasi Filament PHP.
+## 2. Implementasi per komponen UI
 
-## 2. Arsitektur dan fungsi komponen
+Nama screenshot mengikuti manifest. Tautan yang belum berisi PNG adalah slot bukti. Cuplikan adalah bagian source pada snapshot, dengan indentasi diringkas; bukan file siap tempel. Penjelasan ditulis di luar kode.
 
-Filament Resource/Page mendefinisikan data dan action di PHP; Blade (untuk halaman kustom) menampilkan markup dan event UI. Login dan pemeriksaan hak akses tetap harus dilakukan di server. Variabel state Livewire menghubungkan form/filter dengan method backend.
+### 2.1 Overview, filter, Presence dan Last Seen
 
-## 3. Penjelasan Fungsi Halaman dan Implementasi Kode
+![Tabel daftar akun.](../../images/03-admin/07-users/01-users-overview.png)
 
-**Bukti tampilan — users overview**
+*Bukti: `01-users-overview.png` — Tabel daftar akun.*
 
-![Gambar 1 — Users](../../images/03-admin/07-users/01-users-overview.png)
+![Filter role dan status.](../../images/03-admin/07-users/03-users-filter.png)
 
-<sub>File: `01-users-overview.png` · gambaran umum halaman; gambar ditampilkan jika sudah diunggah.</sub>
+*Bukti: `03-users-filter.png` — Filter role dan status.*
 
+![Presence badge dan Last Seen.](../../images/03-admin/07-users/02-users-presence-last-seen.png)
 
-### 3.1 Resource Pengelolaan Akun Admin/Student
+*Bukti: `02-users-presence-last-seen.png` — Presence badge dan Last Seen.*
 
-<sub>Implementasi: `UserResource.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Users/UserResource.php#L22-L34)</sub>
+Role/status menjadi badge dan filter. UserPresence::online membaca cache; heartbeat user aktif dari browser terlihat berjalan tiap 60 detik dan TTL online 3 menit. last_seen_at tetap dipersistenkan saat cache habis, berbeda dari last_login_at. Output HTML menggunakan e() untuk label/waktu. Offline tidak otomatis berarti user logout.
 
-```php
-// Penjelasan: Resource diikat ke model akun User.
-
-    protected static ?string $model = User::class;
-
-    public static function form(Schema $schema): Schema
-    {
-        return UserForm::configure($schema);
-    }
-
-    public static function infolist(Schema $schema): Schema
-    {
-        return UserInfolist::configure($schema);
-    }
-
-```
-
-<sub>Kode asli:</sub> [UserResource.php, baris 22–34](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Users/UserResource.php#L22-L34).
-
-**Fungsi:** Resource diikat ke model akun User. Deklarasi di PHP digunakan Filament/Livewire untuk data dan tindakan. Perhatikan validasi, callback, serta nilai status dari model/service saat menguji.
-
-### 3.2 Tabel Pengguna dan Hak Akses
-
-<sub>Implementasi: `UsersTable.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Users/Tables/UsersTable.php#L38-L50)</sub>
+**Cuplikan source** — [UserPresence.php · 8–11](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Support/UserPresence.php#L8-L11)
 
 ```php
-// Penjelasan: Email disajikan dalam kolom tabel dan dapat dicari/disalin.
-
-                TextColumn::make('email')
-                    ->label('Email')
-                    ->searchable()
-                    ->copyable(),
-
-                TextColumn::make('role')
-                    ->badge()
-                    // The column is cast to a UserRole enum, so the value is
-                    // unwrapped explicitly rather than assumed to be a string.
-                    ->formatStateUsing(fn (mixed $state): string => self::asString($state))
-                    ->color(fn (User $record): string => $record->isAdmin() ? 'teal' : 'gray')
-                    ->sortable(),
+public static function online(int $id): bool
+{
+    return Cache::has('imnehnet:user:online:'.$id);
+}
 ```
 
-<sub>Kode asli:</sub> [UsersTable.php, baris 38–50](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Users/Tables/UsersTable.php#L38-L50).
-
-**Fungsi:** Email disajikan dalam kolom tabel dan dapat dicari/disalin. Deklarasi di PHP digunakan Filament/Livewire untuk data dan tindakan. Perhatikan validasi, callback, serta nilai status dari model/service saat menguji.
-
-- **Tabel Users, Filter dan Lifecycle Akun** — `configure()` mengatur kolom nama, email, role, status, ringkasan environment, presence, last_login, filter role/status serta action View, Edit, Delete. Role/status merupakan data model yang diformat badge, bukan hasil prediksi UI. <sub>[Source lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Users/Tables/UsersTable.php)</sub>
-
-### 3.3 Filter Role dan Status Pengguna
-
-**Bukti tampilan — users filter**
-
-![Gambar 3 — Users](../../images/03-admin/07-users/03-users-filter.png)
-
-<sub>File: `03-users-filter.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
-
-
-<sub>Implementasi: `UsersTable.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Users/Tables/UsersTable.php#L67-L79)</sub>
+**Cuplikan source** — [UsersTable.php · 72–87](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Filament/Resources/Users/Tables/UsersTable.php#L72-L87)
 
 ```php
-// Penjelasan: Status Presence berasal dari user presence backend; patch Last Seen server perlu sinkron GitHub.
+->state(function (User $record): HtmlString {
+    $online = \App\Support\UserPresence::online(
+        (int) $record->getKey()
+    );
 
-                TextColumn::make('presence')
-                    ->label('Presence')
-                    ->state(fn (User $record): string => \App\Support\UserPresence::online((int)$record->getKey()) ? 'Online' : 'Offline')
-                    ->badge()
-                    ->color(fn (User $record): string => \App\Support\UserPresence::online((int)$record->getKey()) ? 'success' : 'gray'),
+    $lastSeen = $record->last_seen_at;
 
-                TextColumn::make('last_login_at')
-                    ->label('Last login')
-                    ->since()
-                    ->placeholder('Never signed in')
-                    ->sortable()
-                    ->toggleable(),
+    $badge = $online ? 'Online' : 'Offline';
+
+    $time = $online
+        ? 'Now'
+        : ($lastSeen
+            ? $lastSeen->diffForHumans(
+                null, null, true
+            )
+            : 'Never');
 ```
 
-<sub>Kode asli:</sub> [UsersTable.php, baris 67–79](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Users/Tables/UsersTable.php#L67-L79).
+**Source pendukung:** [UserPresence.php](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Support/UserPresence.php) · [UsersTable.php · 138-149](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Filament/Resources/Users/Tables/UsersTable.php#L138-L149) · [web.php](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/routes/web.php).
 
-**Fungsi:** Status Presence berasal dari user presence backend; patch Last Seen server perlu sinkron GitHub. Deklarasi di PHP digunakan Filament/Livewire untuk data dan tindakan. Perhatikan validasi, callback, serta nilai status dari model/service saat menguji.
+### 2.2 View/Edit dan ownership
 
-- **Format Enum Role dan Status untuk Tampilan** — `asString()` mengubah nilai enum/string untuk penampilan, tanpa mengubah field role/status pada database. <sub>[Source lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Users/Tables/UsersTable.php)</sub>
+![Detail atau Edit User.](../../images/03-admin/07-users/04-users-detail-edit.png)
 
-### 3.4 Form Pembuatan atau Pengeditan User
+*Bukti: `04-users-detail-edit.png` — Detail atau Edit User.*
 
-**Bukti tampilan — users detail edit**
+![Jumlah environment yang dimiliki user.](../../images/03-admin/07-users/06-users-environments-summary.png)
 
-![Gambar 4 — Users](../../images/03-admin/07-users/04-users-detail-edit.png)
+*Bukti: `06-users-environments-summary.png` — Jumlah environment yang dimiliki user.*
 
-<sub>File: `04-users-detail-edit.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
+UserForm memvalidasi email dan unique, role dan status. UserPolicy membatasi aksi. Environments summary menghitung relasi milik akun (bukan jumlah fisik inventory global). Edit generik tidak memperbolehkan password/remember_token/must_change_password ikut diubah; terdapat handler password khusus.
 
-**Bukti tampilan — users create**
-
-![05-users-create.png](../../images/03-admin/07-users/05-users-create.png)
-
-<sub>File: `05-users-create.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
-
-
-<sub>Implementasi: `UserForm.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Users/Schemas/UserForm.php#L21-L33)</sub>
+**Cuplikan source** — [UsersTable.php · 60–67](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Filament/Resources/Users/Tables/UsersTable.php#L60-L67)
 
 ```php
-// Penjelasan: Input Email menggunakan validasi email serta unique record.
-
-                TextInput::make('email')
-                    ->label('Email address')
-                    ->email()
-                    ->required()
-                    ->unique(ignoreRecord: true),
-
-                Select::make('role')
-                    ->label('Role')
-                    ->options([
-                        UserRole::Admin->value => 'Administrator',
-                        UserRole::Student->value => 'Student',
-                    ])
+TextColumn::make('environments_summary')
+    ->label('Environments')
+    ->state(fn (User $record): string => $record->environments()->count() === 0
+        ? 'None'
+        : (string) $record->environments()->count())
+    ->badge()
+    ->color(fn (User $record): string => $record->environments()->count() === 0 ? 'warning' : 'success')
+    ->toggleable(),
 ```
 
-<sub>Kode asli:</sub> [UserForm.php, baris 21–33](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Users/Schemas/UserForm.php#L21-L33).
-
-**Fungsi:** Input Email menggunakan validasi email serta unique record. Deklarasi di PHP digunakan Filament/Livewire untuk data dan tindakan. Perhatikan validasi, callback, serta nilai status dari model/service saat menguji.
-
-### 3.5 Aksi Pengguna: View, Edit dan Delete
-
-**Bukti tampilan — users delete confirmation**
-
-![07-users-delete-confirmation.png](../../images/03-admin/07-users/07-users-delete-confirmation.png)
-
-<sub>File: `07-users-delete-confirmation.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
-
-
-<sub>Implementasi: `UsersTable.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Users/Tables/UsersTable.php#L109-L121)</sub>
+**Cuplikan source** — [EditUser.php · 75](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Filament/Resources/Users/Pages/EditUser.php#L75)
 
 ```php
-// Penjelasan: Hapus akun harus ditangani di sisi PHP, bukan hanya menghapus row.
-                // quieter and less accountable path to the same outcome.
-                Action::make('delete')
-                    ->label('Delete')
-                    ->icon('heroicon-o-trash')
-                    ->color('danger')
-                    ->visible(fn (User $record): bool => ListUsers::mayDelete($record->getKey()))
-                    ->requiresConfirmation()
-                    ->modalHeading('Delete user and all owned labs?')
-                    ->modalDescription('Account access will be disabled immediately. Attacker/Victim and standalone environments are queued for verified teardown. The account is deleted only after cleanup succeeds. This may take time.')
-                    ->action(function (User $record): void {
-                        try {
-                            app(\App\Services\UserAccountDeletionService::class)->request(auth()->user(), $record);
-                            \Filament\Notifications\Notification::make()->title('Cleanup queued')
+unset($data['password'], $data['remember_token'], $data['must_change_password']);
 ```
 
-<sub>Kode asli:</sub> [UsersTable.php, baris 109–121](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Users/Tables/UsersTable.php#L109-L121).
+**Source pendukung:** [UserForm.php · 20-52](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Filament/Resources/Users/Schemas/UserForm.php#L20-L52) · [UserPolicy.php](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Policies/UserPolicy.php) · [UserInfolist.php · 56-71](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Filament/Resources/Users/Schemas/UserInfolist.php#L56-L71).
 
-**Fungsi:** Hapus akun harus ditangani di sisi PHP, bukan hanya menghapus row. Deklarasi di PHP digunakan Filament/Livewire untuk data dan tindakan. Perhatikan validasi, callback, serta nilai status dari model/service saat menguji.
+### 2.3 Create User
 
-### 3.6 Status Presence, Last Seen dan Lab yang Dimiliki
+![Form Create User sebelum submit, tanpa password asli.](../../images/03-admin/07-users/05-users-create.png)
 
-**Bukti tampilan — users presence last seen**
+*Bukti: `05-users-create.png` — Form Create User sebelum submit, tanpa password asli.*
 
-![Gambar 2 — Users](../../images/03-admin/07-users/02-users-presence-last-seen.png)
+Create manual password wajib memenuhi aturan min 8 mixedCase, numbers, symbols jika diisi. Password kosong saat create menghasilkan password sementara dan flag must_change_password; cast hashed menangani penyimpanan. Notifikasi password sementara untuk operator tidak boleh difoto atau dipublikasikan. Flag belum membuktikan penegakan first-login di seluruh route.
 
-<sub>File: `02-users-presence-last-seen.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
-
-**Bukti tampilan — users environments summary**
-
-![06-users-environments-summary.png](../../images/03-admin/07-users/06-users-environments-summary.png)
-
-<sub>File: `06-users-environments-summary.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
-
-
-<sub>Implementasi: `UsersTable.php` · [kode asli lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Users/Tables/UsersTable.php#L97-L109)</sub>
+**Cuplikan source** — [UserForm.php · 64–68](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Filament/Resources/Users/Schemas/UserForm.php#L64-L68)
 
 ```php
-// Penjelasan: Aksi View dibuat oleh Filament sesuai resource.
-            ->recordActions([
-                ViewAction::make(),
-                EditAction::make(),
-                // Two accounts are never offered a delete: the one being used, and
-                // the last active administrator. The first would lock you out
-                // mid-session and the second would leave nobody able to manage
-                // the compute plane, so neither is something to confirm away.
-                //
-                // Deleting the account does not delete its environments. That is
-                // deliberate: removing a container goes through the environment,
-                // which runs OpenTofu, verifies the result and logs it. Removing
-                // infrastructure as a side effect of removing a login would be a
-                // quieter and less accountable path to the same outcome.
+->visibleOn('create')
+->dehydrated(fn (?string $state, string $operation): bool => $operation === 'create' && filled($state))
+->helperText('Leave blank on create to generate a one-time password. It is shown once and never stored in plaintext.')
+->live(debounce: 350)
+->rules([Password::min(8)->mixedCase()->numbers()->symbols()])
 ```
 
-<sub>Kode asli:</sub> [UsersTable.php, baris 97–109](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Resources/Users/Tables/UsersTable.php#L97-L109).
+**Source pendukung:** [CreateUser.php · 22-74](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Filament/Resources/Users/Pages/CreateUser.php#L22-L74) · [User.php · 53-65](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Models/User.php#L53-L65).
 
-**Fungsi:** Aksi View dibuat oleh Filament sesuai resource. Deklarasi di PHP digunakan Filament/Livewire untuk data dan tindakan. Perhatikan validasi, callback, serta nilai status dari model/service saat menguji.
+### 2.4 Password change/reset dan Delete
 
-## 4. Logika tombol, filter, dan data
+![Dialog Delete akun uji, Cancel setelah SS.](../../images/03-admin/07-users/07-users-delete-confirmation.png)
 
-- **Sumber data:** diambil dari model dan service melalui PHP; HTML/Blade hanya menerima hasil untuk ditampilkan.
-- **Tombol/aksi:** konfigurasi Filament `Action::make(...)` atau direktif Livewire memanggil callback/method, termasuk pemeriksaan izin dan kondisi record.
-- **Filter/state:** input atau select mengganti nilai state yang diproses pada query/method backend.
-- **Hasil:** keberhasilan proses harus diperiksa pada status dan catatan sebenarnya; bukan hanya perubahan warna badge.
+*Bukti: `07-users-delete-confirmation.png` — Dialog Delete akun uji, Cancel setelah SS.*
 
-## 6. Pengujian dan evaluasi
+Change Student password memverifikasi password lama Student; Reset memverifikasi password Admin yang login. Handler memeriksa Gate, role target, rate-limit, validasi ulang dalam operasi terkunci, password baru tidak sama dan menyimpan melalui cast hashed. Reset menandai must_change_password. Delete mendelegasikan UserAccountDeletionService, bukan sekadar menghapus baris UI; jangan menghapus akun dengan lab riil demi bukti.
 
-### Tujuan dan Lingkungan Pengujian
+**Cuplikan source** — [EditUser.php · 239](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Filament/Resources/Users/Pages/EditUser.php#L239)
 
-Memastikan implementasi modul dapat ditelusuri dari route Laravel/Filament ke class PHP, tampilan Blade, serta metode/aksi backend yang digunakan. Pengujian berlangsung di **IAAS-MGMT** pada **23 November 2026** menggunakan aplikasi `/home/iaas/projects/webportal-iaas`. Metode berupa skrip **read-only** yang melakukan bootstrap Laravel, inspeksi method/source, dan membaca database bila relevan.
+```php
+$hash = $reset ? $operator->password : $target->password;
+```
 
-### Tabel Hasil Pengujian
+**Cuplikan source** — [EditUser.php · 263](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Filament/Resources/Users/Pages/EditUser.php#L263)
 
-| ID | Skenario pemeriksaan | Kriteria keberhasilan | Hasil aktual dari terminal | Status |
-|---|---|---|---|---|
-| AD-US-01 | Resource Users | GET `/admin/users` dan class Resource tersedia | Route `filament.admin.resources.users.index` terdaftar | PASS |
-| AD-US-02 | Pengaturan formulir | Method `form()` dan `getPages()` tersedia | Method resource berhasil terdeteksi | PASS |
-| AD-US-03 | Daftar dan detail pengguna | Method `table()` dan `infolist()` tersedia | Method resource berhasil terdeteksi | PASS |
-| AD-US-04 | Konfigurasi tabel | `UsersTable::configure()` tersedia | Method pada source tabel terdeteksi | PASS |
-| AD-US-05 | Deklarasi delete | Action delete terdefinisi | Nama aksi `delete` ditemukan di source | PASS |
+```php
+$target->password = $data['new_password'];
+```
 
-**Interpretasi hasil:** PASS menunjukkan keberhasilan pemeriksaan implementasi sebagaimana tercantum pada tabel. Pengujian penggunaan aplikasi oleh tim juga menjadi bagian evaluasi fitur.
+**Cuplikan source** — [EditUser.php · 267–269](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Filament/Resources/Users/Pages/EditUser.php#L267-L269)
 
-### Bukti dan Pembahasan
+```php
+$target->must_change_password = $reset;
 
-**Rekap Admin Panel V2:** 10 modul **PASS**, 146 pemeriksaan **PASS**, 0 FAIL; angka 146 adalah akumulasi seluruh Admin, bukan jumlah khusus modul ini. Waktu output terminal **05:04:41** (waktu server). Bukti terstruktur: **[Transkrip ringkas pengujian IAAS-MGMT](../evidence/2026-11-23-iaas-mgmt-verification.md)**. File bukti mengutip keluaran hasil terminal yang diberikan operator, termasuk route, method, dan binding yang terdeteksi. Tautan source PHP/Blade terdapat pada bagian implementasi dan referensi dokumen ini.
+$target->save();
+```
 
-**Analisis:** seluruh baris yang diuji memenuhi kriteria berupa ketersediaan route, file/class, dan keterhubungan UI–handler sebagaimana cakupan script. Tidak ditemukan kegagalan di dalam pemeriksaan tersebut.
+**Cuplikan source** — [UsersTable.php · 174](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Filament/Resources/Users/Tables/UsersTable.php#L174)
 
-### Evaluasi Penggunaan
+```php
+app(\App\Services\UserAccountDeletionService::class)->request(auth()->user(), $record);
+```
 
-Selain pemeriksaan kode, webportal juga telah digunakan dan diuji melalui antarmuka oleh tim pengembang, sebagaimana disampaikan operator. Hasil audit otomatis tercantum pada tabel di atas; bukti penggunaan aplikasi dilengkapi melalui screenshot dan catatan pengujian fitur terkait.
+**Source pendukung:** [EditUser.php · 101-294](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Filament/Resources/Users/Pages/EditUser.php#L101-L294) · [UsersTable.php · 164-183](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Filament/Resources/Users/Tables/UsersTable.php#L164-L183) · [UserAccountDeletionService.php](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Services/UserAccountDeletionService.php).
 
+## Verifikasi dan batasan
 
-## 7. Kesimpulan
+| Bukti | Hasil |
+|---|---|
+| Audit source | Pemetaan UI, handler dan source pada snapshot di atas. |
+| Bukti operator | 23 November: route dan table configure PASS read-only. Audit 7 Desember memeriksa password cast, create sementara dan change/reset Student di source. CRUD lengkap dan pemaksaan first-login belum diuji ulang. |
+| Regression yang perlu dibuktikan | CRUD akun uji, role/status, password weak/reuse/confirmation, reset berizin, disabled login, expiry presence, delete akun disposable. |
 
-Source Users telah diaudit dan dapat ditelusuri melalui 6 tautan langsung. Verifikasi implementasi pada server IAAS-MGMT telah PASS; penggunaan webportal dan screenshot melengkapi evaluasi fitur.
+[Laporan verifikasi IAAS-MGMT 23 November](../evidence/2026-11-23-iaas-mgmt-verification.md). Penggunaan web bersama dilaporkan operator; bukan bukti semua skenario telah diuji. Lihat [ringkasan audit dan status pengujian](../evidence/2026-12-07-portal-source-audit.md). Gunakan akun/lab uji; sensor secret dan data pribadi; jangan confirm tindakan destruktif untuk screenshot.

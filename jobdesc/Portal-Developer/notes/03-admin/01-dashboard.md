@@ -1,460 +1,147 @@
-# 03.01 — Pengembangan Admin Dashboard Webportal IMNEHNET
+# 03.01 — Admin Dashboard
 
-**Proyek:** IMNEHNET — Webportal IaaS untuk Praktikum Keamanan Siber  
-**Bidang:** Portal Developer  
-**Penanggung jawab:** Malik  
-**Modul:** Admin Panel → Dashboard  
-**Status:** Source diaudit, dokumentasi implementasi tersedia; screenshot dan uji fungsional perlu dilengkapi  
-**Acuan:** Repository `Alief1150/imnehnet-iac`, branch `main`, diperiksa 23 November 2026
+**Proyek:** IMNEHNET — Lab as a Service · **PIC:** Septihadi Malik (Portal Developer)  
+**Audit source:** 7 Desember 2026 · [snapshot e6f327d](https://github.com/Alief1150/imnehnet-iac/commit/e6f327d9926a576282cdadd3ac0b51d0cdd7b011)  
+**Rute:** `/admin`
 
-> Dokumen ini menjelaskan kode yang ditemukan pada repository dan mengacu pada pembaruan server yang telah disinkronkan ke GitHub melalui commit `b3370b5`. Contoh kode diberi komentar tambahan untuk pembelajaran; komentar tersebut tidak harus sudah ada dalam source. Tidak ada kode aplikasi yang diubah oleh dokumen ini.
+## 1. Fungsi dan alur
 
-**Pembaruan terfokus 5 Desember 2026:** runtime inventory dan polling diperbarui pada commit [750b317](https://github.com/Alief1150/imnehnet-iac/commit/750b3174b3b37f09ea7416f2e953d63fb73d4a94). Audit 23 November tetap historis; tidak seluruh fitur diuji ulang.
+Dashboard menyatukan inventory fisik Incus, jumlah akun, health, aktivitas sesi dan progres course. Widget PHP menyiapkan data, Blade merender kartu dan grafik; lifecycle session tidak disamakan dengan runtime container.
 
-## 1. Deskripsi Pekerjaan
+## 2. Implementasi per komponen UI
 
-Pengerjaan halaman **Admin Dashboard** ditujukan untuk memberikan ringkasan kondisi Webportal dan aktivitas laboratorium kepada administrator. Pengguna tidak harus membuka satu per satu menu untuk memeriksa jumlah container, jumlah akun, kondisi layanan, aktivitas lab, perkembangan course, dan aktivitas sistem terbaru.
+Nama screenshot mengikuti manifest. Tautan yang belum berisi PNG adalah slot bukti. Cuplikan adalah bagian source pada snapshot, dengan indentasi diringkas; bukan file siap tempel. Penjelasan ditulis di luar kode.
 
-Halaman menggunakan **Filament Dashboard** untuk struktur panel, **widget PHP** untuk menyiapkan data, dan **Blade** untuk menampilkan kartu statistik, grafik, serta tabel. Komponen grafik menerima data dari PHP dan dirender oleh JavaScript.
+### 2.1 Overview dan KPI
 
-## 2. Penjelasan Fungsi Halaman dan Implementasi Kode
+![Keseluruhan Dashboard Admin.](../../images/03-admin/01-dashboard/01-dashboard-overview.png)
 
-| File | Tanggung jawab |
-|---|---|
-| [`app/Filament/Pages/Dashboard.php`](../../../../webportal/app/Filament/Pages/Dashboard.php) | Menentukan halaman dashboard, judul, serta widget berdasarkan role |
-| [`app/Filament/Widgets/AdminDashboardOverview.php`](../../../../webportal/app/Filament/Widgets/AdminDashboardOverview.php) | Menyiapkan statistik, data grafik, system health, dan aktivitas terbaru |
-| [`resources/views/filament/widgets/admin-dashboard-overview.blade.php`](../../../../webportal/resources/views/filament/widgets/admin-dashboard-overview.blade.php) | Menampilkan kartu KPI, grafik, filter periode, dan Recent Activity |
-| [`app/Services/IncusInventoryMonitoringService.php`](../../../../webportal/app/Services/IncusInventoryMonitoringService.php) | Sumber ringkasan container/monitoring inventaris |
-| [`app/Services/InfrastructureStatusService.php`](../../../../webportal/app/Services/InfrastructureStatusService.php) | Menyediakan hasil probe kesehatan layanan |
-| [`app/Models/User.php`](../../../../webportal/app/Models/User.php) | Model akun pengguna |
-| [`app/Models/LabSession.php`](../../../../webportal/app/Models/LabSession.php) | Model sesi lab untuk grafik aktivitas |
-| [`app/Models/ActivityLog.php`](../../../../webportal/app/Models/ActivityLog.php) | Model riwayat aktivitas |
+*Bukti: `01-dashboard-overview.png` — Keseluruhan Dashboard Admin.*
 
-## 3. Alur Menampilkan Dashboard
+![Running Containers, Total Users dan System Health.](../../images/03-admin/01-dashboard/02-kpi-cards.png)
 
-1. Administrator berhasil masuk ke panel `/admin`.
-2. Filament memuat class `Dashboard`.
-3. Class tersebut memeriksa role melalui `auth()->user()?->isAdmin()`.
-4. Untuk Admin, widget `AdminDashboardOverview` dipilih.
-5. Method `getViewData()` menyiapkan data dari layanan monitoring, database, sesi lab, dan log aktivitas.
-6. Blade menerima variabel dan merender kartu ringkasan, grafik, dan tabel.
-7. Pemilihan periode grafik melalui Livewire memicu pembaruan data.
+*Bukti: `02-kpi-cards.png` — Running Containers, Total Users dan System Health.*
 
-### 3.1 Menentukan Kartu KPI dan Widget Dashboard
+getViewData membaca shared inventory cache. Angka Running hanya valid bila freshness fresh dan 2/2 plane available; persentase = running / total × 100. Null ditampilkan sebagai em dash, tidak membuat angka nol palsu. Total Users menghitung semua akun. Health mengambil kategori probe (Healthy, Degraded, Critical, Offline, Unknown), bukan jumlah container.
+
+**Cuplikan source** — [AdminDashboardOverview.php · 35–53](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Filament/Widgets/AdminDashboardOverview.php#L35-L53)
 
 ```php
-// Dashboard.php — cuplikan dari method getWidgets().
-// Hanya akun Admin yang mendapatkan widget ringkasan khusus Admin.
-public function getWidgets(): array
-{
-    if (auth()->user()?->isAdmin() === true) {
-        return [
-            AdminDashboardOverview::class,
-        ];
-    }
-
-    // Widget yang disediakan untuk konteks non-Admin
-    // pada halaman Dashboard generik.
-    return [
-        EnvironmentStatsOverview::class,
-        NeedsAttention::class,
-        RecentEnvironments::class,
-    ];
-}
-```
-
-<sub>Kode asli:</sub> [Dashboard.php — getWidgets()](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Dashboard.php).
-
-**Penjelasan:** `auth()->user()` mengambil akun yang login, `?->` menghindari error jika tidak ada user, dan `isAdmin()` menguji role. Daftar class widget memberi tahu Filament komponen yang harus ditampilkan. Pada Student Panel, halaman dashboard aktual didaftarkan terpisah melalui `StudentPanelProvider` dan `StudentDashboard`, sehingga percabangan ini tidak boleh dianggap sebagai keseluruhan implementasi dashboard Student.
-
-## 4. Sumber Data KPI: Running Containers, Total Users dan Aktivitas Lab
-
-### 4.1 Statistik Running Containers dan Total Users
-
-```php
-// getViewData() — bagian yang relevan dari source.
-// summary() mengembalikan hasil monitoring inventaris Incus.
 $inventory = app(IncusInventoryMonitoringService::class)->summary();
 
-// Data container dipakai hanya bila kedua sumber monitoring
-// tersedia dan freshness menyatakan data masih baru.
 $containersAvailable =
     ($inventory['freshness'] ?? null) === 'fresh'
     && (int) ($inventory['available'] ?? 0) === 2;
 
-// Jika belum terverifikasi, nilainya null dan UI menampilkan "—".
 $runningContainers = $containersAvailable
     ? (int) ($inventory['running'] ?? 0)
     : null;
 
-// Eloquent menghitung akun yang tersimpan pada tabel users.
+$containerPercentage = $containersAvailable
+    && (int) ($inventory['total'] ?? 0) > 0
+        ? round(
+            $runningContainers / (int) $inventory['total'] * 100,
+            1
+        )
+        : null;
+
 $totalUsers = User::query()->count();
 ```
 
-<sub>Kode asli:</sub> [AdminDashboardOverview.php — getViewData()](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Widgets/AdminDashboardOverview.php).
+**Source pendukung:** [admin-dashboard-overview.blade.php · 18-39](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/resources/views/filament/widgets/admin-dashboard-overview.blade.php#L18-L39) · [AdminDashboardOverview.php · 177-316](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Filament/Widgets/AdminDashboardOverview.php#L177-L316).
 
-| Variabel | Fungsi |
-|---|---|
-| `$inventory` | Menampung ringkasan data container dari service monitoring |
-| `$containersAvailable` | Menandai apakah hasil monitoring memenuhi syarat kelayakan |
-| `$runningContainers` | Jumlah container berjalan; `null` jika data tidak dapat dipercaya |
-| `$totalUsers` | Total akun terdaftar berdasarkan Eloquent |
-| `$containerPercentage` | Persentase container berjalan dibanding total container terpantau |
+### 2.2 Lab Activity
 
-Ketika data monitoring belum tersedia, dashboard tidak mengisi nilai perkiraan. Ini penting agar ringkasan tidak memberikan kesan kondisi infrastruktur telah diperiksa padahal belum.
+![Grafik sesi dimulai dan pilihan periode.](../../images/03-admin/01-dashboard/03-lab-activity.png)
 
-#### Pembaruan sumber runtime — 5 Desember 2026
+*Bukti: `03-lab-activity.png` — Grafik sesi dimulai dan pilihan periode.*
 
-Kartu Running Containers tetap menggunakan `IncusInventoryMonitoringService::summary()`. Collector systemd menyegarkan gabungan LAB-ENV dan LAB-ATK 10 detik setelah koleksi sebelumnya selesai; snapshot lebih tua dari 45 detik dinyatakan stale. Dashboard mensyaratkan kedua plane tersedia dan freshness valid; jika tidak, KPI menampilkan “—”.
+activityDays hanya menerima 7, 30, 90; fallback 30. started_at dikelompokkan per tanggal, hari tanpa sesi diberi 0. wire:model.live mengubah state; trend membandingkan periode sebelumnya, bukan CPU usage.
+
+**Cuplikan source** — [AdminDashboardOverview.php · 319–330](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Filament/Widgets/AdminDashboardOverview.php#L319-L330)
 
 ```php
-$containersAvailable =
-    ($inventory['freshness'] ?? null) === 'fresh'
-    && (int) ($inventory['available'] ?? 0) === 2;
+$days = in_array($this->activityDays, [7, 30, 90], true)
+    ? $this->activityDays
+    : 30;
+
+$start = now()->startOfDay()->subDays($days - 1);
+
+$counts = LabSession::query()
+    ->whereNotNull('started_at')
+    ->where('started_at', '>=', $start)
+    ->get(['started_at'])
+    ->groupBy(fn (LabSession $session): string => $session->started_at->format('Y-m-d'))
+    ->map->count();
 ```
 
-Persentase merupakan Running dibagi total inventory fisik, termasuk instance di luar database Environments. Snapshot operator sekitar 01:26 WIB mencatat 6/35 Running (17,1%), 29 Stopped. Ini angka bertanggal, bukan nilai tetap. `wire:poll.10s` berada pada kartu Recent Activity dan memicu request Livewire; pembaruan visual KPI tanpa reload belum diuji. Tidak ditambahkan timer Dashboard kedua. [Handoff runtime 5 Desember 2026](../../../../docs/chat-archive/2026-12-05-runtime-inventory-handoff.md).
+**Source pendukung:** [admin-dashboard-overview.blade.php · 129-159](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/resources/views/filament/widgets/admin-dashboard-overview.blade.php#L129-L159) · [AdminDashboardOverview.php · 350-374](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Filament/Widgets/AdminDashboardOverview.php#L350-L374).
 
-### 4.2 Menyalurkan data PHP ke Blade
+### 2.3 Course Status
+
+![Completed, In Progress dan Not Started.](../../images/03-admin/01-dashboard/04-course-status.png)
+
+*Bukti: `04-course-status.png` — Completed, In Progress dan Not Started.*
+
+courseProgress mengambil course Web Server Breach dan group sesi berdasarkan user_id. Satu mahasiswa dihitung satu kali. Completed jika ada attempt Completed, In Progress jika ada sesi tetapi belum selesai, sisanya Not Started. Ini progres course, bukan status power.
+
+**Cuplikan source** — [AdminDashboardOverview.php · 124–141](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Filament/Widgets/AdminDashboardOverview.php#L124-L141)
 
 ```php
-// getViewData() mengembalikan array asosiatif.
-// Key menjadi nama variabel yang dapat dibaca Blade.
-return [
-    'runningContainers' => $runningContainers,
-    'containerPercentage' => $containerPercentage,
-    'totalUsers' => $totalUsers,
-    'systemHealth' => $systemHealth,
-    'labActivity' => $labActivity,
-    'courseProgress' => $this->courseProgress(),
-    'labActivityTrend' => $this->labActivityTrend(),
-    'userGrowthTrend' => $this->userGrowthTrend(),
-    // Kode asli juga mengirim recentActivity dari ActivityLog.
-];
+$completed = 0;
+$inProgress = 0;
+
+foreach ($studentIds as $studentId) {
+    $sessions = $sessionsByStudent->get($studentId, collect());
+
+    if ($sessions->contains(
+        fn (LabSession $session): bool => $session->status === LabSessionStatus::Completed
+    )) {
+        $completed++;
+
+        continue;
+    }
+
+    if ($sessions->isNotEmpty()) {
+        $inProgress++;
+    }
+}
 ```
 
-<sub>Kode asli:</sub> [AdminDashboardOverview.php — return view data](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Widgets/AdminDashboardOverview.php).
+**Source pendukung:** [AdminDashboardOverview.php · 99-149](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Filament/Widgets/AdminDashboardOverview.php#L99-L149) · [admin-dashboard-overview.blade.php · 171-190](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/resources/views/filament/widgets/admin-dashboard-overview.blade.php#L171-L190).
 
-Contohnya, key `'totalUsers'` membuat variabel `$totalUsers` tersedia pada file Blade widget. Blade tidak perlu melakukan query MySQL sendiri untuk menampilkan jumlah pengguna.
+### 2.4 Recent Activity
 
-## 5. Tampilan Dashboard: KPI, Grafik Aktivitas dan Course Status
+![Lima aktivitas terbaru.](../../images/03-admin/01-dashboard/05-recent-activity.png)
 
-**Bukti tampilan — dashboard overview**
+*Bukti: `05-recent-activity.png` — Lima aktivitas terbaru.*
 
-![Gambar 1 — Dashboard Admin keseluruhan](../../images/03-admin/01-dashboard/01-dashboard-overview.png)
+Query with actor dan latest created_at limit 5. Poll 10 detik berada pada kartu Recent Activity; collector Incus terpisah berinterval 10 detik setelah selesai dengan stale 45 detik. Tidak ada klaim hard real-time atau uji visual KPI yang belum dibuktikan.
 
-<sub>File: `01-dashboard-overview.png` · gambaran umum halaman; gambar ditampilkan jika sudah diunggah.</sub>
-
-
-### 5.1 Kartu Running Containers
-
-**Bukti tampilan — kpi cards**
-
-![Gambar 2 — Kartu KPI](../../images/03-admin/01-dashboard/02-kpi-cards.png)
-
-<sub>File: `02-kpi-cards.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
-
-
-```blade
-{{-- Kartu KPI menggunakan class layout dari stylesheet aplikasi. --}}
-<section class="card min-w-0 border border-base-content/10 border-b-4 shadow-sm">
-    <div class="card-body gap-3 p-5">
-        <p>Running Containers</p>
-
-        {{-- Ternary: tampilkan "—" jika monitoring belum tersedia;
-             selain itu format nilai bilangan dari PHP. --}}
-        <p class="mt-2 text-3xl font-semibold">
-            {{ $runningContainers === null
-                ? '—'
-                : number_format($runningContainers) }}
-        </p>
-
-        {{-- @if menentukan apakah persentase dapat ditampilkan. --}}
-        @if ($containerPercentage !== null)
-            <span>{{ number_format($containerPercentage, 1) }}%</span>
-        @else
-            <span>Inventory unavailable</span>
-        @endif
-    </div>
-</section>
-```
-
-<sub>Kode asli:</sub> [admin-dashboard-overview.blade.php — KPI Running Containers](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/widgets/admin-dashboard-overview.blade.php).
-
-Cuplikan di atas disederhanakan dari markup lengkap agar logika mudah dipahami. **`{{ ... }}` melakukan output ter-escape**, sedangkan `@if` merupakan percabangan kondisional pada Blade. Nilai berasal dari widget PHP, bukan dari perhitungan browser.
-
-- **Penyusunan Widget Statistik, Aktivitas dan Kebutuhan Tindakan** — `getWidgets()` merakit kartu dan widget dari kelas Filament; kartu statistik bukan angka hardcoded di Markdown. Buka sumber setiap widget untuk query asli dan format nilai. <sub>[Source lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Dashboard.php)</sub>
-
-### 5.2 Kartu Total Users dan tren pertumbuhan
-
-Kartu **Total Users** menampilkan `number_format($totalUsers)`. Di bagian bawah, Blade membaca `$userGrowthTrend['direction']` dan `$userGrowthTrend['value']` untuk menampilkan tren naik, turun, datar, atau keterangan tidak ada baseline sebelumnya. Tren dihitung dari selisih jumlah akun baru dalam periode berjalan dibanding periode sebelumnya.
-
-- **Kontrol Aksi Dashboard** — `getHeaderActions()` mendefinisikan kontrol bagian atas, bila aktif; cek callback dan kebijakan akses sebelum menyatakan aksi berhasil. <sub>[Source lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Dashboard.php)</sub>
-
-### 5.3 Grafik Lab Activity dan filter periode
-
-**Bukti tampilan — lab activity**
-
-![Gambar 3 — Grafik aktivitas lab](../../images/03-admin/01-dashboard/03-lab-activity.png)
-
-<sub>File: `03-lab-activity.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
-
-
-```blade
-{{-- wire:model.live menyinkronkan pilihan periode ke properti
-     public int $activityDays = 30 pada widget Livewire. --}}
-<select wire:model.live="activityDays"
-        class="select select-sm w-36"
-        aria-label="Lab activity period">
-    <option value="7">Last 7 Days</option>
-    <option value="30">Last 30 Days</option>
-    <option value="90">Last 90 Days</option>
-</select>
-
-{{-- @js mengubah array PHP menjadi data JavaScript secara aman.
-     x-init memanggil fungsi pembuat grafik dari frontend aplikasi. --}}
-<div
-    wire:key="lab-activity-chart-{{ $activityDays }}"
-    x-data
-    x-init="
-        const instance = window.createImnehnetLabChart(
-            $refs.chart,
-            @js($labActivity['labels']),
-            @js($labActivity['values'])
-        );
-        $cleanup(() => instance?.destroy());
-    "
->
-    <div wire:ignore x-ref="chart"
-         class="min-h-[260px] w-full"></div>
-</div>
-```
-
-<sub>Kode asli:</sub> [admin-dashboard-overview.blade.php — Lab Activity chart/filter](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/widgets/admin-dashboard-overview.blade.php); [AdminDashboardOverview.php — labActivity()](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Widgets/AdminDashboardOverview.php).
-
-**Mengapa ada pilihan Last 7/30/90 Days?** Agar administrator dapat membandingkan aktivitas sesi lab dalam beberapa periode tanpa membuka halaman laporan yang lain. Nilai `activityDays` diperiksa lagi pada backend; hanya `7`, `30`, atau `90` yang diterima. Fungsi `labActivity()` menyusun label tanggal beserta jumlah sesi yang dimulai, lalu JavaScript menggambarkannya.
-
-**Arti direktif:** `wire:model.live` mengirim pembaruan property Livewire, `wire:key` membantu mengidentifikasi ulang elemen ketika periode berubah, `x-init` menjalankan inisialisasi JavaScript dari Alpine, `x-ref` menandai node grafik, dan `wire:ignore` menghindari Livewire menimpa DOM yang dikelola pustaka grafik.
-
-- **Susunan Widget Header Dashboard** — `getHeaderWidgets()` dan `getFooterWidgets()` menentukan penempatan widget; data dapat memiliki waktu pembaruan yang berbeda. <sub>[Source lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Dashboard.php)</sub>
-
-### 5.4 Course Status
-
-**Bukti tampilan — course status**
-
-![Gambar 4 — Course Status](../../images/03-admin/01-dashboard/04-course-status.png)
-
-<sub>File: `04-course-status.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
-
-
-Kartu **Course Status** mengambil array dari method `courseProgress()`, dengan empat nilai: `completed`, `inProgress`, `notStarted`, dan `total`. Grafik menggunakan `window.createImnehnetCourseChart()`. Method menghitung status **berdasarkan mahasiswa**, bukan jumlah semua percobaan lab: pengguna dianggap completed jika minimal satu sesinya selesai, in progress jika memiliki sesi tanpa completed, dan not started jika belum memiliki sesi terkait course.
-
-- **Susunan Widget Footer Dashboard** — **[Buka implementasi method dan kode lengkap di GitHub](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Dashboard.php#L69)**. Baca lanjutan body method untuk nilai return, dependency dan pengendalian error. <sub>[Source lengkap](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Pages/Dashboard.php)</sub>
-
-### 5.4.1 Pengambilan Status Course dan Progres Mahasiswa
+**Cuplikan source** — [AdminDashboardOverview.php · 67–71](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Filament/Widgets/AdminDashboardOverview.php#L67-L71)
 
 ```php
-// Penjelasan: menghitung progres per student, bukan sekadar total sesi.
-    private function courseProgress(): array
-    {
-        $course = Course::webServerBreach();
-
-        $studentIds = User::query()
-            ->where('role', 'student')
-            ->pluck('id');
-
-        $total = $studentIds->count();
-
-        if ($course === null || $total === 0) {
-            return [
-                'completed' => 0,
-                'inProgress' => 0,
-                'notStarted' => $total,
-                'total' => $total,
-            ];
-        }
-```
-
-<sub>Kode asli:</sub> [AdminDashboardOverview.php — courseProgress() baris 99–116](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Widgets/AdminDashboardOverview.php#L99-L116).
-
-**Logika:** method `courseProgress()` mengambil course, lalu daftar `user_id` yang berperan sebagai Student. Untuk setiap akun yang mempunyai sesi, status dibedakan menjadi `completed`, `inProgress`, dan `notStarted` berdasarkan riwayat `LabSession`. Variabel `$total` adalah jumlah mahasiswa yang diperiksa; `$sessionsByStudent` berisi sesi yang dikelompokkan berdasarkan pemilik.
-
-### 5.4.2 Kartu dan Visualisasi Course Status
-
-```blade
-{{-- Penjelasan: data PHP dikirim ke pembuat grafik Course Status di JavaScript. --}}
-                                        $courseProgress['completed'],
-                                        $courseProgress['inProgress'],
-                                        $courseProgress['notStarted'],
-                                    ]),
-                                    {{ $courseProgress['total'] }}
-                                );
-
-                                $cleanup(() => instance?.destroy());
-                            "
-                            class="min-w-0"
-                        >
-                            <div
-                                x-ref="chart"
-```
-
-<sub>Kode asli:</sub> [admin-dashboard-overview.blade.php — Course Chart baris 184–196](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/widgets/admin-dashboard-overview.blade.php#L184-L196).
-
-**Logika:** `@js(...)` mengirim array kategori untuk grafik, sementara `$courseProgress['total']` menjadi total pembanding. `wire:ignore` menjaga agar elemen grafik tidak rusak saat Livewire memperbarui komponen.
-
-### 5.5 Recent Activity
-
-**Bukti tampilan — recent activity**
-
-![Gambar 5 — Recent Activity](../../images/03-admin/01-dashboard/05-recent-activity.png)
-
-<sub>File: `05-recent-activity.png` · komponen UI yang dibahas; gambar ditampilkan jika sudah diunggah.</sub>
-
-
-```php
-// Bagian query pada getViewData().
 'recentActivity' => ActivityLog::query()
-    ->with('actor')        // Eager loading user pelaku aktivitas.
-    ->latest('created_at') // Urutkan catatan paling baru.
-    ->limit(5)             // Ambil lima aktivitas terbaru.
+    ->with('actor')
+    ->latest('created_at')
+    ->limit(5)
     ->get(),
 ```
 
-<sub>Kode asli:</sub> [AdminDashboardOverview.php — recentActivity query](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/app/Filament/Widgets/AdminDashboardOverview.php).
+**Cuplikan source** — [admin-dashboard-overview.blade.php · 243](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/resources/views/filament/widgets/admin-dashboard-overview.blade.php#L243)
 
 ```blade
-{{-- Source menampilkan data pada tabel lengkap Time, Event,
-     Details, User, dan Type. --}}
-<div wire:poll.10s class="card">
-    {{-- wire:poll.10s memicu refresh komponen Livewire berkala. --}}
-    <table class="table">
-        <tbody>
-            @forelse ($recentActivity as $activity)
-                <tr>
-                    <td>
-                        {{ $activity->created_at?->diffForHumans() ?? '—' }}
-                    </td>
-                    <td>{{ $activity->description ?: 'Activity recorded' }}</td>
-                    <td>{{ $activity->actor?->name ?? 'System' }}</td>
-                </tr>
-            @empty
-                <tr><td>No recent activity recorded.</td></tr>
-            @endforelse
-        </tbody>
-    </table>
-</div>
+<div wire:poll.10s class="card border border-base-content/10 shadow-sm">
 ```
 
-<sub>Kode asli:</sub> [admin-dashboard-overview.blade.php — Recent Activity](https://github.com/Alief1150/imnehnet-iac/blob/main/webportal/resources/views/filament/widgets/admin-dashboard-overview.blade.php). Cuplikan dokumentasi diringkas.
+**Source pendukung:** [IncusInventoryMonitoringService.php · 53-70](https://github.com/Alief1150/imnehnet-iac/blob/e6f327d9926a576282cdadd3ac0b51d0cdd7b011/webportal/app/Services/IncusInventoryMonitoringService.php#L53-L70).
 
-`@forelse` merupakan perulangan dengan kondisi ketika daftar kosong. `$activity->actor?->name` mengambil nama pelaku dari relasi model, sedangkan `diffForHumans()` mengubah tanggal menjadi relatif (misalnya *3 minutes ago*). Contoh ini disingkat; tabel asli juga membedakan jenis event menggunakan badge dan label yang berasal dari action.
+## Verifikasi dan batasan
 
-## 6. System Health — Klasifikasi Status Layanan
+| Bukti | Hasil |
+|---|---|
+| Audit source | Pemetaan UI, handler dan source pada snapshot di atas. |
+| Bukti operator | 23 November: route dan lima kategori System Health PASS audit read-only. 5 Desember: inventory 6 Running/29 Stopped dari 35 instance, 34/34 record runtime cocok, bukan nilai permanen atau bukti visual KPI. |
+| Regression yang perlu dibuktikan | KPI fresh/stale/partial, periode 7/30/90, course tanpa hitung ganda, recent activity, perubahan visual tanpa reload. |
 
-Cuplikan berikut dibaca dari source pada branch `main`; baris pertama adalah komentar penjelasan yang hanya ditambahkan dalam dokumentasi.
-
-```php
-// CATATAN DOKUMENTASI (bukan kode produksi): Prioritas penilaian health: Offline bila layanan core offline; Critical bila masalah core >= 2; Healthy jika semua cek sehat; Unknown jika seluruh pemeriksaan unknown; selain itu Degraded.
-            if ($coreOffline) {
-                return $result(
-                    'Offline',
-                    'Core platform services unavailable',
-                    '#ef4444'
-                );
-            }
-
-            if ($coreProblems >= 2) {
-                return $result(
-                    'Critical',
-                    'Major infrastructure disruption',
-                    '#f97316'
-                );
-            }
-
-            if ($unhealthy === 0 && $unknown === 0) {
-                return $result(
-                    'Healthy',
-                    'All monitored services operational',
-                    '#22c55e'
-                );
-            }
-
-            // Unknown checks must never produce Healthy.
-            if ($unhealthy === 0 && $unknown === count($summary)) {
-                return $result(
-                    'Unknown',
-                    'Health could not be verified',
-                    '#94a3b8'
-                );
-            }
-
-            return $result(
-                'Degraded',
-                $unknown > 0
-                    ? 'Some services unavailable or unverified'
-                    : 'Some services are experiencing issues',
-                '#eab308'
-            );
-        } catch (Throwable) {
-            return $result(
-                'Unknown',
-                'Health checks are unavailable',
-                '#94a3b8'
-            );
-        }
-    }
-
-```
-
-**[Buka kode asli — app/Filament/Widgets/AdminDashboardOverview.php (L265–L313)](https://github.com/Alief1150/imnehnet-iac/blob/b3370b58f5cda76e6b982cc788a1cf42ef75ecdf/webportal/app/Filament/Widgets/AdminDashboardOverview.php#L265-L313)**
-
-**Penjelasan teknis:** `InfrastructureStatusService::summary()` menyediakan status pemeriksaan infrastruktur. Logika PHP menetapkan **Offline** saat layanan inti offline, **Critical** untuk setidaknya dua masalah inti, **Healthy** jika tidak ada unhealthy/unknown, **Unknown** saat hasil tidak memadai, dan **Degraded** untuk kondisi penurunan yang tersisa. Ini **lima label status**, bukan empat; jangan mempertahankan narasi skor persentase sebagai indikator utama.
-
-## 8. Verifikasi dan Pengujian
-
-### Tujuan dan Lingkungan Pengujian
-
-Memastikan implementasi modul dapat ditelusuri dari route Laravel/Filament ke class PHP, tampilan Blade, serta metode/aksi backend yang digunakan. Pengujian berlangsung di **IAAS-MGMT** pada **23 November 2026** menggunakan aplikasi `/home/iaas/projects/webportal-iaas`. Metode berupa skrip **read-only** yang melakukan bootstrap Laravel, inspeksi method/source, dan membaca database bila relevan.
-
-### Tabel Hasil Pengujian
-
-| ID | Skenario pemeriksaan | Kriteria keberhasilan | Hasil aktual dari terminal | Status |
-|---|---|---|---|---|
-| AD-DB-01 | Akses route Admin | GET `/admin` terdaftar dan class Dashboard tersedia | `filament.admin.pages.dashboard` dan class ditemukan | PASS |
-| AD-DB-02 | Pengelolaan widget | Method getWidgets dan widget Overview tersedia | `getWidgets()`, `getHeaderWidgets()`, `getFooterWidgets()` ditemukan | PASS |
-| AD-DB-03 | Indikator System Health | Lima kategori health tercakup dalam logika PHP | `Healthy`, `Degraded`, `Critical`, `Offline`, `Unknown` semuanya ditemukan | PASS |
-| AD-DB-04 | Sumber widget | Source `AdminDashboardOverview.php` dapat dibaca | Pemeriksaan file source dan class berhasil | PASS |
-
-**Interpretasi hasil:** PASS menunjukkan keberhasilan pemeriksaan implementasi sebagaimana tercantum pada tabel. Pengujian penggunaan aplikasi oleh tim juga menjadi bagian evaluasi fitur.
-
-### Bukti dan Pembahasan
-
-**Rekap Admin Panel V2:** 10 modul **PASS**, 146 pemeriksaan **PASS**, 0 FAIL; angka 146 adalah akumulasi seluruh Admin, bukan jumlah khusus modul ini. Waktu output terminal **05:04:41** (waktu server). Bukti terstruktur: **[Transkrip ringkas pengujian IAAS-MGMT](../evidence/2026-11-23-iaas-mgmt-verification.md)**. File bukti mengutip keluaran hasil terminal yang diberikan operator, termasuk route, method, dan binding yang terdeteksi. Tautan source PHP/Blade terdapat pada bagian implementasi dan referensi dokumen ini.
-
-**Analisis:** seluruh baris yang diuji memenuhi kriteria berupa ketersediaan route, file/class, dan keterhubungan UI–handler sebagaimana cakupan script. Tidak ditemukan kegagalan di dalam pemeriksaan tersebut.
-
-### Evaluasi Penggunaan
-
-Selain pemeriksaan kode, webportal juga telah digunakan dan diuji melalui antarmuka oleh tim pengembang, sebagaimana disampaikan operator. Hasil audit otomatis tercantum pada tabel di atas; bukti penggunaan aplikasi dilengkapi melalui screenshot dan catatan pengujian fitur terkait.
-
-
-## 9. Hasil, Kendala, dan Evaluasi
-
-Berdasarkan inspeksi source, Admin Dashboard telah memiliki struktur KPI, grafik Lab Activity, ringkasan Course Status, dan Recent Activity. Logika pengolahan data berada pada PHP widget; Blade berperan untuk menampilkannya dengan gaya antarmuka IMNEHNET. Pemisahan ini mempermudah perubahan UI tanpa harus menduplikasi query dan perhitungan dalam template.
-
-Hal yang perlu dilanjutkan adalah pengumpulan screenshot aktual serta pengujian fungsi filter, grafik, dan pembaruan visual KPI. System Health tetap mempunyai lima kemungkinan hasil; patch runtime tidak mengubah klasifikasinya. Klaim *real-time* perlu dibatasi: Recent Activity menggunakan polling 10 detik, collector Incus berinterval 10 detik setelah selesai, dan health memakai cache/probe tersendiri.
-
-## Referensi
-
-- [Dashboard.php](../../../../webportal/app/Filament/Pages/Dashboard.php)
-- [AdminDashboardOverview.php](../../../../webportal/app/Filament/Widgets/AdminDashboardOverview.php)
-- [admin-dashboard-overview.blade.php](../../../../webportal/resources/views/filament/widgets/admin-dashboard-overview.blade.php)
-- [InfrastructureStatusService.php](../../../../webportal/app/Services/InfrastructureStatusService.php)
-
-## 10. Kesimpulan
-
-Halaman **Admin Dashboard** berfungsi sebagai titik ringkasan aktivitas dan kondisi Webportal IMNEHNET. Komponen utamanya adalah Filament Page, widget PHP, Blade, Eloquent, service monitoring, serta JavaScript grafik. Dokumentasi ini mencatat keterkaitan setiap komponen, variabel utama, cara kerja filter, dan logika pengambilan data, sekaligus menjaga perbedaan antara source yang telah masuk repository dan pembaruan terbaru yang sudah masuk commit `b3370b5`.
-
-**Dokumentasi berikutnya:** `03-admin/02-terminal.md`, setelah screenshot dan verifikasi Dashboard dilengkapi.
-
----
+[Laporan verifikasi IAAS-MGMT 23 November](../evidence/2026-11-23-iaas-mgmt-verification.md). Penggunaan web bersama dilaporkan operator; bukan bukti semua skenario telah diuji. Lihat [ringkasan audit dan status pengujian](../evidence/2026-12-07-portal-source-audit.md). Gunakan akun/lab uji; sensor secret dan data pribadi; jangan confirm tindakan destruktif untuk screenshot.
