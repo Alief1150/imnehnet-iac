@@ -1,11 +1,11 @@
 # 04.01 - Student Dashboard
 
-**Proyek:** IMNEHNET - Lab as a Service
-**PIC:** Septihadi Malik (Portal Developer)
-**Versi:** V4.3.2
-**Tanggal:** 8 Desember 2026
-**Source:** [72de1f3](https://github.com/Alief1150/imnehnet-iac/commit/72de1f391f070ee47c0e2535c44b5b1b8d32e927)
-**Rute:** `/student`
+- **Proyek:** IMNEHNET - Lab as a Service
+- **PIC:** Septihadi Malik (Portal Developer)
+- **Versi:** V4.3.2
+- **Tanggal:** 8 Desember 2026
+- **Source:** [72de1f3](https://github.com/Alief1150/imnehnet-iac/commit/72de1f391f070ee47c0e2535c44b5b1b8d32e927)
+- **Rute:** `/student`
 
 ## 1. Fungsi dan alur
 
@@ -247,13 +247,10 @@ Total Labs dan Active Lab dihitung dari sesi pengguna. CTF Progress menggunakan 
 
 Tautan Lihat Semua mengarahkan Student ke halaman History melalui route /student/history.
 
-**Cuplikan source: [student-dashboard.blade.php L12-L15](https://github.com/Alief1150/imnehnet-iac/blob/72de1f391f070ee47c0e2535c44b5b1b8d32e927/webportal/resources/views/filament/pages/student-dashboard.blade.php#L12-L15)**
+**Cuplikan source: [student-dashboard.blade.php L140](https://github.com/Alief1150/imnehnet-iac/blob/084a477b2964085c0182e5a1659d07561bceeb8f/webportal/resources/views/filament/pages/student-dashboard.blade.php#L140)**
 
 ```blade
-        ['History', url('/student/history'), 'history'],
-        ['Documentation', url('/student/documentation'), 'book-open'],
-        ['Profile', url('/student/profile'), 'user-round'],
-    ];
+            <section class="im-v4-history" id="im-v4-history"><div class="im-v4-section-head"><div><h2>History</h2><p class="im-v4-history-sub">Tiga sesi lab terbaru</p></div><a href="{{ url('/student/history') }}" class="im-v4-see-all">Lihat Semua {!! $svg('arrow-right') !!}</a></div>
 ```
 
 ### 2.4 Detail riwayat sesi
@@ -295,7 +292,7 @@ Riwayat menampilkan course, status, waktu mulai dan durasi. Durasi historis yang
 
 ### 2.5 Usage Statistics
 
-![Seluruh kelompok chart tujuh hari.](../../images/04-student/01-dashboard/05-usage-statistics.png)
+![Usage Statistics dengan tiga grafik dan filter periode.](../../images/04-student/01-dashboard/05-usage-statistics.png)
 
 **Fungsi dan mekanisme implementasi**
 
@@ -397,7 +394,7 @@ Statistik terdiri atas grafik aktivitas lab, objective progress dan penggunaan t
 
 ### 2.6 Lab Session Activity
 
-![Lab Session Activity (Daily).](../../images/04-student/01-dashboard/06-lab-session-activity.png)
+![Lab Session Activity dengan pilihan Week, Month, Year.](../../images/04-student/01-dashboard/06-lab-session-activity.png)
 
 **Fungsi dan mekanisme implementasi**
 
@@ -485,7 +482,7 @@ Progress objective dihitung berdasarkan objective Completed pada attempt terbaru
 
 ### 2.8 Pentest Terminal Usage
 
-![Grafik jam penggunaan terminal per hari.](../../images/04-student/01-dashboard/08-pentest-terminal-usage.png)
+![Pentest Terminal Usage dengan pilihan periode.](../../images/04-student/01-dashboard/08-pentest-terminal-usage.png)
 
 **Fungsi dan mekanisme implementasi**
 
@@ -752,6 +749,6 @@ Student Stop/Resume juga menyimpan status LabSession melalui model Eloquent.
 | Student Stop | Durasi dibekukan |
 | Student Resume | Melanjutkan durasi aktif sebelumnya |
 
-Sesi dengan completed_at tetap memiliki durasi akhir yang dibekukan oleh model timer.
+Untuk sesi yang memiliki `completed_at`, durasi akhir tetap dibekukan oleh model timer meskipun status lifecycle berubah menjadi READY atau STOPPED. Resume menambah durasi hanya untuk sesi yang belum selesai. Tampilan Dashboard diperbarui melalui polling 10 detik ketika kartu terlihat.
 
 **Validasi:** source production dan PHP syntax diperiksa. Pengujian browser khusus Admin Stop/Start belum tercatat pada checkpoint ini.
