@@ -2,9 +2,9 @@
 
 - **Proyek:** IMNEHNET - Lab as a Service
 - **PIC:** Septihadi Malik (Portal Developer)
-- **Versi:** V4.3.2
+- **Versi:** V4.3.3
 - **Tanggal:** 8 Desember 2026
-- **Source:** [72de1f3](https://github.com/Alief1150/imnehnet-iac/commit/72de1f391f070ee47c0e2535c44b5b1b8d32e927)
+- **Source:** [bfecf26](https://github.com/Alief1150/imnehnet-iac/commit/bfecf260530a4a83c0f3caa082fd57cdeb55124d)
 - **Rute:** `/student`
 
 ## 1. Fungsi dan alur
@@ -23,7 +23,7 @@ Dashboard menampilkan statistik personal, progress CTF, durasi aktif, grafik pen
 
 Dashboard mengambil statistik praktikum berdasarkan akun Student yang sedang login.
 
-**Cuplikan source: [StudentDashboard.php L52-L81](https://github.com/Alief1150/imnehnet-iac/blob/72de1f391f070ee47c0e2535c44b5b1b8d32e927/webportal/app/Filament/Pages/StudentDashboard.php#L52-L81)**
+**Cuplikan source: [StudentDashboard.php L52-L81](https://github.com/Alief1150/imnehnet-iac/blob/bfecf260530a4a83c0f3caa082fd57cdeb55124d/webportal/app/Filament/Pages/StudentDashboard.php#L52-L81)**
 
 ```php
     public function dashboardData(): array
@@ -81,9 +81,9 @@ Dashboard mengambil statistik praktikum berdasarkan akun Student yang sedang log
 
 **Fungsi dan mekanisme implementasi**
 
-Total Labs dan Active Lab dihitung dari sesi pengguna. CTF Progress menggunakan attempt terbaru. Total Lab Time menggunakan durasi aktif sesi terbaru, bukan akumulasi seluruh attempt. Timer berhenti saat Stopped dan dilanjutkan saat Resume. Tampilan diperbarui melalui polling setiap 10 detik.
+Total Labs dan Active Lab dihitung dari sesi pengguna. CTF Progress menggunakan attempt terbaru. Total Lab Time menggunakan durasi aktif sesi terbaru, bukan akumulasi seluruh attempt. Timer berhenti saat Stopped dan dilanjutkan saat Resume. V4.3.3 memisahkan durasi sebelum penyelesaian CTF dari penggunaan lab setelah CTF; keduanya dijumlahkan pada Dashboard, sedangkan durasi hasil CTF tetap dibekukan. Tampilan diperbarui melalui polling setiap 10 detik.
 
-**Cuplikan source: [StudentDashboard.php L97-L131](https://github.com/Alief1150/imnehnet-iac/blob/72de1f391f070ee47c0e2535c44b5b1b8d32e927/webportal/app/Filament/Pages/StudentDashboard.php#L97-L131)**
+**Cuplikan source: [StudentDashboard.php L97-L139](https://github.com/Alief1150/imnehnet-iac/blob/bfecf260530a4a83c0f3caa082fd57cdeb55124d/webportal/app/Filament/Pages/StudentDashboard.php#L97-L139)**
 
 ```php
         // IMNEHNET_PERSISTENT_LAB_TIMER_V432
@@ -98,19 +98,23 @@ Total Labs dan Active Lab dihitung dari sesi pengguna. CTF Progress menggunakan 
             ['READY', 'RUNNING', 'STOPPED', 'COMPLETED'],
             true
         )) {
-            $labTimeSeconds = $current->activeDurationSeconds($nowTs);
+            $labTimeSeconds = $current->dashboardActiveDurationSeconds($nowTs);
 
             $labTimeLabel = match (true) {
                 $labTimeSeconds === null
                     => 'Session duration unavailable',
+                $currentStatus === 'STOPPED'
+                    => 'Session paused',
+                $current->post_completion_started_at !== null
+                    => 'Active lab time after CTF',
+                (int) $current->post_completion_active_seconds > 0
+                    => 'Recorded lab usage after CTF',
                 (bool) $current->active_duration_partial
                     => 'Partial time since timer upgrade',
                 $current->active_duration_seconds === null
                     => 'Legacy recorded elapsed time',
                 $current->completed_at !== null
                     => 'CTF duration recorded',
-                $currentStatus === 'STOPPED'
-                    => 'Session paused',
                 default
                     => 'Current active lab time',
             };
@@ -121,9 +125,13 @@ Total Labs dan Active Lab dihitung dari sesi pengguna. CTF Progress menggunakan 
         )) {
             $labTimeLabel = 'Preparing lab session';
         }
+
+        // Calendar buckets use WIB without changing database timezone.
+        $definitions = [
+            'week' => [
 ```
 
-**Cuplikan source: [LabSession.php L220-L277](https://github.com/Alief1150/imnehnet-iac/blob/72de1f391f070ee47c0e2535c44b5b1b8d32e927/webportal/app/Models/LabSession.php#L220-L277)**
+**Cuplikan source: [LabSession.php L223-L280](https://github.com/Alief1150/imnehnet-iac/blob/bfecf260530a4a83c0f3caa082fd57cdeb55124d/webportal/app/Models/LabSession.php#L223-L280)**
 
 ```php
     public function syncActiveTimer(
@@ -186,7 +194,7 @@ Total Labs dan Active Lab dihitung dari sesi pengguna. CTF Progress menggunakan 
 
 ```
 
-**Cuplikan source: [LabSession.php L278-L313](https://github.com/Alief1150/imnehnet-iac/blob/72de1f391f070ee47c0e2535c44b5b1b8d32e927/webportal/app/Models/LabSession.php#L278-L313)**
+**Cuplikan source: [LabSession.php L281-L316](https://github.com/Alief1150/imnehnet-iac/blob/bfecf260530a4a83c0f3caa082fd57cdeb55124d/webportal/app/Models/LabSession.php#L281-L316)**
 
 ```php
     public function activeDurationSeconds(
@@ -276,7 +284,7 @@ Riwayat menampilkan course, status, waktu mulai dan durasi. Durasi historis yang
                         @php $status = $session->status?->value ?? (string) $session->status; $seconds = $session->durationSeconds(); @endphp
 ```
 
-**Cuplikan source: [LabSession.php L314-L322](https://github.com/Alief1150/imnehnet-iac/blob/72de1f391f070ee47c0e2535c44b5b1b8d32e927/webportal/app/Models/LabSession.php#L314-L322)**
+**Cuplikan source: [LabSession.php L393-L401](https://github.com/Alief1150/imnehnet-iac/blob/bfecf260530a4a83c0f3caa082fd57cdeb55124d/webportal/app/Models/LabSession.php#L393-L401)**
 
 ```php
     public function durationSeconds(): ?int
@@ -298,7 +306,7 @@ Riwayat menampilkan course, status, waktu mulai dan durasi. Durasi historis yang
 
 Statistik terdiri atas grafik aktivitas lab, objective progress dan penggunaan terminal. Perhitungan periode menggunakan zona waktu Asia/Jakarta.
 
-**Cuplikan source: [StudentDashboard.php L133-L189](https://github.com/Alief1150/imnehnet-iac/blob/72de1f391f070ee47c0e2535c44b5b1b8d32e927/webportal/app/Filament/Pages/StudentDashboard.php#L133-L189)**
+**Cuplikan source: [StudentDashboard.php L137-L193](https://github.com/Alief1150/imnehnet-iac/blob/bfecf260530a4a83c0f3caa082fd57cdeb55124d/webportal/app/Filament/Pages/StudentDashboard.php#L137-L193)**
 
 ```php
         // Calendar buckets use WIB without changing database timezone.
@@ -400,7 +408,7 @@ Statistik terdiri atas grafik aktivitas lab, objective progress dan penggunaan t
 
 Week menampilkan tujuh hari terakhir, Month menampilkan tanggal pada bulan berjalan, dan Year menggunakan periode bulanan sejak Januari. Aktivitas dihitung sebagai jumlah sesi berdasarkan started_at.
 
-**Cuplikan source: [StudentDashboard.php L192-L216](https://github.com/Alief1150/imnehnet-iac/blob/72de1f391f070ee47c0e2535c44b5b1b8d32e927/webportal/app/Filament/Pages/StudentDashboard.php#L192-L216)**
+**Cuplikan source: [StudentDashboard.php L196-L220](https://github.com/Alief1150/imnehnet-iac/blob/bfecf260530a4a83c0f3caa082fd57cdeb55124d/webportal/app/Filament/Pages/StudentDashboard.php#L196-L220)**
 
 ```php
         // Count starts as discrete sessions, not fractional values.
@@ -450,7 +458,7 @@ Week menampilkan tujuh hari terakhir, Month menampilkan tanggal pada bulan berja
 
 Progress objective dihitung berdasarkan objective Completed pada attempt terbaru dibandingkan total objective course.
 
-**Cuplikan source: [StudentDashboard.php L80-L98](https://github.com/Alief1150/imnehnet-iac/blob/72de1f391f070ee47c0e2535c44b5b1b8d32e927/webportal/app/Filament/Pages/StudentDashboard.php#L80-L98)**
+**Cuplikan source: [StudentDashboard.php L80-L98](https://github.com/Alief1150/imnehnet-iac/blob/bfecf260530a4a83c0f3caa082fd57cdeb55124d/webportal/app/Filament/Pages/StudentDashboard.php#L80-L98)**
 
 ```php
         $latestAttempt = $course
@@ -488,7 +496,7 @@ Progress objective dihitung berdasarkan objective Completed pada attempt terbaru
 
 Penggunaan terminal dihitung berdasarkan interval TerminalSession Guided CTF milik pengguna. Interval yang bertumpang tindih digabung untuk menghindari double counting. Nilai mentah berupa detik.
 
-**Cuplikan source: [StudentDashboard.php L214-L279](https://github.com/Alief1150/imnehnet-iac/blob/72de1f391f070ee47c0e2535c44b5b1b8d32e927/webportal/app/Filament/Pages/StudentDashboard.php#L214-L279)**
+**Cuplikan source: [StudentDashboard.php L218-L283](https://github.com/Alief1150/imnehnet-iac/blob/bfecf260530a4a83c0f3caa082fd57cdeb55124d/webportal/app/Filament/Pages/StudentDashboard.php#L218-L283)**
 
 ```php
         // Historical Guided CTF terminal grants.
@@ -559,7 +567,7 @@ Penggunaan terminal dihitung berdasarkan interval TerminalSession Guided CTF mil
                 $merged[$last][1] = max(
 ```
 
-**Cuplikan source: [StudentDashboard.php L267-L304](https://github.com/Alief1150/imnehnet-iac/blob/72de1f391f070ee47c0e2535c44b5b1b8d32e927/webportal/app/Filament/Pages/StudentDashboard.php#L267-L304)**
+**Cuplikan source: [StudentDashboard.php L271-L308](https://github.com/Alief1150/imnehnet-iac/blob/bfecf260530a4a83c0f3caa082fd57cdeb55124d/webportal/app/Filament/Pages/StudentDashboard.php#L271-L308)**
 
 ```php
         // Merge overlapping grants to avoid double-counting time.
@@ -745,10 +753,163 @@ Student Stop/Resume juga menyimpan status LabSession melalui model Eloquent.
 | Operasi | Perilaku timer |
 |---|---|
 | Admin Stop | Durasi dibekukan setelah operasi berhasil |
-| Admin Start | Melanjutkan durasi aktif sebelumnya |
+| Admin Start | Melanjutkan durasi aktif sebelumnya, termasuk setelah CTF selesai |
 | Student Stop | Durasi dibekukan |
-| Student Resume | Melanjutkan durasi aktif sebelumnya |
+| Student Resume | Melanjutkan durasi aktif sebelumnya, termasuk setelah CTF selesai |
 
-Untuk sesi yang memiliki `completed_at`, durasi akhir tetap dibekukan oleh model timer meskipun status lifecycle berubah menjadi READY atau STOPPED. Resume menambah durasi hanya untuk sesi yang belum selesai. Tampilan Dashboard diperbarui melalui polling 10 detik ketika kartu terlihat.
+Untuk sesi dengan `completed_at`, durasi hasil CTF tetap dibekukan. V4.3.3 menambahkan pencatatan terpisah setelah Admin atau Student menyalakan kembali lab. Tampilan Dashboard diperbarui melalui polling 10 detik ketika kartu terlihat.
 
-**Validasi:** source production dan PHP syntax diperiksa. Pengujian browser khusus Admin Stop/Start belum tercatat pada checkpoint ini.
+**Validasi V4.3.3:** operator mengonfirmasi browser Admin Stop/Start PASS. Worker baru PID 3492394; migration berhasil dan regresi tambahan 10/10 PASS.
+
+## Pembaruan V4.3.3 - penggunaan lab setelah CTF
+
+Setelah CTF selesai, durasi hasil CTF tidak berubah. Jika lab dinyalakan kembali, `post_completion_started_at` mencatat awal interval baru; Stop mengakumulasikan interval ke `post_completion_active_seconds`. Dashboard menjumlahkan durasi dasar dan interval pasca-CTF menggunakan `dashboardActiveDurationSeconds()`. Attempt baru menginisialisasi kedua pencatatan; penghapusan sesi tidak menghapus histori durasi. Sesi lama yang sudah berjalan pada saat migration hanya memperoleh pencatatan pasca-CTF sejak upgrade, berdasarkan status runtime tersimpan kedua container.
+
+| Kondisi | Label Dashboard |
+|---|---|
+| Sesi aktif biasa (non-legacy) | Current active lab time |
+| Stopped dengan durasi tersedia | Session paused |
+| CTF selesai tanpa penggunaan lanjutan (non-legacy) | CTF duration recorded |
+| Lab aktif setelah CTF | Active lab time after CTF |
+| Durasi lama tanpa pengukuran aktif lengkap | Legacy recorded elapsed time / Partial time since timer upgrade |
+
+**Cuplikan source: [LabSession.php L319-L362](https://github.com/Alief1150/imnehnet-iac/blob/bfecf260530a4a83c0f3caa082fd57cdeb55124d/webportal/app/Models/LabSession.php#L319-L362)**
+
+```php
+    public function syncPostCompletionTimer(
+        ?\Carbon\CarbonInterface $at = null
+    ): void {
+        $at ??= now();
+
+        $status = $this->status?->value;
+        $previous = $this->getRawOriginal('status');
+
+        if (
+            !$this->exists ||
+            ($previous === 'RESETTING' && $status === 'READY')
+        ) {
+            $this->post_completion_active_seconds = 0;
+            $this->post_completion_started_at = null;
+            return;
+        }
+
+        if (!$this->isDirty(['status', 'completed_at'])) {
+            return;
+        }
+
+        $running = $this->completed_at !== null
+            && in_array($status, ['READY', 'RUNNING'], true);
+
+        if (!$running && $this->post_completion_started_at) {
+            $this->post_completion_active_seconds =
+                (int) $this->post_completion_active_seconds
+                + max(
+                    0,
+                    $at->getTimestamp()
+                    - $this->post_completion_started_at->getTimestamp()
+                );
+
+            $this->post_completion_started_at = null;
+        }
+
+        if (
+            $running
+            && !$this->post_completion_started_at
+            && $this->isDirty('status')
+            && in_array($previous, ['STOPPED', 'COMPLETED'], true)
+        ) {
+            $this->post_completion_started_at = $at;
+        }
+```
+
+**Cuplikan source: [LabSession.php L365-L390](https://github.com/Alief1150/imnehnet-iac/blob/bfecf260530a4a83c0f3caa082fd57cdeb55124d/webportal/app/Models/LabSession.php#L365-L390)**
+
+```php
+    public function dashboardActiveDurationSeconds(
+        ?int $nowTimestamp = null
+    ): ?int {
+        $base = $this->activeDurationSeconds($nowTimestamp);
+        $extra = (int) $this->post_completion_active_seconds;
+
+        if (
+            $this->post_completion_started_at
+            && in_array(
+                $this->status?->value,
+                ['READY', 'RUNNING'],
+                true
+            )
+        ) {
+            $extra += max(
+                0,
+                ($nowTimestamp ?? now()->getTimestamp())
+                - $this->post_completion_started_at->getTimestamp()
+            );
+        }
+
+        if ($base === null && $extra === 0) {
+            return null;
+        }
+
+        return max(0, (int) $base) + $extra;
+```
+
+**Cuplikan source: [2026_12_08_190000_add_post_completion_lab_timer.php L9-L56](https://github.com/Alief1150/imnehnet-iac/blob/bfecf260530a4a83c0f3caa082fd57cdeb55124d/webportal/database/migrations/2026_12_08_190000_add_post_completion_lab_timer.php#L9-L56)**
+
+```php
+    public function up(): void
+    {
+        $db = (new LabSession())->getConnection();
+        $schema = $db->getSchemaBuilder();
+
+        $schema->table('lab_sessions', function (Blueprint $table) {
+            $table->unsignedBigInteger(
+                'post_completion_active_seconds'
+            )->default(0);
+
+            $table->timestamp(
+                'post_completion_started_at'
+            )->nullable();
+        });
+
+        // Start measuring completed sessions that are
+        // already powered on, from this upgrade onward.
+        $db->table('lab_sessions')
+            ->whereIn('status', ['READY', 'RUNNING'])
+            ->whereNotNull('completed_at')
+            ->whereExists(function ($q) {
+                $q->selectRaw('1')
+                    ->from('lab_environments as a')
+                    ->whereColumn(
+                        'a.id',
+                        'lab_sessions.attacker_environment_id'
+                    )
+                    ->whereRaw('LOWER(a.runtime_status) = ?', ['running']);
+            })
+            ->whereExists(function ($q) {
+                $q->selectRaw('1')
+                    ->from('lab_environments as v')
+                    ->whereColumn(
+                        'v.id',
+                        'lab_sessions.victim_environment_id'
+                    )
+                    ->whereRaw('LOWER(v.runtime_status) = ?', ['running']);
+            })
+            ->update([
+                'post_completion_started_at' =>
+                    now('UTC')->format('Y-m-d H:i:s'),
+            ]);
+    }
+
+    public function down(): void
+    {
+        throw new RuntimeException(
+            'Preserve post-completion timer history.'
+```
+
+### Bukti pengujian
+
+- PHP syntax tiga file dan migration V4.3.3: PASS (terminal operator).
+- Regresi model 10/10 PASS; durasi hasil CTF lama tidak berubah.
+- Queue worker 3473878 diganti 3492394; supervisor tetap 190697.
+- Browser Admin Stop/Start: PASS menurut operator; screenshot menunjukkan 53m 10s, Active lab time after CTF dan CTF 6/6.
+- Pengujian ini bukan verifikasi seluruh portal atau pengukuran ulang durasi historis.

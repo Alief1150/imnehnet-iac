@@ -1373,6 +1373,8 @@ Student Stop/Resume juga menyimpan status LabSession melalui model Eloquent.
 | Student Stop | Durasi dibekukan |
 | Student Resume | Melanjutkan durasi aktif sebelumnya |
 
-Sesi dengan completed_at tetap memiliki durasi akhir yang dibekukan oleh model timer.
+Sesi dengan completed_at tetap memiliki durasi hasil CTF yang dibekukan; sejak V4.3.3 Dashboard menghitung penggunaan lab setelah CTF secara terpisah.
 
-**Validasi:** source production dan PHP syntax diperiksa. Pengujian browser khusus Admin Stop/Start belum tercatat pada checkpoint ini.
+**Validasi V4.3.3:** operator mengonfirmasi browser Admin Stop/Start PASS; pencatatan pasca-CTF diuji 10/10.
+
+Pembaruan timer V4.3.3: [mekanisme, cuplikan source, dan bukti pengujian Dashboard](./01-dashboard.md#pembaruan-v433---penggunaan-lab-setelah-ctf). Source model: [bfecf26](https://github.com/Alief1150/imnehnet-iac/commit/bfecf260530a4a83c0f3caa082fd57cdeb55124d).

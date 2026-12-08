@@ -1,10 +1,19 @@
 # Current Verified Status
 
-Last update: 2026-12-08 (Student Dashboard V4.3.2)
+Last update: 2026-12-08 (Student Dashboard V4.3.3)
 
 This file records only facts that have been observed or explicitly confirmed. Planned architecture belongs in `architecture.md` or `networking.md`.
 
 
+
+## 2026-12-08 - Student Dashboard V4.3.3
+
+- Separate post-completion active timer deployed; original CTF duration preserved.
+- Migration and PHP syntax passed; 10/10 model regression passed (operator terminal evidence).
+- Worker replacement 3473878 -> 3492394 confirmed; supervisor unchanged.
+- Admin Stop/Start browser QA passed according to operator; screenshot shows 53m 10s, Active lab time after CTF, 6/6 objectives.
+- Source [bfecf26](https://github.com/Alief1150/imnehnet-iac/commit/bfecf260530a4a83c0f3caa082fd57cdeb55124d) reconstructed from exact successful patch against synchronized V4.3.2; byte parity with live server not independently rechecked.
+- Screenshot collection remains pending; no full portal regression claim.
 
 ## 2026-12-08 - Admin and Student timer integration
 
