@@ -103,6 +103,7 @@
 
 
 
+        {{-- Bagian ringkasan monitoring host fisik. --}}
         <section aria-label="Physical Host IMNEHNET"
 
                  class="card min-w-0 border border-base-content/10 shadow-sm">
@@ -385,6 +386,7 @@
 
 
 
+        {{-- Bagian metrik mesin virtual. --}}
         <section aria-label="Virtual Machines" class="space-y-2">
             <div class="flex flex-wrap items-center gap-2"><h3 class="text-base font-semibold">Virtual Machines</h3><span class="text-xs text-base-content/60">3 monitored VMs · Prometheus</span></div>
             <div class="grid grid-cols-1 gap-3 lg:grid-cols-3">
@@ -510,6 +512,7 @@
                 </div>
             </section>
 
+            {{-- Bagian indikator integritas dan kesegaran data monitoring. --}}
             <section class="card min-w-0 border border-base-content/10 shadow-sm" aria-label="Live Data Integrity">
                 <div class="card-body gap-3 p-4">
                     <div class="flex items-center justify-between gap-2">

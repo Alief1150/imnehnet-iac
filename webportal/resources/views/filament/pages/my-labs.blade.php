@@ -187,6 +187,7 @@
                             @if (in_array($session->status, [\App\Enums\LabSessionStatus::Ready, \App\Enums\LabSessionStatus::Running], true))<button type="button" class="im-v6-btn im-v6-btn-muted" wire:click="requestStop">Stop Lab</button>@endif
                             @if ($session->status === \App\Enums\LabSessionStatus::Stopped)<button type="button" class="im-v6-btn im-v6-btn-primary" wire:click="resumeLab" wire:loading.attr="disabled" wire:target="resumeLab">Resume Lab</button>@endif
                             @if (in_array($session->status, [\App\Enums\LabSessionStatus::Ready, \App\Enums\LabSessionStatus::Running, \App\Enums\LabSessionStatus::Completed], true))<button type="button" class="im-v6-btn im-v6-btn-muted" wire:click="requestReset">Reset Lab</button>@endif
+                            {{-- Tombol Delete membuka dialog konfirmasi, bukan langsung menghapus lab. --}}
                             <button type="button" class="im-v6-btn im-v6-btn-danger" wire:click="requestDelete" wire:loading.attr="disabled" wire:target="requestDelete" @disabled($session->status === \App\Enums\LabSessionStatus::Deleting)>{{ $session->status === \App\Enums\LabSessionStatus::Deleting ? 'Deleting…' : 'Delete Lab' }}</button>
                         </div>
                     @elseif ($course)
@@ -282,6 +283,7 @@
                             class="rounded-lg bg-rose-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-rose-700">
                         Cancel
                     </button>
+                    {{-- Konfirmasi Delete memanggil handler penghapusan; indikator loading mencegah interaksi berulang. --}}
                     <button type="button" wire:click="confirmDelete" wire:loading.class="opacity-50 cursor-wait" wire:target="confirmDelete"
                             wire:loading.attr="disabled" wire:target="confirmDelete"
                             class="rounded-lg bg-white px-5 py-2.5 text-sm font-semibold text-gray-950 hover:bg-gray-200">
@@ -307,6 +309,7 @@
                         class="rounded-lg bg-rose-600 px-5 py-2.5 text-sm font-semibold text-white">
                         Cancel
                     </button>
+                    {{-- Konfirmasi Stop meneruskan permintaan penghentian daya ke backend. --}}
                     <button type="button" wire:click="stopLab" wire:loading.class="opacity-50 cursor-wait" wire:target="stopLab"
                         wire:loading.attr="disabled" wire:target="stopLab"
                         class="rounded-lg bg-white px-5 py-2.5 text-sm font-semibold text-gray-950">
@@ -332,6 +335,7 @@
                         class="rounded-lg bg-rose-600 px-5 py-2.5 text-sm font-semibold text-white">
                         Cancel
                     </button>
+                    {{-- Konfirmasi Reset meneruskan permintaan pengulangan environment. --}}
                     <button type="button" wire:click="confirmReset" wire:loading.class="opacity-50 cursor-wait" wire:target="confirmReset"
                         wire:loading.attr="disabled" wire:target="confirmReset"
                         class="rounded-lg bg-white px-5 py-2.5 text-sm font-semibold text-gray-950">

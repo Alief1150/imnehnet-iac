@@ -177,6 +177,7 @@
 
 <div class="imd-note" id="about"><strong>Sebelum memulai</strong><div>Masuk ke akun Anda dan gunakan koneksi internet yang stabil. Lakukan pengujian hanya pada target lab yang disediakan.</div></div>
 
+{{-- Bagian panduan pembuatan lab pertama, ditautkan dari navigasi dokumentasi. --}}
 <section id="first"><h2>Mulai lab pertama Anda</h2>
 
 <ol>
@@ -191,14 +192,18 @@
 
 </ol></section>
 
+{{-- Panduan membedakan peran kedua container. --}}
 <section id="containers"><h2>Kenali containers Anda</h2><p>Satu lab menggunakan container dengan peran berbeda. Selalu gunakan alamat target dari sesi lab aktif.</p>
 
 <div class="imd-cards"><div><strong>LAB-ATK · Attacker</strong><p>Lingkungan untuk menjalankan pengujian.</p></div><div><strong>LAB-ENV · Victim</strong><p>Target latihan yang boleh diuji sesuai course.</p></div></div></section>
 
+{{-- Panduan pengerjaan objective dan pengiriman flag. --}}
 <section id="pentest"><h2>Selesaikan Pentest & kirim flag</h2><p>Kerjakan objective secara berurutan. Gunakan format jawaban sesuai instruksi. Jika jawaban ditolak, periksa kapitalisasi, spasi, dan karakter khusus.</p></section>
 
+{{-- Panduan pengelolaan lifecycle lab. --}}
 <section id="session"><h2>Kelola sesi lab dengan aman</h2><p><strong>Stop:</strong> hentikan lab yang sedang berjalan. <strong>Reset:</strong> ulangi environment sesuai ketentuan. <strong>Hapus Lab:</strong> menghapus sesi dan data terkait; simpan catatan penting terlebih dahulu.</p></section>
 
+{{-- Panduan penanganan kendala umum praktikum. --}}
 <section id="troubleshooting"><h2>Troubleshooting</h2><p>Jika kuota penuh, periksa sesi aktif di My Labs. Jika terminal tidak terhubung, pastikan lab Running lalu coba kembali. Jika pembuatan lab gagal, catat Lab ID dan pesan error untuk pengelola.</p></section>
 
 <a class="imd-next" href="{{ url('/student/documentation/terms') }}">Selanjutnya: Ketentuan Penggunaan →</a>

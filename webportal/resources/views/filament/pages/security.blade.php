@@ -339,6 +339,7 @@
                                     <polyline points="{{ $sparkPoints }}" fill="none" stroke="#2dd4bf" stroke-width="1.8" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round" />
                                 </svg>
                             @endif
+                            {{-- Klik indikator membuka atau menutup rincian KPI. --}}
                             <button type="button" wire:click="toggleDetail('{{ $kpiKey }}')"
                                     aria-expanded="{{ in_array($kpiKey, $this->openDetails, true) ? 'true' : 'false' }}"
                                     aria-label="Explain {{ $kpi['label'] }}"
@@ -483,6 +484,7 @@
                     </div>
                     <div class="im-severity-list" role="group" aria-label="Filter alerts by severity">
                         @foreach ($donut['slices'] as $slice)
+                            {{-- Klik segmen severity mengubah filter alert. --}}
                             <button type="button" wire:click="toggleSev('{{ $slice['key'] }}')" title="Show only {{ $slice['label'] }} alerts" class="im-severity-item" aria-pressed="{{ $this->sev === $slice['key'] ? 'true' : 'false' }}">
                                 <span class="im-severity-dot" style="background-color: {{ $slice['color'] }}"></span>
                                 <span>{{ $slice['label'] }}</span>
@@ -605,6 +607,7 @@
                     </h3>
                     <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Latest event per reporter, newest first.</p>
                 </div>
+                {{-- Buka daftar alert keamanan secara lengkap. --}}
                 <button type="button" wire:click="openAlerts" class="shrink-0 text-xs font-semibold text-teal-600 hover:underline dark:text-teal-400">View all alerts →</button>
             </div>
             <div class="join im-segments im-alert-filter" role="group" aria-label="Severity filter">

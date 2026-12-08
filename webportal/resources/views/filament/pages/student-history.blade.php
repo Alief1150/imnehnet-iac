@@ -159,6 +159,7 @@
 
         </div>
 
+        {{-- Form GET menerapkan filter riwayat melalui parameter URL. --}}
         <form method="GET" class="imh-filter">
 
             <svg width="17" height="17" viewBox="0 0 24 24"
@@ -275,8 +276,10 @@
                         <td>
                             @if (\App\Services\GuidedCtf\HistoryVisibility::eligible($session))
                                 @if ($visibility === 'archived')
+                                    {{-- Tombol Restore meminta pemulihan visibilitas riwayat milik Student. --}}
                                     <button type="button" class="ctf40-student-btn" wire:click="restoreHistory({{ $session->id }})" wire:loading.attr="disabled">Restore</button>
                                 @else
+                                    {{-- Tombol Archive menyembunyikan riwayat dari daftar pengguna. --}}
                                     <button type="button" class="ctf40-student-btn" wire:click="archiveHistory({{ $session->id }})" wire:loading.attr="disabled" title="Hide from your history only">Archive</button>
                                 @endif
                             @else

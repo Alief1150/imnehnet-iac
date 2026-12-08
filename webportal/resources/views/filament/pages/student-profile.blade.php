@@ -66,6 +66,7 @@
             <div class="im-profile-card-head"><div><h2>Profile details</h2><p>Kelola identitas dan foto profil Anda.</p></div>{!! $svg('user-round') !!}</div>
             <div class="im-profile-card-body">
                 {{-- IMNEHNET_AVATAR_SECURE_FLYON_V2: FlyonUI-style singleton upload, Livewire-owned request --}}
+                {{-- Form avatar memanggil handler penyimpanan unggahan. --}}
                 <form wire:submit="saveAvatar" class="im-profile-avatar-form" enctype="multipart/form-data">
                     <div class="im-avatar-flyon" data-file-upload='{"acceptedFiles":"image/jpeg,image/png,image/webp","maxFiles":1,"singleton":true}'>
                         <div class="im-avatar-flyon-row">
@@ -98,6 +99,7 @@
                     
                 </form>
                 
+                {{-- Form identitas mengirim perubahan profil ke Livewire. --}}
                 <form wire:submit="saveProfile" class="im-profile-form">
                     <label for="im-profile-name">Nama lengkap</label><input id="im-profile-name" type="text" wire:model="name" maxlength="255" autocomplete="name" required>@error('name')<span class="im-profile-error">{{ $message }}</span>@enderror
                     <label for="im-profile-email">Alamat email</label><input id="im-profile-email" type="email" wire:model="email" maxlength="255" autocomplete="email" required>@error('email')<span class="im-profile-error">{{ $message }}</span>@enderror
@@ -108,6 +110,7 @@
         </section>
         <section class="im-profile-card card">
             <div class="im-profile-card-head"><div><h2>Change password</h2><p>Konfirmasi password saat ini sebelum menggantinya.</p></div>{!! $svg('shield-check') !!}</div>
+            {{-- Form password meneruskan perubahan kredensial ke handler server. --}}
             <form wire:submit="changePassword" class="im-profile-card-body im-profile-form">
                 <label for="im-old-pass">Password saat ini</label><div class="im-profile-password"><input id="im-old-pass" type="password" wire:model="currentPassword" autocomplete="current-password" required><button type="button" aria-label="Tampilkan password" data-im-profile-eye>{!! $svg('eye') !!}</button></div>@error('currentPassword')<span class="im-profile-error">{{ $message }}</span>@enderror
                 <label for="im-new-pass">Password baru</label><div class="im-profile-password"><input id="im-new-pass" type="password" wire:model="newPassword" autocomplete="new-password" required><button type="button" aria-label="Tampilkan password" data-im-profile-eye>{!! $svg('eye') !!}</button></div>@error('newPassword')<span class="im-profile-error">{{ $message }}</span>@enderror

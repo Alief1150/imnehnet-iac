@@ -1,9 +1,11 @@
 <x-filament-panels::page>
     <div class="im-settings">
         <nav class="im-settings-tabs" aria-label="System Settings">
+            {{-- Pilih tab informasi platform. --}}
             <button type="button" wire:click="selectTab('overview')" wire:loading.attr="disabled" @class(['im-settings-tab', 'is-active' => $tab === 'overview']) aria-current="{{ $tab === 'overview' ? 'page' : 'false' }}">
                 <span aria-hidden="true">{!! \App\Support\Lucide::icon('layout-dashboard') !!}</span> Overview
             </button>
+            {{-- Pilih tab pengaturan akun dan keamanan. --}}
             <button type="button" wire:click="selectTab('account-security')" wire:loading.attr="disabled" @class(['im-settings-tab', 'is-active' => $tab === 'account-security']) aria-current="{{ $tab === 'account-security' ? 'page' : 'false' }}">
                 <span aria-hidden="true">{!! \App\Support\Lucide::icon('shield-check') !!}</span> Account &amp; Security
             </button>
@@ -15,6 +17,7 @@
 
         @if ($tab === 'overview')
             @if ($editingOverview && $canEditOverview)
+                {{-- Kirim perubahan overview platform ke handler Admin. --}}
                 <form wire:submit="saveOverview" class="im-settings-stack">
                     <section class="card im-settings-card">
                         <header class="im-settings-card-head"><div><span class="im-settings-eyebrow">PROJECT EDITOR</span><h2>Edit overview</h2><p>Kelola profil proyek dan inventaris teknologi IMNEHNET.</p></div><span class="badge im-settings-badge">Admin only</span></header>
@@ -76,6 +79,7 @@
             <div class="im-settings-account-grid">
                 <section class="card im-settings-card">
                     <header class="im-settings-card-head"><div><h2>Profile details</h2><p>Kelola identitas dan foto profil Anda.</p></div><span class="im-settings-icon" aria-hidden="true">{!! \App\Support\Lucide::icon('user') !!}</span></header>
+                    {{-- Kirim perubahan profil Admin ke handler server. --}}
                     <form wire:submit="updateProfile" class="im-settings-card-body im-settings-stack">
                         <div class="im-settings-upload" wire:key="photo-input-{{ $photoInputKey }}"><div class="im-settings-avatar im-settings-avatar-small">@if ($photo && ! $errors->has('photo'))<img src="{{ $photo->temporaryUrl() }}" alt="Pratinjau foto baru">@elseif ($user->getFilamentAvatarUrl())<img src="{{ $user->getFilamentAvatarUrl() }}" alt="Foto profil saat ini">@else<span>{{ mb_strtoupper(mb_substr($user->name, 0, 1)) }}</span>@endif</div><div class="im-settings-field"><label for="settings-photo">Foto profil</label><input id="settings-photo" type="file" wire:model="photo" accept="image/png,image/jpeg,image/webp" class="im-settings-file"><p class="im-settings-help">JPG, PNG, atau WebP. Maksimal 2 MB.</p><p wire:loading wire:target="photo" class="im-settings-help" role="status">Mengunggah foto…</p></div></div>
                         @error('photo')<p class="im-settings-error">{{ $message }}</p>@enderror

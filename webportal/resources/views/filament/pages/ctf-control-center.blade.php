@@ -20,7 +20,9 @@
             <section class="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm dark:border-gray-700 dark:bg-gray-900">
                 <div class="flex flex-wrap items-center justify-between gap-3 border-b border-gray-200 p-4 dark:border-gray-700">
                     <div class="flex gap-2">
+                        {{-- Pilih tampilan sesi yang sedang dikelola. --}}
                         <button type="button" wire:click="switchView('current')" class="rounded-lg px-4 py-2 text-sm font-semibold {{ $viewMode === 'current' ? 'bg-teal-600 text-white' : 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-200' }}">Current Students</button>
+                        {{-- Pilih tampilan histori CTF. --}}
                         <button type="button" wire:click="switchView('history')" class="rounded-lg px-4 py-2 text-sm font-semibold {{ $viewMode === 'history' ? 'bg-teal-600 text-white' : 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-200' }}">History · {{ $data['summary']['history'] }}</button>
                     </div>
                     
@@ -219,6 +221,7 @@
                     <div class="mb-2 flex items-center justify-between gap-3 rounded-lg border border-gray-200 p-3 dark:border-gray-700"><div><div class="font-semibold">{{ $course->title }}</div><div class="text-xs text-gray-500">{{ $course->difficulty }} · {{ $course->objectives_count }} objectives</div></div><button wire:click="editCourse({{ $course->id }})" class="rounded-lg bg-teal-500/10 px-3 py-2 text-xs font-semibold text-teal-600">Edit</button></div>
                 @endforeach
                 @if ($editingCourse !== null)
+                    {{-- Kirim perubahan course ke handler Admin. --}}
                     <form wire:submit="saveCourse" class="mt-3 space-y-3 rounded-lg border border-teal-500/30 p-3">
                         <h4 class="font-semibold">Edit Course</h4>
                         <label class="block text-xs">Title<input wire:model="courseTitle" required class="mt-1 w-full rounded-lg border p-2 dark:bg-gray-800" /></label>@error('courseTitle')<p class="text-xs text-red-500">{{ $message }}</p>@enderror
@@ -240,6 +243,7 @@
                     </div>
                 @endforeach
                 @if ($editingObjective !== null)
+                    {{-- Kirim perubahan objective ke handler Admin. --}}
                     <form wire:submit="saveObjective" class="space-y-3 rounded-lg border border-teal-500/30 p-3"><h4 class="font-semibold">Edit Challenge</h4>
                         <label class="block text-xs">Title<input wire:model="objectiveTitle" required class="mt-1 w-full rounded-lg border p-2 dark:bg-gray-800" /></label>@error('objectiveTitle')<p class="text-xs text-red-500">{{ $message }}</p>@enderror
                         <label class="block text-xs">Description<textarea wire:model="objectiveDescription" required rows="4" class="mt-1 w-full rounded-lg border p-2 dark:bg-gray-800"></textarea></label>@error('objectiveDescription')<p class="text-xs text-red-500">{{ $message }}</p>@enderror
@@ -271,6 +275,7 @@
                 <p class="ctf40-note">{{ $pendingHistoryPermanent ? 'Warning: This action cannot be undone.' : ($pendingHistoryArchive ? 'You can restore this record from Archived.' : 'Only the Admin archive flag will change.') }}</p>
                 <div class="ctf40-dialog-actions">
                     <button autofocus type="button" wire:click="cancelHistoryChange" wire:loading.attr="disabled" wire:target="confirmHistoryChange" class="ctf40-btn">Cancel</button>
+                    {{-- Konfirmasi perubahan histori berdasarkan aksi yang sedang menunggu. --}}
                     <button type="button" wire:click="confirmHistoryChange" wire:loading.attr="disabled" wire:target="confirmHistoryChange" class="ctf40-btn {{ ($pendingHistoryPermanent || $pendingHistoryArchive) ? 'ctf40-solid-danger' : 'ctf40-solid' }}">
                         <span wire:loading.remove wire:target="confirmHistoryChange">{{ $pendingHistoryPermanent ? 'Delete permanently' : ($pendingHistoryArchive ? 'Remove from Admin' : 'Restore history') }}</span>
                         <span wire:loading wire:target="confirmHistoryChange">Processing...</span>
