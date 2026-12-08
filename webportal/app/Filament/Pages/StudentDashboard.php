@@ -312,6 +312,15 @@ class StudentDashboard extends BaseDashboard
 
             'lab_time_seconds' => $labTimeSeconds,
             'lab_time_label' => $labTimeLabel,
+            // IMNEHNET_REALTIME_TIMER_V434
+            'lab_time_live' => $current !== null
+                && in_array($currentStatus, ['READY', 'RUNNING'], true)
+                && $labTimeSeconds !== null
+                && (
+                    ($current->completed_at === null
+                        && $current->active_started_at !== null)
+                    || $current->post_completion_started_at !== null
+                ),
 
             'periods' => $periods,
             'days' => $periods['week']['labels'],

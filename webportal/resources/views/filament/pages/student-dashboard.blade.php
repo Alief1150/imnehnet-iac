@@ -104,10 +104,65 @@
                 <article class="card im-v4-stat"><span class="im-v4-stat-icon teal">{!! $svg('server') !!}</span><p>Total Labs</p><strong>{{ $d['total'] }}</strong><small>Aktif &amp; sudah dihapus</small></article>
                 <article class="card im-v4-stat"><span class="im-v4-stat-icon blue">{!! $svg('activity') !!}</span><p>Active Lab</p><strong>{{ $d['active'] }}</strong><small>{{ $d['active'] > 0 ? 'Running / Ready' : 'No active labs' }}</small></article>
                 <article class="card im-v4-stat"><span class="im-v4-stat-icon violet">{!! $svg('circle-check') !!}</span><p>CTF Progress</p><strong>{{ $completed }} / {{ $objectives }}</strong><small>{{ $d['course_name'] }} · latest attempt</small></article>
-                <article class="card im-v4-stat" wire:poll.10s.visible>
+                <article class="card im-v4-stat" wire:poll.3s.visible>
                     <span class="im-v4-stat-icon amber">{!! $svg('clock') !!}</span>
                     <p>Total Lab Time</p>
-                    <strong id="imnehnet-lab-time-v43">{{ $labTimeDisplay }}</strong>
+                    <strong
+                        id="imnehnet-lab-time-v43"
+                        x-data="{
+                            seconds: 0,
+                            running: false,
+                            available: true,
+                            started: 0,
+                            interval: null,
+                            observer: null,
+                            sync() {
+                                this.available = this.$el.dataset.available === '1';
+                                this.seconds = Number(this.$el.dataset.seconds) || 0;
+                                this.running = this.$el.dataset.live === '1';
+                                this.started = performance.now();
+                            },
+                            display() {
+                                if (!this.available) return 'Unavailable';
+                                const elapsed = this.running
+                                    ? Math.floor((performance.now() - this.started) / 1000)
+                                    : 0;
+                                const total = Math.max(0, this.seconds + elapsed);
+                                const h = Math.floor(total / 3600);
+                                const m = Math.floor(total / 60) % 60;
+                                const s = total % 60;
+                                const pad = n => String(n).padStart(2, '0');
+                                return (h ? h + 'h ' : '') + pad(m) + 'm ' + pad(s) + 's';
+                            },
+                            init() {
+                                this.sync();
+                                this.interval = setInterval(() => {
+                                    this.$el.textContent = this.display();
+                                }, 200);
+                                this.observer = new MutationObserver(() => {
+                                    this.sync();
+                                    this.$el.textContent = this.display();
+                                });
+                                this.observer.observe(this.$el, {
+                                    attributes: true,
+                                    attributeFilter: [
+                                        'data-seconds',
+                                        'data-live',
+                                        'data-available',
+                                        'data-sync'
+                                    ]
+                                });
+                            },
+                            destroy() {
+                                clearInterval(this.interval);
+                                this.observer?.disconnect();
+                            }
+                        }"
+                        data-seconds="{{ $labSeconds ?? 0 }}"
+                        data-live="{{ $d['lab_time_live'] ? 1 : 0 }}"
+                        data-available="{{ $labSeconds !== null ? 1 : 0 }}"
+                        data-sync="{{ now()->getTimestamp() }}"
+                    >{{ $labTimeDisplay }}</strong>
                     <small>{{ $d['lab_time_label'] }}</small>
                 </article>
             </section>
