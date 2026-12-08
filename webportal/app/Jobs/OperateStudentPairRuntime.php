@@ -5,6 +5,9 @@ namespace App\Jobs;
 // IMNEHNET_STUDENT_PAIR_RUNTIME_V2
 
 use App\Enums\EnvironmentStatus;
+use App\Enums\LabSessionStatus;
+use App\Services\GuidedCtf\LabFirewall;
+use App\Services\GuidedCtf\AttackerTools;
 use App\Enums\RuntimeStatus;
 use App\Models\LabEnvironment;
 use App\Models\LabSession;
@@ -36,6 +39,12 @@ final class OperateStudentPairRuntime implements ShouldQueue
             'imnehnet:student-pair:runtime:'.$this->sessionId,
             360
         )->block(30, function () use ($manager): void {
+            // IMNEHNET_ADMIN_STUDENT_RUNTIME_SYNC_V1
+            // Shared lock with Student Stop/Resume worker.
+            Cache::lock(
+                'imnehnet:ctf:session-lifecycle:'.$this->sessionId,
+                1200
+            )->block(30, function () use ($manager): void {
             $session = LabSession::find($this->sessionId);
 
             if (!$session) {
@@ -76,6 +85,12 @@ final class OperateStudentPairRuntime implements ShouldQueue
                             'Pair operation state changed.'
                         );
                     }
+                }
+
+                // Revoke pair access before stopping any container.
+                // Keep micro-segmentation consistent with Student Stop.
+                if ($this->operation === 'stop') {
+                    app(LabFirewall::class)->revoke($session);
                 }
 
                 // Inspect both before changing either.
@@ -133,6 +148,12 @@ final class OperateStudentPairRuntime implements ShouldQueue
                     }
                 }
 
+                // Restore tools and pair isolation before publishing READY.
+                if ($this->operation === 'start') {
+                    app(AttackerTools::class)->ensure($session);
+                    app(LabFirewall::class)->permit($session);
+                }
+
                 foreach ($members as [$env]) {
                     $env->forceFill([
                         'status' => $desired === 'RUNNING'
@@ -144,6 +165,28 @@ final class OperateStudentPairRuntime implements ShouldQueue
                         'last_error' => null,
                     ])->save();
                 }
+
+                // Publish the Student session status only after BOTH
+                // Incus instances and the network policy are verified.
+                $session->refresh();
+                if (!in_array($session->status, [
+                    LabSessionStatus::Ready,
+                    LabSessionStatus::Running,
+                    LabSessionStatus::Stopped,
+                    LabSessionStatus::Completed,
+                ], true)) {
+                    throw new RuntimeException(
+                        'LabSession changed during power operation.'
+                    );
+                }
+
+                $session->forceFill([
+                    'status' => $desired === 'RUNNING'
+                        ? LabSessionStatus::Ready
+                        : LabSessionStatus::Stopped,
+                    'last_error' => null,
+                ])->save();
+
             } catch (Throwable $error) {
                 report($error);
 
@@ -173,6 +216,7 @@ final class OperateStudentPairRuntime implements ShouldQueue
                     }
                 }
             }
+            });
         });
     }
 

@@ -2,6 +2,7 @@
 
 namespace App\Jobs;
 
+use App\Enums\EnvironmentStatus;
 use App\Enums\LabSessionStatus;
 use App\Enums\RuntimeStatus;
 use App\Models\LabSession;
@@ -71,7 +72,19 @@ final class ChangePairedLabPower implements ShouldQueue
                         if ($this->state($target) !== $desired) {
                             throw new RuntimeException('Power transition not confirmed by Incus.');
                         }
-                        $e->forceFill(['runtime_status' => $this->start ? RuntimeStatus::Running : RuntimeStatus::Stopped])->save();
+                        // IMNEHNET_RUNTIME_BRIDGE_V1
+                        // Incus state was verified immediately above.
+                        // Keep Admin Environments consistent with
+                        // Student My Labs.
+                        $e->forceFill([
+                            'status' => $this->start
+                                ? EnvironmentStatus::Ready
+                                : EnvironmentStatus::Stopped,
+                            'runtime_status' => $this->start
+                                ? RuntimeStatus::Running
+                                : RuntimeStatus::Stopped,
+                            'last_error' => null,
+                        ])->save();
                     }
                     if ($this->start) {
                         app(AttackerTools::class)->ensure($s);
