@@ -47,7 +47,7 @@ dashboardData menentukan user dari auth()->id; jika tidak ada user, data kosong 
         ))->count();
 ```
 
-**Cuplikan source — [student-dashboard.blade.php · 52–64](https://github.com/Alief1150/imnehnet-iac/blob/891d54256e4e6a687b16a769d81687e14a42a281/webportal/resources/views/filament/pages/student-dashboard.blade.php#L52-L64)**
+**Cuplikan source — [student-dashboard.blade.php · 52–64](https://github.com/Alief1150/imnehnet-iac/blob/aeee724d1eeee9ff41fc9b84807e3a83a629caed/webportal/resources/views/filament/pages/student-dashboard.blade.php#L52-L64)**
 
 ```blade
             <section class="im-v4-welcome"><span class="im-v4-welcome-icon">{!! $svg('sun') !!}</span><div><h1>Welcome back, {{ $user?->name ?? 'Student' }}!</h1><p>Continue your cybersecurity learning journey.</p></div></section>
@@ -128,7 +128,7 @@ Total Labs menghitung sesi milik akun; Active Lab menghitung READY/RUNNING, buka
         }
 ```
 
-**Cuplikan source — [student-dashboard.blade.php · 52–58](https://github.com/Alief1150/imnehnet-iac/blob/891d54256e4e6a687b16a769d81687e14a42a281/webportal/resources/views/filament/pages/student-dashboard.blade.php#L52-L58)**
+**Cuplikan source — [student-dashboard.blade.php · 52–58](https://github.com/Alief1150/imnehnet-iac/blob/aeee724d1eeee9ff41fc9b84807e3a83a629caed/webportal/resources/views/filament/pages/student-dashboard.blade.php#L52-L58)**
 
 ```blade
             <section class="im-v4-welcome"><span class="im-v4-welcome-icon">{!! $svg('sun') !!}</span><div><h1>Welcome back, {{ $user?->name ?? 'Student' }}!</h1><p>Continue your cybersecurity learning journey.</p></div></section>
@@ -148,12 +148,12 @@ Total Labs menghitung sesi milik akun; Active Lab menghitung READY/RUNNING, buka
 
 **Fungsi dan mekanisme implementasi**
 
-Tautan Lihat Semua pada Blade mengarah ke /student/my-labs. Navigasi ini membawa pengguna menuju pengelolaan lab, bukan memanggil perubahan status atau membuka akses akun lain. History terpisah memiliki filter sendiri. Gunakan link aktual daripada menafsirkan label sebagai handler Livewire.
+Pada patch V42 (8 Desember 2026), tautan Lihat Semua di bagian History diarahkan ke `/student/history`, bukan lagi `/student/my-labs`. Blade menggunakan helper `url()` untuk membentuk alamat tujuan pada atribut `href`; klik menjalankan navigasi HTTP GET menuju route `filament.student.pages.history` (StudentHistory). Ini bukan handler Livewire dan tidak mengubah status sesi, database, maupun runtime container. Student History memiliki guard dan scope akun sendiri serta filter CTF/Lab Status dan History/Archived. Perubahan terbatas pada satu URL di baris 65; route, lint compiled Blade sebagai www-data, dan health HTTP 200 telah diverifikasi operator. Pengujian klik pada browser terautentikasi masih menunggu konfirmasi.
 
-**Cuplikan source — [student-dashboard.blade.php · 65–76](https://github.com/Alief1150/imnehnet-iac/blob/891d54256e4e6a687b16a769d81687e14a42a281/webportal/resources/views/filament/pages/student-dashboard.blade.php#L65-L76)**
+**Cuplikan source — [student-dashboard.blade.php · 65–76](https://github.com/Alief1150/imnehnet-iac/blob/aeee724d1eeee9ff41fc9b84807e3a83a629caed/webportal/resources/views/filament/pages/student-dashboard.blade.php#L65-L76)**
 
 ```blade
-            <section class="im-v4-history" id="im-v4-history"><div class="im-v4-section-head"><div><h2>History</h2><p class="im-v4-history-sub">Tiga sesi lab terbaru</p></div><a href="{{ url('/student/my-labs') }}" class="im-v4-see-all">Lihat Semua {!! $svg('arrow-right') !!}</a></div>
+            <section class="im-v4-history" id="im-v4-history"><div class="im-v4-section-head"><div><h2>History</h2><p class="im-v4-history-sub">Tiga sesi lab terbaru</p></div><a href="{{ url('/student/history') }}" class="im-v4-see-all">Lihat Semua {!! $svg('arrow-right') !!}</a></div>
                 <div class="im-v4-table-wrap"><table class="table im-v4-table"><thead><tr><th>Course</th><th>Status</th><th>Started At</th><th>Duration</th></tr></thead><tbody>
                     @forelse($d['history']->take(3) as $session)
                         @php $status = $session->status?->value ?? (string) $session->status; $seconds = $session->durationSeconds(); $duration = $seconds === null ? '—' : sprintf('%02d:%02d:%02d', intdiv((int)$seconds,3600), intdiv((int)$seconds%3600,60), (int)$seconds%60); @endphp
@@ -196,10 +196,10 @@ return [
     }
 ```
 
-**Cuplikan source — [student-dashboard.blade.php · 65–76](https://github.com/Alief1150/imnehnet-iac/blob/891d54256e4e6a687b16a769d81687e14a42a281/webportal/resources/views/filament/pages/student-dashboard.blade.php#L65-L76)**
+**Cuplikan source — [student-dashboard.blade.php · 65–76](https://github.com/Alief1150/imnehnet-iac/blob/aeee724d1eeee9ff41fc9b84807e3a83a629caed/webportal/resources/views/filament/pages/student-dashboard.blade.php#L65-L76)**
 
 ```blade
-            <section class="im-v4-history" id="im-v4-history"><div class="im-v4-section-head"><div><h2>History</h2><p class="im-v4-history-sub">Tiga sesi lab terbaru</p></div><a href="{{ url('/student/my-labs') }}" class="im-v4-see-all">Lihat Semua {!! $svg('arrow-right') !!}</a></div>
+            <section class="im-v4-history" id="im-v4-history"><div class="im-v4-section-head"><div><h2>History</h2><p class="im-v4-history-sub">Tiga sesi lab terbaru</p></div><a href="{{ url('/student/history') }}" class="im-v4-see-all">Lihat Semua {!! $svg('arrow-right') !!}</a></div>
                 <div class="im-v4-table-wrap"><table class="table im-v4-table"><thead><tr><th>Course</th><th>Status</th><th>Started At</th><th>Duration</th></tr></thead><tbody>
                     @forelse($d['history']->take(3) as $session)
                         @php $status = $session->status?->value ?? (string) $session->status; $seconds = $session->durationSeconds(); $duration = $seconds === null ? '—' : sprintf('%02d:%02d:%02d', intdiv((int)$seconds,3600), intdiv((int)$seconds%3600,60), (int)$seconds%60); @endphp
@@ -252,7 +252,7 @@ Backend menyusun tujuh tanggal termasuk hari ini dan enam hari sebelumnya. Setia
                 ->get(['created_at', 'closed_at', 'expires_at']);
 ```
 
-**Cuplikan source — [student-dashboard.blade.php · 59–64](https://github.com/Alief1150/imnehnet-iac/blob/891d54256e4e6a687b16a769d81687e14a42a281/webportal/resources/views/filament/pages/student-dashboard.blade.php#L59-L64)**
+**Cuplikan source — [student-dashboard.blade.php · 59–64](https://github.com/Alief1150/imnehnet-iac/blob/aeee724d1eeee9ff41fc9b84807e3a83a629caed/webportal/resources/views/filament/pages/student-dashboard.blade.php#L59-L64)**
 
 ```blade
             <div class="im-v4-section-head"><h2>Usage Statistics</h2><span class="im-v4-period badge">Last 7 Days</span></div>
@@ -290,7 +290,7 @@ Untuk setiap hari pada jendela tujuh hari, jumlah sesi dihitung dari started_at 
         }
 ```
 
-**Cuplikan source — [student-dashboard.blade.php · 59–64](https://github.com/Alief1150/imnehnet-iac/blob/891d54256e4e6a687b16a769d81687e14a42a281/webportal/resources/views/filament/pages/student-dashboard.blade.php#L59-L64)**
+**Cuplikan source — [student-dashboard.blade.php · 59–64](https://github.com/Alief1150/imnehnet-iac/blob/aeee724d1eeee9ff41fc9b84807e3a83a629caed/webportal/resources/views/filament/pages/student-dashboard.blade.php#L59-L64)**
 
 ```blade
             <div class="im-v4-section-head"><h2>Usage Statistics</h2><span class="im-v4-period badge">Last 7 Days</span></div>
@@ -338,7 +338,7 @@ Progress dibentuk dari jumlah objective Completed dan total objective course ter
                 ->get(['created_at', 'closed_at', 'expires_at']);
 ```
 
-**Cuplikan source — [student-dashboard.blade.php · 62–62](https://github.com/Alief1150/imnehnet-iac/blob/891d54256e4e6a687b16a769d81687e14a42a281/webportal/resources/views/filament/pages/student-dashboard.blade.php#L62-L62)**
+**Cuplikan source — [student-dashboard.blade.php · 62–62](https://github.com/Alief1150/imnehnet-iac/blob/aeee724d1eeee9ff41fc9b84807e3a83a629caed/webportal/resources/views/filament/pages/student-dashboard.blade.php#L62-L62)**
 
 ```blade
                 <article class="card im-v4-chart"><h3>Pentest Objective Progress</h3><div class="im-v4-chart-area" id="im-v4-completion" aria-label="Completed objectives"></div><p class="im-v4-chart-caption">{{ $completed }} / {{ $objectives }} objectives</p></article>
@@ -392,11 +392,15 @@ Query terminal dibatasi user serta attacker environment yang berasal dari sesi m
                     }
 ```
 
-**Cuplikan source — [student-dashboard.blade.php · 63–63](https://github.com/Alief1150/imnehnet-iac/blob/891d54256e4e6a687b16a769d81687e14a42a281/webportal/resources/views/filament/pages/student-dashboard.blade.php#L63-L63)**
+**Cuplikan source — [student-dashboard.blade.php · 63–63](https://github.com/Alief1150/imnehnet-iac/blob/aeee724d1eeee9ff41fc9b84807e3a83a629caed/webportal/resources/views/filament/pages/student-dashboard.blade.php#L63-L63)**
 
 ```blade
                 <article class="card im-v4-chart"><h3>Pentest Terminal Usage (Hours)</h3><div class="im-v4-chart-area" id="im-v4-usage" aria-label="Usage hours in the last 7 days"></div></article>
 ```
+
+## Pembaruan V42 — navigasi History (8 Desember 2026)
+
+[Source production yang disinkronkan](https://github.com/Alief1150/imnehnet-iac/commit/aeee724d1eeee9ff41fc9b84807e3a83a629caed). SHA-256 sebelum patch `b9482a82a82c11ead29db6ca516853adcbcd0720d172edc095f9dd25915c37d5`; sesudah patch `3feea24c954b310b2a11dcc490a82b7bab19b01a99bed50f0625a3a497018536`. Kedua checksum dicocokkan dengan source repository. Backup server: `~/imnehnet-backups/dashboard-v42-20261208-095923/original.blade.php`. Tidak ada migration atau perubahan backend.
 
 ## Hasil Pengujian
 
@@ -412,5 +416,6 @@ Query terminal dibatasi user serta attacker environment yang berasal dari sesi m
 | STD-DASH-04 | Progress CTF | Objective selesai dihitung dari attempt terbaru. | Query progress dan pemetaan grafik tersedia. | PASS — implementasi |
 | STD-DASH-05 | Terminal Usage | Durasi terminal dihitung dari sesi pengguna. | Query dan perhitungan durasi terverifikasi pada source. | PASS — implementasi |
 | STD-DASH-06 | Recent History | Riwayat sesi pribadi ditampilkan. | Binding data history dan navigasi tersedia. | PASS — implementasi |
+| STD-DASH-07 | Navigasi History V42 | Lihat Semua menuju /student/history. | Route GET/HEAD tersedia; source baris 65 diperbarui, compiled Blade lint/readable sebagai www-data, /up HTTP 200; klik browser belum dikonfirmasi. | PASS — deployment; browser pending |
 
 PASS — implementasi: pemeriksaan route, binding, handler atau source. PASS — runtime: hasil eksekusi yang tercatat. [Rekap pengujian tim dan bukti teknis](../evidence/2026-12-07-portal-source-audit.md).
