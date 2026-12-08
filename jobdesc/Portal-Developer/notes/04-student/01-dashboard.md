@@ -1,142 +1,241 @@
-# 04.01 — Student Dashboard
+# 04.01 - Student Dashboard
 
-**Proyek:** IMNEHNET — Lab as a Service · **PIC:** Septihadi Malik (Portal Developer)  
-**Audit source:** 7 Desember 2026 · [snapshot source 891d542](https://github.com/Alief1150/imnehnet-iac/commit/891d54256e4e6a687b16a769d81687e14a42a281) · uraian per gambar terbaru  
+**Proyek:** IMNEHNET - Lab as a Service
+**PIC:** Septihadi Malik (Portal Developer)
+**Versi:** V4.3.2
+**Tanggal:** 8 Desember 2026
+**Source:** [72de1f3](https://github.com/Alief1150/imnehnet-iac/commit/72de1f391f070ee47c0e2535c44b5b1b8d32e927)
 **Rute:** `/student`
 
 ## 1. Fungsi dan alur
 
-Dashboard Student menyajikan ringkasan lab, progress CTF, akumulasi waktu dan aktivitas milik akun yang sedang login. StudentDashboard::dashboardData mengambil data LabSession dan TerminalSession, Blade merender kartu, chart dan tiga riwayat terbaru. Tidak menggunakan inventory global Admin untuk statistik pribadi.
+Dashboard menampilkan statistik personal, progress CTF, durasi aktif, grafik penggunaan dan riwayat praktikum.
+
+> Referensi screenshot dipertahankan. Screenshot akan diperbarui sesuai tampilan terbaru.
 
 ## 2. Implementasi per gambar dan action
-
-Cuplikan source asli ditautkan ke snapshot GitHub. Setiap gambar memiliki pembahasan fungsi, alur, validasi dan dampak tersendiri.
 
 ### 2.1 Dashboard overview
 
 ![Halaman Dashboard Student.](../../images/04-student/01-dashboard/01-dashboard-overview.png)
 
-*Bukti: `01-dashboard-overview.png` — Halaman Dashboard Student.*
-
 **Fungsi dan mekanisme implementasi**
 
-dashboardData menentukan user dari auth()->id; jika tidak ada user, data kosong yang terstruktur dikembalikan. Query LabSession dibatasi pemilik, lalu course, progress, durasi, chart dan history disusun untuk Blade. Statistik Student tidak memakai inventory global Admin. Halaman ini bersifat observasi.
+Dashboard mengambil statistik praktikum berdasarkan akun Student yang sedang login.
 
-**Cuplikan source — [StudentDashboard.php · 51–70](https://github.com/Alief1150/imnehnet-iac/blob/891d54256e4e6a687b16a769d81687e14a42a281/webportal/app/Filament/Pages/StudentDashboard.php#L51-L70)**
+**Cuplikan source: [StudentDashboard.php L52-L81](https://github.com/Alief1150/imnehnet-iac/blob/72de1f391f070ee47c0e2535c44b5b1b8d32e927/webportal/app/Filament/Pages/StudentDashboard.php#L52-L81)**
 
 ```php
     public function dashboardData(): array
     {
         $uid = auth()->id();
-        $days = collect(range(6, 0))->map(fn ($i) => now()->startOfDay()->subDays($i));
-        $empty = [
-            'total' => 0, 'active' => 0, 'completed' => 0, 'objectives' => 0,
-            'hours' => 0, 'activity' => array_fill(0, 7, 0),
-            'usage' => array_fill(0, 7, 0), 'history' => collect(),
-            'days' => $days->map(fn ($day) => $day->format('D'))->all(),
-            'course_name' => 'Web Server Breach',
-        ];
-        if (! $uid) {
-            return $empty;
-        }
+        $now = now('Asia/Jakarta')->toImmutable();
+        $nowTs = $now->getTimestamp();
 
-        $sessions = LabSession::query()->where('user_id', $uid)
-            ->with('course')->orderByDesc('id')->get();
-        $active = $sessions->filter(fn ($s) => in_array(
-            $s->status?->value ?? $s->status, ['READY', 'RUNNING'], true
-        ))->count();
+        $sessions = $uid
+            ? LabSession::query()
+                ->where('user_id', $uid)
+                ->with('course')
+                ->orderByDesc('id')
+                ->get()
+            : collect();
+
+        $active = $sessions->filter(
+            fn ($s) => in_array(
+                $s->status?->value ?? $s->status,
+                ['READY', 'RUNNING'],
+                true
+            )
+        )->count();
+
+        // Preserve existing latest-attempt objective semantics.
+        $course = $uid
+            ? ($sessions->first()?->course
+                ?? \App\Models\Course::webServerBreach())
+            : null;
+
+        $latestAttempt = $course
+            ? $sessions->where('course_id', $course->id)->first()
 ```
 
-**Cuplikan source — [student-dashboard.blade.php · 52–64](https://github.com/Alief1150/imnehnet-iac/blob/aeee724d1eeee9ff41fc9b84807e3a83a629caed/webportal/resources/views/filament/pages/student-dashboard.blade.php#L52-L64)**
+**Cuplikan source: [student-dashboard.blade.php L104-L115](https://github.com/Alief1150/imnehnet-iac/blob/72de1f391f070ee47c0e2535c44b5b1b8d32e927/webportal/resources/views/filament/pages/student-dashboard.blade.php#L104-L115)**
 
 ```blade
-            <section class="im-v4-welcome"><span class="im-v4-welcome-icon">{!! $svg('sun') !!}</span><div><h1>Welcome back, {{ $user?->name ?? 'Student' }}!</h1><p>Continue your cybersecurity learning journey.</p></div></section>
-            <section class="im-v4-stats" aria-label="Your lab statistics">
                 <article class="card im-v4-stat"><span class="im-v4-stat-icon teal">{!! $svg('server') !!}</span><p>Total Labs</p><strong>{{ $d['total'] }}</strong><small>Aktif &amp; sudah dihapus</small></article>
                 <article class="card im-v4-stat"><span class="im-v4-stat-icon blue">{!! $svg('activity') !!}</span><p>Active Lab</p><strong>{{ $d['active'] }}</strong><small>{{ $d['active'] > 0 ? 'Running / Ready' : 'No active labs' }}</small></article>
                 <article class="card im-v4-stat"><span class="im-v4-stat-icon violet">{!! $svg('circle-check') !!}</span><p>CTF Progress</p><strong>{{ $completed }} / {{ $objectives }}</strong><small>{{ $d['course_name'] }} · latest attempt</small></article>
-                <article class="card im-v4-stat"><span class="im-v4-stat-icon amber">{!! $svg('clock') !!}</span><p>Total Lab Time</p><strong id="imnehnet-lab-time-v3" data-seconds="{{ (int) ($d['lab_time_seconds'] ?? 0) }}" data-live="{{ (int) ($d['lab_time_active_count'] ?? 0) }}">{{ intdiv(max(0, (int) ($d['lab_time_seconds'] ?? 0)), 60) }}</strong><small>Akumulasi waktu lab</small></article>
+                <article class="card im-v4-stat" wire:poll.10s.visible>
+                    <span class="im-v4-stat-icon amber">{!! $svg('clock') !!}</span>
+                    <p>Total Lab Time</p>
+                    <strong id="imnehnet-lab-time-v43">{{ $labTimeDisplay }}</strong>
+                    <small>{{ $d['lab_time_label'] }}</small>
+                </article>
             </section>
-            <div class="im-v4-section-head"><h2>Usage Statistics</h2><span class="im-v4-period badge">Last 7 Days</span></div>
-            <section class="im-v4-charts" aria-label="Usage charts">
-                <article class="card im-v4-chart"><h3>Lab Session Activity (Daily)</h3><div class="im-v4-chart-area" id="im-v4-activity" aria-label="Activity in the last 7 days"></div></article>
-                <article class="card im-v4-chart"><h3>Pentest Objective Progress</h3><div class="im-v4-chart-area" id="im-v4-completion" aria-label="Completed objectives"></div><p class="im-v4-chart-caption">{{ $completed }} / {{ $objectives }} objectives</p></article>
-                <article class="card im-v4-chart"><h3>Pentest Terminal Usage (Hours)</h3><div class="im-v4-chart-area" id="im-v4-usage" aria-label="Usage hours in the last 7 days"></div></article>
-            </section>
+            <div class="im-v4-section-head"><h2>Usage Statistics</h2></div>
+            <section class="im-v4-charts" aria-label="Usage charts" wire:ignore>
 ```
 
 ### 2.2 Kartu statistik pribadi
 
 ![Total Labs, Active Lab, CTF Progress dan Total Lab Time.](../../images/04-student/01-dashboard/02-dashboard-main.png)
 
-*Bukti: `02-dashboard-main.png` — Total Labs, Active Lab, CTF Progress dan Total Lab Time.*
-
 **Fungsi dan mekanisme implementasi**
 
-Total Labs menghitung sesi milik akun; Active Lab menghitung READY/RUNNING, bukan pemeriksaan fisik Incus. CTF Progress menghitung objective Completed dari attempt terbaru dibanding total course; Total Lab Time mengakumulasi interval sesi, menggunakan now untuk sesi aktif bila sesuai. Blade menampilkan hasil agregasi, bukan nilai input browser.
+Total Labs dan Active Lab dihitung dari sesi pengguna. CTF Progress menggunakan attempt terbaru. Total Lab Time menggunakan durasi aktif sesi terbaru, bukan akumulasi seluruh attempt. Timer berhenti saat Stopped dan dilanjutkan saat Resume. Tampilan diperbarui melalui polling setiap 10 detik.
 
-**Cuplikan source — [StudentDashboard.php · 66–85](https://github.com/Alief1150/imnehnet-iac/blob/891d54256e4e6a687b16a769d81687e14a42a281/webportal/app/Filament/Pages/StudentDashboard.php#L66-L85)**
-
-```php
-        $sessions = LabSession::query()->where('user_id', $uid)
-            ->with('course')->orderByDesc('id')->get();
-        $active = $sessions->filter(fn ($s) => in_array(
-            $s->status?->value ?? $s->status, ['READY', 'RUNNING'], true
-        ))->count();
-
-        // The course is identified by its persisted slug, not by session count.
-        // Prefer the student's most recent course, otherwise use the MVP course.
-        $course = $sessions->first()?->course
-            ?? \App\Models\Course::webServerBreach();
-        $courseSessions = $course
-            ? $sessions->where('course_id', $course->id)
-            : collect();
-        $latestAttempt = $courseSessions->first();
-        $objectives = $course?->objectives()->count() ?? 0;
-        $completed = $latestAttempt
-            ? min($objectives, $latestAttempt->progress()
-                ->where('status', \App\Enums\ObjectiveStatus::Completed->value)
-                ->count())
-            : 0;
-```
-
-**Cuplikan source — [StudentDashboard.php · 132–154](https://github.com/Alief1150/imnehnet-iac/blob/891d54256e4e6a687b16a769d81687e14a42a281/webportal/app/Filament/Pages/StudentDashboard.php#L132-L154)**
+**Cuplikan source: [StudentDashboard.php L97-L131](https://github.com/Alief1150/imnehnet-iac/blob/72de1f391f070ee47c0e2535c44b5b1b8d32e927/webportal/app/Filament/Pages/StudentDashboard.php#L97-L131)**
 
 ```php
-                    if ($until->greaterThan($from)) {
-                        $usageSeconds[$i] += $from->diffInSeconds($until);
-                    }
-                }
-            }
-        }
+        // IMNEHNET_PERSISTENT_LAB_TIMER_V432
+        $current = $sessions->first();
+        $currentStatus = $current?->status?->value;
 
-                // IMNEHNET_LAB_TIME_V3: authoritative aggregate for dashboard display.
-        // CLOSED sessions without completed_at are excluded (no reliable end time).
         $labTimeSeconds = 0;
-        $labTimeActiveCount = 0;
-        foreach ($sessions as $timeSession) {
-            if (! $timeSession->started_at) {
-                continue;
-            }
-            $timeStatus = $timeSession->status?->value ?? (string) $timeSession->status;
-            if ($timeSession->completed_at) {
-                $labTimeSeconds += max(0, (int) $timeSession->started_at->diffInSeconds($timeSession->completed_at));
-            } elseif (in_array($timeStatus, ['READY', 'RUNNING'], true)) {
-                $labTimeSeconds += max(0, (int) $timeSession->started_at->diffInSeconds(now()));
-                $labTimeActiveCount++;
-            }
+        $labTimeLabel = 'No current lab';
+
+        if (in_array(
+            $currentStatus,
+            ['READY', 'RUNNING', 'STOPPED', 'COMPLETED'],
+            true
+        )) {
+            $labTimeSeconds = $current->activeDurationSeconds($nowTs);
+
+            $labTimeLabel = match (true) {
+                $labTimeSeconds === null
+                    => 'Session duration unavailable',
+                (bool) $current->active_duration_partial
+                    => 'Partial time since timer upgrade',
+                $current->active_duration_seconds === null
+                    => 'Legacy recorded elapsed time',
+                $current->completed_at !== null
+                    => 'CTF duration recorded',
+                $currentStatus === 'STOPPED'
+                    => 'Session paused',
+                default
+                    => 'Current active lab time',
+            };
+        } elseif (in_array(
+            $currentStatus,
+            ['CREATING', 'PROVISIONING', 'CONFIGURING', 'RESETTING'],
+            true
+        )) {
+            $labTimeLabel = 'Preparing lab session';
         }
 ```
 
-**Cuplikan source — [student-dashboard.blade.php · 52–58](https://github.com/Alief1150/imnehnet-iac/blob/aeee724d1eeee9ff41fc9b84807e3a83a629caed/webportal/resources/views/filament/pages/student-dashboard.blade.php#L52-L58)**
+**Cuplikan source: [LabSession.php L220-L277](https://github.com/Alief1150/imnehnet-iac/blob/72de1f391f070ee47c0e2535c44b5b1b8d32e927/webportal/app/Models/LabSession.php#L220-L277)**
+
+```php
+    public function syncActiveTimer(
+        ?\Carbon\CarbonInterface $at = null
+    ): void {
+        $at ??= now();
+
+        $status = $this->status?->value;
+        $previous = $this->getRawOriginal('status');
+
+        $running = in_array(
+            $status, ['READY', 'RUNNING'], true
+        ) && $this->completed_at === null;
+
+        if (
+            !$this->exists ||
+            ($previous === 'RESETTING' && $status === 'READY')
+        ) {
+            $this->active_duration_seconds = 0;
+            $this->active_duration_partial = false;
+            $this->active_started_at = $running ? $at : null;
+            return;
+        }
+
+        if (!$this->isDirty(['status', 'completed_at'])) {
+            return;
+        }
+
+        if ($this->active_duration_seconds === null) {
+            if ($running) {
+                $this->active_duration_seconds = 0;
+                $this->active_duration_partial = true;
+                $this->active_started_at = $at;
+            }
+            return;
+        }
+
+        if (!$running && $this->active_started_at) {
+            $end = $at->getTimestamp();
+
+            if ($this->completed_at) {
+                $end = min(
+                    $end,
+                    $this->completed_at->getTimestamp()
+                );
+            }
+
+            $this->active_duration_seconds += max(
+                0,
+                $end - $this->active_started_at->getTimestamp()
+            );
+
+            $this->active_started_at = null;
+        }
+
+        if ($running && !$this->active_started_at) {
+            $this->active_started_at = $at;
+        }
+    }
+
+```
+
+**Cuplikan source: [LabSession.php L278-L313](https://github.com/Alief1150/imnehnet-iac/blob/72de1f391f070ee47c0e2535c44b5b1b8d32e927/webportal/app/Models/LabSession.php#L278-L313)**
+
+```php
+    public function activeDurationSeconds(
+        ?int $nowTimestamp = null
+    ): ?int {
+        if ($this->active_duration_seconds === null) {
+            if (!$this->started_at || !$this->completed_at) {
+                return null;
+            }
+
+            return max(
+                0,
+                $this->completed_at->getTimestamp()
+                - $this->started_at->getTimestamp()
+            );
+        }
+
+        $seconds = max(0, (int) $this->active_duration_seconds);
+
+        if (
+            $this->active_started_at &&
+            !$this->completed_at &&
+            in_array(
+                $this->status?->value,
+                ['READY', 'RUNNING'],
+                true
+            )
+        ) {
+            $seconds += max(
+                0,
+                ($nowTimestamp ?? now()->getTimestamp())
+                - $this->active_started_at->getTimestamp()
+            );
+        }
+
+        return $seconds;
+    }
+
+```
+
+**Cuplikan source: [student-dashboard.blade.php L107-L113](https://github.com/Alief1150/imnehnet-iac/blob/72de1f391f070ee47c0e2535c44b5b1b8d32e927/webportal/resources/views/filament/pages/student-dashboard.blade.php#L107-L113)**
 
 ```blade
-            <section class="im-v4-welcome"><span class="im-v4-welcome-icon">{!! $svg('sun') !!}</span><div><h1>Welcome back, {{ $user?->name ?? 'Student' }}!</h1><p>Continue your cybersecurity learning journey.</p></div></section>
-            <section class="im-v4-stats" aria-label="Your lab statistics">
-                <article class="card im-v4-stat"><span class="im-v4-stat-icon teal">{!! $svg('server') !!}</span><p>Total Labs</p><strong>{{ $d['total'] }}</strong><small>Aktif &amp; sudah dihapus</small></article>
-                <article class="card im-v4-stat"><span class="im-v4-stat-icon blue">{!! $svg('activity') !!}</span><p>Active Lab</p><strong>{{ $d['active'] }}</strong><small>{{ $d['active'] > 0 ? 'Running / Ready' : 'No active labs' }}</small></article>
-                <article class="card im-v4-stat"><span class="im-v4-stat-icon violet">{!! $svg('circle-check') !!}</span><p>CTF Progress</p><strong>{{ $completed }} / {{ $objectives }}</strong><small>{{ $d['course_name'] }} · latest attempt</small></article>
-                <article class="card im-v4-stat"><span class="im-v4-stat-icon amber">{!! $svg('clock') !!}</span><p>Total Lab Time</p><strong id="imnehnet-lab-time-v3" data-seconds="{{ (int) ($d['lab_time_seconds'] ?? 0) }}" data-live="{{ (int) ($d['lab_time_active_count'] ?? 0) }}">{{ intdiv(max(0, (int) ($d['lab_time_seconds'] ?? 0)), 60) }}</strong><small>Akumulasi waktu lab</small></article>
+                <article class="card im-v4-stat" wire:poll.10s.visible>
+                    <span class="im-v4-stat-icon amber">{!! $svg('clock') !!}</span>
+                    <p>Total Lab Time</p>
+                    <strong id="imnehnet-lab-time-v43">{{ $labTimeDisplay }}</strong>
+                    <small>{{ $d['lab_time_label'] }}</small>
+                </article>
             </section>
 ```
 
@@ -144,59 +243,28 @@ Total Labs menghitung sesi milik akun; Active Lab menghitung READY/RUNNING, buka
 
 ![Lihat Semua atau navigasi aktivitas.](../../images/04-student/01-dashboard/03-dashboard-interaction.png)
 
-*Bukti: `03-dashboard-interaction.png` — Lihat Semua atau navigasi aktivitas.*
-
 **Fungsi dan mekanisme implementasi**
 
-Pada patch V42 (8 Desember 2026), tautan Lihat Semua di bagian History diarahkan ke `/student/history`, bukan lagi `/student/my-labs`. Blade menggunakan helper `url()` untuk membentuk alamat tujuan pada atribut `href`; klik menjalankan navigasi HTTP GET menuju route `filament.student.pages.history` (StudentHistory). Ini bukan handler Livewire dan tidak mengubah status sesi, database, maupun runtime container. Student History memiliki guard dan scope akun sendiri serta filter CTF/Lab Status dan History/Archived. Perubahan terbatas pada satu URL di baris 65; route, lint compiled Blade sebagai www-data, dan health HTTP 200 telah diverifikasi operator. Pengujian klik pada browser terautentikasi masih menunggu konfirmasi.
+Tautan Lihat Semua mengarahkan Student ke halaman History melalui route /student/history.
 
-**Cuplikan source — [student-dashboard.blade.php · 65–76](https://github.com/Alief1150/imnehnet-iac/blob/aeee724d1eeee9ff41fc9b84807e3a83a629caed/webportal/resources/views/filament/pages/student-dashboard.blade.php#L65-L76)**
+**Cuplikan source: [student-dashboard.blade.php L12-L15](https://github.com/Alief1150/imnehnet-iac/blob/72de1f391f070ee47c0e2535c44b5b1b8d32e927/webportal/resources/views/filament/pages/student-dashboard.blade.php#L12-L15)**
 
 ```blade
-            <section class="im-v4-history" id="im-v4-history"><div class="im-v4-section-head"><div><h2>History</h2><p class="im-v4-history-sub">Tiga sesi lab terbaru</p></div><a href="{{ url('/student/history') }}" class="im-v4-see-all">Lihat Semua {!! $svg('arrow-right') !!}</a></div>
-                <div class="im-v4-table-wrap"><table class="table im-v4-table"><thead><tr><th>Course</th><th>Status</th><th>Started At</th><th>Duration</th></tr></thead><tbody>
-                    @forelse($d['history']->take(3) as $session)
-                        @php $status = $session->status?->value ?? (string) $session->status; $seconds = $session->durationSeconds(); $duration = $seconds === null ? '—' : sprintf('%02d:%02d:%02d', intdiv((int)$seconds,3600), intdiv((int)$seconds%3600,60), (int)$seconds%60); @endphp
-                        <tr><td>{{ $session->course?->title ?? 'Lab Session #' . $session->id }}</td><td><span class="badge im-v4-status" data-status="{{ $status }}">{{ ucwords(strtolower(str_replace('_', ' ', $status))) }}</span></td><td>{{ $session->started_at?->format('d M Y H:i') ?? 'Not started' }}</td><td>{{ $duration }}</td></tr>
-                    @empty<tr><td colspan="4">Belum ada riwayat sesi lab.</td></tr>@endforelse
-                </tbody></table></div>
-                <div class="im-v4-history-cards">
-                    @forelse($d['history']->take(3) as $session)
-                        @php $status = $session->status?->value ?? (string) $session->status; $seconds = $session->durationSeconds(); @endphp
-                        <article class="card im-v4-history-card"><div><strong>{{ $session->course?->title ?? 'Lab Session #' . $session->id }}</strong><span class="badge im-v4-status" data-status="{{ $status }}">{{ ucwords(strtolower(str_replace('_',' ',$status))) }}</span></div><p>{{ $seconds === null ? '—' : sprintf('%02d:%02d:%02d', intdiv((int)$seconds,3600), intdiv((int)$seconds%3600,60), (int)$seconds%60) }}</p><small>Started at · {{ $session->started_at?->format('d M Y H:i') ?? 'Not started' }}</small></article>
-                    @empty<p class="im-v4-empty">Belum ada riwayat sesi lab.</p>@endforelse
+        ['History', url('/student/history'), 'history'],
+        ['Documentation', url('/student/documentation'), 'book-open'],
+        ['Profile', url('/student/profile'), 'user-round'],
+    ];
 ```
 
 ### 2.4 Detail riwayat sesi
 
 ![Detail tabel/riwayat sesi di Dashboard.](../../images/04-student/01-dashboard/04-dashboard-detail.png)
 
-*Bukti: `04-dashboard-detail.png` — Detail tabel/riwayat sesi di Dashboard.*
-
 **Fungsi dan mekanisme implementasi**
 
-Backend membentuk history dari sesi akun dan memetakan course, status, waktu mulai serta durasi. Blade menampilkan tiga record pertama; nilai durasi yang tidak tersedia diberi fallback. Status tersebut adalah status record sesi, bukan observed runtime terkini. Tidak ada Delete dari kartu ini.
+Riwayat menampilkan course, status, waktu mulai dan durasi. Durasi historis yang tidak lengkap tidak dianggap sebagai durasi aktif penuh.
 
-**Cuplikan source — [StudentDashboard.php · 155–168](https://github.com/Alief1150/imnehnet-iac/blob/891d54256e4e6a687b16a769d81687e14a42a281/webportal/app/Filament/Pages/StudentDashboard.php#L155-L168)**
-
-```php
-
-return [
-            'total' => $sessions->count(),
-            'lab_time_seconds' => $labTimeSeconds,
-            'lab_time_active_count' => $labTimeActiveCount, 'active' => $active,
-            'completed' => $completed, 'objectives' => $objectives,
-            'hours' => round($totalSeconds / 3600, 1),
-            'activity' => $activity,
-            'usage' => array_map(fn ($seconds) => round($seconds / 3600, 2), $usageSeconds),
-            'history' => $sessions->take(10),
-            'days' => $empty['days'],
-            'course_name' => $course?->title ?? 'Web Server Breach',
-        ];
-    }
-```
-
-**Cuplikan source — [student-dashboard.blade.php · 65–76](https://github.com/Alief1150/imnehnet-iac/blob/aeee724d1eeee9ff41fc9b84807e3a83a629caed/webportal/resources/views/filament/pages/student-dashboard.blade.php#L65-L76)**
+**Cuplikan source: [student-dashboard.blade.php L140-L149](https://github.com/Alief1150/imnehnet-iac/blob/72de1f391f070ee47c0e2535c44b5b1b8d32e927/webportal/resources/views/filament/pages/student-dashboard.blade.php#L140-L149)**
 
 ```blade
             <section class="im-v4-history" id="im-v4-history"><div class="im-v4-section-head"><div><h2>History</h2><p class="im-v4-history-sub">Tiga sesi lab terbaru</p></div><a href="{{ url('/student/history') }}" class="im-v4-see-all">Lihat Semua {!! $svg('arrow-right') !!}</a></div>
@@ -209,136 +277,207 @@ return [
                 <div class="im-v4-history-cards">
                     @forelse($d['history']->take(3) as $session)
                         @php $status = $session->status?->value ?? (string) $session->status; $seconds = $session->durationSeconds(); @endphp
-                        <article class="card im-v4-history-card"><div><strong>{{ $session->course?->title ?? 'Lab Session #' . $session->id }}</strong><span class="badge im-v4-status" data-status="{{ $status }}">{{ ucwords(strtolower(str_replace('_',' ',$status))) }}</span></div><p>{{ $seconds === null ? '—' : sprintf('%02d:%02d:%02d', intdiv((int)$seconds,3600), intdiv((int)$seconds%3600,60), (int)$seconds%60) }}</p><small>Started at · {{ $session->started_at?->format('d M Y H:i') ?? 'Not started' }}</small></article>
-                    @empty<p class="im-v4-empty">Belum ada riwayat sesi lab.</p>@endforelse
+```
+
+**Cuplikan source: [LabSession.php L314-L322](https://github.com/Alief1150/imnehnet-iac/blob/72de1f391f070ee47c0e2535c44b5b1b8d32e927/webportal/app/Models/LabSession.php#L314-L322)**
+
+```php
+    public function durationSeconds(): ?int
+    {
+        if ($this->active_duration_partial) {
+            return null;
+        }
+
+        return $this->activeDurationSeconds();
+    }
+
 ```
 
 ### 2.5 Usage Statistics
 
 ![Seluruh kelompok chart tujuh hari.](../../images/04-student/01-dashboard/05-usage-statistics.png)
 
-*Bukti: `05-usage-statistics.png` — Seluruh kelompok chart tujuh hari.*
-
 **Fungsi dan mekanisme implementasi**
 
-Backend menyusun tujuh tanggal termasuk hari ini dan enam hari sebelumnya. Setiap dataset menggunakan sumber yang sesuai: sesi dimulai, objective attempt terbaru, dan interval terminal. Blade menampilkan chart pada satu kelompok; grafik harian berbeda dari agregasi total kartu. Angka nol bermakna tidak ada record yang masuk hitungan, bukan otomatis error.
+Statistik terdiri atas grafik aktivitas lab, objective progress dan penggunaan terminal. Perhitungan periode menggunakan zona waktu Asia/Jakarta.
 
-**Cuplikan source — [StudentDashboard.php · 88–111](https://github.com/Alief1150/imnehnet-iac/blob/891d54256e4e6a687b16a769d81687e14a42a281/webportal/app/Filament/Pages/StudentDashboard.php#L88-L111)**
+**Cuplikan source: [StudentDashboard.php L133-L189](https://github.com/Alief1150/imnehnet-iac/blob/72de1f391f070ee47c0e2535c44b5b1b8d32e927/webportal/app/Filament/Pages/StudentDashboard.php#L133-L189)**
 
 ```php
-        $activity = array_fill(0, 7, 0);
-        foreach ($sessions as $session) {
-            if (! $session->started_at) {
-                continue;
-            }
-            foreach ($days as $i => $day) {
-                if ($session->started_at->isSameDay($day)) {
-                    $activity[$i]++;
-                    break;
-                }
-            }
-        }
+        // Calendar buckets use WIB without changing database timezone.
+        $definitions = [
+            'week' => [
+                $now->startOfDay()->subDays(6),
+                7,
+                false,
+            ],
+            'month' => [
+                $now->startOfMonth(),
+                (int) $now->day,
+                false,
+            ],
+            'year' => [
+                $now->startOfYear(),
+                (int) $now->month,
+                true,
+            ],
+        ];
 
-        // Terminal activity is the closest existing evidence of active pentesting.
-        // Do not treat a provisioned but idle VM as hours of usage.
-        $usageSeconds = array_fill(0, 7, 0);
-        $totalSeconds = 0;
-        $environmentIds = $sessions->pluck('attacker_environment_id')
-            ->filter()->unique()->values()->all();
-        if ($environmentIds) {
-            $terminals = \App\Models\TerminalSession::query()
-                ->where('user_id', $uid)
-                ->whereIn('lab_environment_id', $environmentIds)
-                ->get(['created_at', 'closed_at', 'expires_at']);
+        $periods = [];
+        $buckets = [];
+        $earliest = $nowTs;
+
+        foreach ($definitions as $key => [$first, $count, $monthly]) {
+            $periods[$key] = [
+                'labels' => [],
+                'activity' => array_fill(0, $count, 0),
+                'usage' => array_fill(0, $count, 0),
+            ];
+
+            $buckets[$key] = [];
+
+            for ($i = 0; $i < $count; $i++) {
+                $from = $monthly
+                    ? $first->addMonths($i)
+                    : $first->addDays($i);
+
+                $until = $monthly
+                    ? $from->addMonth()
+                    : $from->addDay();
+
+                $buckets[$key][] = [
+                    $from->getTimestamp(),
+                    $until->getTimestamp(),
+                ];
+
+                $periods[$key]['labels'][] = $from->format(
+                    $key === 'week'
+                        ? 'D'
+                        : ($monthly ? 'M' : 'j M')
+                );
+
+                $earliest = min(
+                    $earliest,
+                    $from->getTimestamp()
+                );
+            }
 ```
 
-**Cuplikan source — [student-dashboard.blade.php · 59–64](https://github.com/Alief1150/imnehnet-iac/blob/aeee724d1eeee9ff41fc9b84807e3a83a629caed/webportal/resources/views/filament/pages/student-dashboard.blade.php#L59-L64)**
+**Cuplikan source: [student-dashboard.blade.php L114-L140](https://github.com/Alief1150/imnehnet-iac/blob/72de1f391f070ee47c0e2535c44b5b1b8d32e927/webportal/resources/views/filament/pages/student-dashboard.blade.php#L114-L140)**
 
 ```blade
-            <div class="im-v4-section-head"><h2>Usage Statistics</h2><span class="im-v4-period badge">Last 7 Days</span></div>
-            <section class="im-v4-charts" aria-label="Usage charts">
-                <article class="card im-v4-chart"><h3>Lab Session Activity (Daily)</h3><div class="im-v4-chart-area" id="im-v4-activity" aria-label="Activity in the last 7 days"></div></article>
+            <div class="im-v4-section-head"><h2>Usage Statistics</h2></div>
+            <section class="im-v4-charts" aria-label="Usage charts" wire:ignore>
+                <article class="card im-v4-chart">
+                    <div class="im-v43-chart-head">
+                        <h3>Lab Session Activity</h3>
+                        <select class="im-v43-period" id="im-v43-activity-period" aria-label="Lab session activity period">
+                            <option value="week">Week</option>
+                            <option value="month">Month</option>
+                            <option value="year">Year</option>
+                        </select>
+                    </div>
+                    <div class="im-v4-chart-area" id="im-v4-activity" aria-label="Lab session activity"></div>
+                </article>
                 <article class="card im-v4-chart"><h3>Pentest Objective Progress</h3><div class="im-v4-chart-area" id="im-v4-completion" aria-label="Completed objectives"></div><p class="im-v4-chart-caption">{{ $completed }} / {{ $objectives }} objectives</p></article>
-                <article class="card im-v4-chart"><h3>Pentest Terminal Usage (Hours)</h3><div class="im-v4-chart-area" id="im-v4-usage" aria-label="Usage hours in the last 7 days"></div></article>
+                <article class="card im-v4-chart">
+                    <div class="im-v43-chart-head">
+                        <h3>Pentest Terminal Usage</h3>
+                        <select class="im-v43-period" id="im-v43-usage-period" aria-label="Pentest terminal usage period">
+                            <option value="week">Week</option>
+                            <option value="month">Month</option>
+                            <option value="year">Year</option>
+                        </select>
+                    </div>
+                    <div class="im-v4-chart-area" id="im-v4-usage" aria-label="Guided CTF terminal usage"></div>
+                </article>
             </section>
+            <section class="im-v4-history" id="im-v4-history"><div class="im-v4-section-head"><div><h2>History</h2><p class="im-v4-history-sub">Tiga sesi lab terbaru</p></div><a href="{{ url('/student/history') }}" class="im-v4-see-all">Lihat Semua {!! $svg('arrow-right') !!}</a></div>
 ```
 
-### 2.6 Lab Session Activity harian
+### 2.6 Lab Session Activity
 
 ![Lab Session Activity (Daily).](../../images/04-student/01-dashboard/06-lab-session-activity.png)
 
-*Bukti: `06-lab-session-activity.png` — Lab Session Activity (Daily).*
-
 **Fungsi dan mekanisme implementasi**
 
-Untuk setiap hari pada jendela tujuh hari, jumlah sesi dihitung dari started_at pada tanggal tersebut. Sesi tanpa waktu mulai tidak dihitung; satu sesi yang berlangsung beberapa hari tidak otomatis menambah setiap hari. Dataset ini merupakan jumlah sesi mulai, bukan durasi atau CPU.
+Week menampilkan tujuh hari terakhir, Month menampilkan tanggal pada bulan berjalan, dan Year menggunakan periode bulanan sejak Januari. Aktivitas dihitung sebagai jumlah sesi berdasarkan started_at.
 
-**Cuplikan source — [StudentDashboard.php · 88–99](https://github.com/Alief1150/imnehnet-iac/blob/891d54256e4e6a687b16a769d81687e14a42a281/webportal/app/Filament/Pages/StudentDashboard.php#L88-L99)**
+**Cuplikan source: [StudentDashboard.php L192-L216](https://github.com/Alief1150/imnehnet-iac/blob/72de1f391f070ee47c0e2535c44b5b1b8d32e927/webportal/app/Filament/Pages/StudentDashboard.php#L192-L216)**
 
 ```php
-        $activity = array_fill(0, 7, 0);
+        // Count starts as discrete sessions, not fractional values.
         foreach ($sessions as $session) {
-            if (! $session->started_at) {
+            if (!$session->started_at) {
                 continue;
             }
-            foreach ($days as $i => $day) {
-                if ($session->started_at->isSameDay($day)) {
-                    $activity[$i]++;
-                    break;
+
+            $timestamp = $session->started_at->getTimestamp();
+
+            if ($timestamp > $nowTs) {
+                continue;
+            }
+
+            foreach ($buckets as $key => $ranges) {
+                foreach ($ranges as $i => [$from, $until]) {
+                    if ($timestamp >= $from && $timestamp < $until) {
+                        $periods[$key]['activity'][$i]++;
+                        break;
+                    }
                 }
             }
         }
+
+        // Historical Guided CTF terminal grants.
+        // Only the authenticated student's own lab IDs are included.
+        $intervals = [];
 ```
 
-**Cuplikan source — [student-dashboard.blade.php · 59–64](https://github.com/Alief1150/imnehnet-iac/blob/aeee724d1eeee9ff41fc9b84807e3a83a629caed/webportal/resources/views/filament/pages/student-dashboard.blade.php#L59-L64)**
+**Cuplikan source: [student-dashboard.blade.php L119-L125](https://github.com/Alief1150/imnehnet-iac/blob/72de1f391f070ee47c0e2535c44b5b1b8d32e927/webportal/resources/views/filament/pages/student-dashboard.blade.php#L119-L125)**
 
 ```blade
-            <div class="im-v4-section-head"><h2>Usage Statistics</h2><span class="im-v4-period badge">Last 7 Days</span></div>
-            <section class="im-v4-charts" aria-label="Usage charts">
-                <article class="card im-v4-chart"><h3>Lab Session Activity (Daily)</h3><div class="im-v4-chart-area" id="im-v4-activity" aria-label="Activity in the last 7 days"></div></article>
-                <article class="card im-v4-chart"><h3>Pentest Objective Progress</h3><div class="im-v4-chart-area" id="im-v4-completion" aria-label="Completed objectives"></div><p class="im-v4-chart-caption">{{ $completed }} / {{ $objectives }} objectives</p></article>
-                <article class="card im-v4-chart"><h3>Pentest Terminal Usage (Hours)</h3><div class="im-v4-chart-area" id="im-v4-usage" aria-label="Usage hours in the last 7 days"></div></article>
-            </section>
+                        <select class="im-v43-period" id="im-v43-activity-period" aria-label="Lab session activity period">
+                            <option value="week">Week</option>
+                            <option value="month">Month</option>
+                            <option value="year">Year</option>
+                        </select>
+                    </div>
+                    <div class="im-v4-chart-area" id="im-v4-activity" aria-label="Lab session activity"></div>
 ```
 
 ### 2.7 Pentest Objective Progress
 
 ![Grafik objective Completed dibanding total.](../../images/04-student/01-dashboard/07-pentest-objective-progress.png)
 
-*Bukti: `07-pentest-objective-progress.png` — Grafik objective Completed dibanding total.*
-
 **Fungsi dan mekanisme implementasi**
 
-Progress dibentuk dari jumlah objective Completed dan total objective course terkait attempt terbaru. Jumlah completed dibatasi agar tidak melebihi total. Grafik membandingkan dua angka tersebut; tidak mengukur tingkat keamanan target atau jumlah container. Sesi lain tidak dicampur ke progres attempt ini.
+Progress objective dihitung berdasarkan objective Completed pada attempt terbaru dibandingkan total objective course.
 
-**Cuplikan source — [StudentDashboard.php · 76–85](https://github.com/Alief1150/imnehnet-iac/blob/891d54256e4e6a687b16a769d81687e14a42a281/webportal/app/Filament/Pages/StudentDashboard.php#L76-L85)**
+**Cuplikan source: [StudentDashboard.php L80-L98](https://github.com/Alief1150/imnehnet-iac/blob/72de1f391f070ee47c0e2535c44b5b1b8d32e927/webportal/app/Filament/Pages/StudentDashboard.php#L80-L98)**
 
 ```php
-        $courseSessions = $course
-            ? $sessions->where('course_id', $course->id)
-            : collect();
-        $latestAttempt = $courseSessions->first();
+        $latestAttempt = $course
+            ? $sessions->where('course_id', $course->id)->first()
+            : null;
+
         $objectives = $course?->objectives()->count() ?? 0;
+
         $completed = $latestAttempt
-            ? min($objectives, $latestAttempt->progress()
-                ->where('status', \App\Enums\ObjectiveStatus::Completed->value)
-                ->count())
+            ? min(
+                $objectives,
+                $latestAttempt->progress()
+                    ->where(
+                        'status',
+                        \App\Enums\ObjectiveStatus::Completed->value
+                    )->count()
+            )
             : 0;
+
+        // IMNEHNET_PERSISTENT_LAB_TIMER_V432
+        $current = $sessions->first();
 ```
 
-**Cuplikan source — [StudentDashboard.php · 105–111](https://github.com/Alief1150/imnehnet-iac/blob/891d54256e4e6a687b16a769d81687e14a42a281/webportal/app/Filament/Pages/StudentDashboard.php#L105-L111)**
-
-```php
-        $environmentIds = $sessions->pluck('attacker_environment_id')
-            ->filter()->unique()->values()->all();
-        if ($environmentIds) {
-            $terminals = \App\Models\TerminalSession::query()
-                ->where('user_id', $uid)
-                ->whereIn('lab_environment_id', $environmentIds)
-                ->get(['created_at', 'closed_at', 'expires_at']);
-```
-
-**Cuplikan source — [student-dashboard.blade.php · 62–62](https://github.com/Alief1150/imnehnet-iac/blob/aeee724d1eeee9ff41fc9b84807e3a83a629caed/webportal/resources/views/filament/pages/student-dashboard.blade.php#L62-L62)**
+**Cuplikan source: [student-dashboard.blade.php L127-L127](https://github.com/Alief1150/imnehnet-iac/blob/72de1f391f070ee47c0e2535c44b5b1b8d32e927/webportal/resources/views/filament/pages/student-dashboard.blade.php#L127-L127)**
 
 ```blade
                 <article class="card im-v4-chart"><h3>Pentest Objective Progress</h3><div class="im-v4-chart-area" id="im-v4-completion" aria-label="Completed objectives"></div><p class="im-v4-chart-caption">{{ $completed }} / {{ $objectives }} objectives</p></article>
@@ -348,74 +487,205 @@ Progress dibentuk dari jumlah objective Completed dan total objective course ter
 
 ![Grafik jam penggunaan terminal per hari.](../../images/04-student/01-dashboard/08-pentest-terminal-usage.png)
 
-*Bukti: `08-pentest-terminal-usage.png` — Grafik jam penggunaan terminal per hari.*
-
 **Fungsi dan mekanisme implementasi**
 
-Query terminal dibatasi user serta attacker environment yang berasal dari sesi mereka. Interval memakai closed_at atau expires_at, dibatasi now; backend menghitung bagian interval yang bertumpang tindih dengan setiap hari lalu mengubah detik ke jam. Ini waktu sesi terminal tercatat, bukan waktu mengetik atau utilisasi CPU.
+Penggunaan terminal dihitung berdasarkan interval TerminalSession Guided CTF milik pengguna. Interval yang bertumpang tindih digabung untuk menghindari double counting. Nilai mentah berupa detik.
 
-**Cuplikan source — [StudentDashboard.php · 102–134](https://github.com/Alief1150/imnehnet-iac/blob/891d54256e4e6a687b16a769d81687e14a42a281/webportal/app/Filament/Pages/StudentDashboard.php#L102-L134)**
+**Cuplikan source: [StudentDashboard.php L214-L279](https://github.com/Alief1150/imnehnet-iac/blob/72de1f391f070ee47c0e2535c44b5b1b8d32e927/webportal/app/Filament/Pages/StudentDashboard.php#L214-L279)**
 
 ```php
-        // Do not treat a provisioned but idle VM as hours of usage.
-        $usageSeconds = array_fill(0, 7, 0);
-        $totalSeconds = 0;
-        $environmentIds = $sessions->pluck('attacker_environment_id')
-            ->filter()->unique()->values()->all();
-        if ($environmentIds) {
+        // Historical Guided CTF terminal grants.
+        // Only the authenticated student's own lab IDs are included.
+        $intervals = [];
+
+        if ($uid && $sessions->isNotEmpty()) {
             $terminals = \App\Models\TerminalSession::query()
                 ->where('user_id', $uid)
-                ->whereIn('lab_environment_id', $environmentIds)
-                ->get(['created_at', 'closed_at', 'expires_at']);
+                ->where('purpose', 'guided_ctf')
+                ->whereIn(
+                    'lab_session_id',
+                    $sessions->pluck('id')->all()
+                )
+                ->where(
+                    'created_at',
+                    '<',
+                    $now->utc()
+                )
+                ->where(
+                    'expires_at',
+                    '>',
+                    \Carbon\CarbonImmutable::createFromTimestamp(
+                        $earliest,
+                        'UTC'
+                    )
+                )
+                ->get([
+                    'created_at',
+                    'closed_at',
+                    'expires_at',
+                ]);
+
             foreach ($terminals as $terminal) {
-                $start = $terminal->created_at;
-                if (! $start) {
+                if (!$terminal->created_at || !$terminal->expires_at) {
                     continue;
                 }
-                $end = $terminal->closed_at ?? $terminal->expires_at;
-                if (! $end) {
-                    continue;
+
+                $from = max(
+                    $earliest,
+                    $terminal->created_at->getTimestamp()
+                );
+
+                $until = min(
+                    $nowTs,
+                    $terminal->expires_at->getTimestamp(),
+                    $terminal->closed_at?->getTimestamp() ?? $nowTs
+                );
+
+                if ($until > $from) {
+                    $intervals[] = [$from, $until];
                 }
-                if ($end->isFuture()) {
-                    $end = now();
-                }
-                if ($end->lessThanOrEqualTo($start)) {
-                    continue;
-                }
-                $totalSeconds += $start->diffInSeconds($end);
-                foreach ($days as $i => $day) {
-                    $dayEnd = $day->copy()->addDay();
-                    $from = $start->greaterThan($day) ? $start : $day;
-                    $until = $end->lessThan($dayEnd) ? $end : $dayEnd;
-                    if ($until->greaterThan($from)) {
-                        $usageSeconds[$i] += $from->diffInSeconds($until);
-                    }
+            }
+        }
+
+        // Merge overlapping grants to avoid double-counting time.
+        usort(
+            $intervals,
+            fn ($a, $b) => $a[0] <=> $b[0]
+        );
+
+        $merged = [];
+
+        foreach ($intervals as [$from, $until]) {
+            $last = count($merged) - 1;
+
+            if ($last >= 0 && $from <= $merged[$last][1]) {
+                $merged[$last][1] = max(
 ```
 
-**Cuplikan source — [student-dashboard.blade.php · 63–63](https://github.com/Alief1150/imnehnet-iac/blob/aeee724d1eeee9ff41fc9b84807e3a83a629caed/webportal/resources/views/filament/pages/student-dashboard.blade.php#L63-L63)**
+**Cuplikan source: [StudentDashboard.php L267-L304](https://github.com/Alief1150/imnehnet-iac/blob/72de1f391f070ee47c0e2535c44b5b1b8d32e927/webportal/app/Filament/Pages/StudentDashboard.php#L267-L304)**
+
+```php
+        // Merge overlapping grants to avoid double-counting time.
+        usort(
+            $intervals,
+            fn ($a, $b) => $a[0] <=> $b[0]
+        );
+
+        $merged = [];
+
+        foreach ($intervals as [$from, $until]) {
+            $last = count($merged) - 1;
+
+            if ($last >= 0 && $from <= $merged[$last][1]) {
+                $merged[$last][1] = max(
+                    $merged[$last][1],
+                    $until
+                );
+            } else {
+                $merged[] = [$from, $until];
+            }
+        }
+
+        // Keep raw seconds until frontend formatting.
+        foreach ($merged as [$from, $until]) {
+            foreach ($buckets as $key => $ranges) {
+                foreach ($ranges as $i => [$bucketFrom, $bucketUntil]) {
+                    $seconds = max(
+                        0,
+                        min($until, $bucketUntil)
+                        - max($from, $bucketFrom)
+                    );
+
+                    $periods[$key]['usage'][$i] += $seconds;
+                }
+            }
+        }
+
+        return [
+            'total' => $sessions->count(),
+```
+
+**Cuplikan source: [student-dashboard.blade.php L131-L137](https://github.com/Alief1150/imnehnet-iac/blob/72de1f391f070ee47c0e2535c44b5b1b8d32e927/webportal/resources/views/filament/pages/student-dashboard.blade.php#L131-L137)**
 
 ```blade
-                <article class="card im-v4-chart"><h3>Pentest Terminal Usage (Hours)</h3><div class="im-v4-chart-area" id="im-v4-usage" aria-label="Usage hours in the last 7 days"></div></article>
+                        <select class="im-v43-period" id="im-v43-usage-period" aria-label="Pentest terminal usage period">
+                            <option value="week">Week</option>
+                            <option value="month">Month</option>
+                            <option value="year">Year</option>
+                        </select>
+                    </div>
+                    <div class="im-v4-chart-area" id="im-v4-usage" aria-label="Guided CTF terminal usage"></div>
 ```
 
-## Pembaruan V42 — navigasi History (8 Desember 2026)
+## 3. Frontend analytics
 
-[Source production yang disinkronkan](https://github.com/Alief1150/imnehnet-iac/commit/aeee724d1eeee9ff41fc9b84807e3a83a629caed). SHA-256 sebelum patch `b9482a82a82c11ead29db6ca516853adcbcd0720d172edc095f9dd25915c37d5`; sesudah patch `3feea24c954b310b2a11dcc490a82b7bab19b01a99bed50f0625a3a497018536`. Kedua checksum dicocokkan dengan source repository. Backup server: `~/imnehnet-backups/dashboard-v42-20261208-095923/original.blade.php`. Tidak ada migration atau perubahan backend.
+[JavaScript Dashboard V4.3](https://github.com/Alief1150/imnehnet-iac/blob/72de1f391f070ee47c0e2535c44b5b1b8d32e927/webportal/public/imnehnet-v4-assets/assets/imnehnet-dashboard-v43.js)
 
-## Hasil Pengujian
+## 4. Persistent Active Lab Timer
 
-**Pengujian fungsional bersama tim: PASS.** Dashboard praktikum berhasil ditampilkan.
+| Status | Perilaku timer |
+|---|---|
+| Creating / Provisioning | Tidak berjalan |
+| Ready / Running | Berjalan |
+| Stopped | Berhenti sementara |
+| Resume | Melanjutkan durasi sebelumnya |
+| Completed | Durasi dibekukan |
+| Deleted | Histori dipertahankan |
+| New Attempt | Dimulai dari nol |
 
-### Rincian pemeriksaan per fitur
+**Cuplikan source: [2026_12_08_180000_add_active_lab_timer.php L9-L46](https://github.com/Alief1150/imnehnet-iac/blob/72de1f391f070ee47c0e2535c44b5b1b8d32e927/webportal/database/migrations/2026_12_08_180000_add_active_lab_timer.php#L9-L46)**
 
-| ID | Skenario | Hasil yang diharapkan | Hasil aktual | Status |
-|---|---|---|---|---|
-| STD-DASH-01 | Akses Dashboard | Route /student tersedia. | Route dan dashboardData() lolos pemeriksaan. | PASS — implementasi |
-| STD-DASH-02 | Statistik pribadi | Query dibatasi ke akun yang login. | User scope terverifikasi. | PASS — implementasi |
-| STD-DASH-03 | Aktivitas sesi | Grafik mengelompokkan sesi menurut tanggal. | Agregasi harian tersedia pada source. | PASS — implementasi |
-| STD-DASH-04 | Progress CTF | Objective selesai dihitung dari attempt terbaru. | Query progress dan pemetaan grafik tersedia. | PASS — implementasi |
-| STD-DASH-05 | Terminal Usage | Durasi terminal dihitung dari sesi pengguna. | Query dan perhitungan durasi terverifikasi pada source. | PASS — implementasi |
-| STD-DASH-06 | Recent History | Riwayat sesi pribadi ditampilkan. | Binding data history dan navigasi tersedia. | PASS — implementasi |
-| STD-DASH-07 | Navigasi History V42 | Lihat Semua menuju /student/history. | Route GET/HEAD tersedia; source baris 65 diperbarui, compiled Blade lint/readable sebagai www-data, /up HTTP 200; klik browser belum dikonfirmasi. | PASS — deployment; browser pending |
+```php
+    public function up(): void
+    {
+        $db = (new LabSession())->getConnection();
+        $schema = $db->getSchemaBuilder();
 
-PASS — implementasi: pemeriksaan route, binding, handler atau source. PASS — runtime: hasil eksekusi yang tercatat. [Rekap pengujian tim dan bukti teknis](../evidence/2026-12-07-portal-source-audit.md).
+        foreach ([
+            'active_duration_seconds',
+            'active_started_at',
+            'active_duration_partial',
+        ] as $column) {
+            if ($schema->hasColumn('lab_sessions', $column)) {
+                throw new RuntimeException(
+                    'Existing timer column: '.$column
+                );
+            }
+        }
+
+        $schema->table('lab_sessions', function (Blueprint $table) {
+            $table->unsignedBigInteger('active_duration_seconds')->nullable();
+            $table->timestamp('active_started_at')->nullable();
+            $table->boolean('active_duration_partial')->default(false);
+        });
+
+        // Existing active sessions: track only measurable time
+        // from the upgrade onward.
+        $db->table('lab_sessions')
+            ->whereIn('status', ['READY', 'RUNNING'])
+            ->whereNull('completed_at')
+            ->update([
+                'active_duration_seconds' => 0,
+                'active_started_at' => now('UTC')->format('Y-m-d H:i:s'),
+                'active_duration_partial' => true,
+            ]);
+    }
+
+    public function down(): void
+    {
+        throw new RuntimeException(
+```
+
+## 5. Hasil pengujian
+
+| Pengujian | Hasil |
+|---|---|
+| PHP syntax | PASS |
+| Migration batch 23 | PASS |
+| Initial regression | 10/10 PASS |
+| Automated QA | 29/29 PASS |
+| Queue worker replacement | PASS |
+| Blade compilation | PASS |
+| Browser QA | PASS - konfirmasi operator |
+
+Pengujian otomatis tidak mengubah database atau container. Durasi historis dapat bersifat parsial atau legacy. Active Lab Timer berbeda dari TTL resource.

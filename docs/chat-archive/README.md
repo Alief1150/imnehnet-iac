@@ -4,6 +4,8 @@ Direktori ini adalah **handoff lintas chat** untuk proyek PBL IMNEHNET. Tujuanny
 
 ## Urutan baca wajib untuk chat baru
 
+**Checkpoint terbaru (8 Desember 2026):** [Student Dashboard V4.3.2](./2026-12-08-student-dashboard-v432-handoff.md)
+
 1. [AGENTS.md](../../AGENTS.md) — kebijakan keamanan dan pembagian OpenTofu/Ansible.
 2. [Checkpoint terbaru: Dokumentasi per screenshot, 2026-12-07](./2026-12-07-per-screenshot-portal-documentation-handoff.md) — uraian 135 slot gambar dan referensi kode per action.
    - [CTF/History Production V41.1, 2026-12-07](./2026-12-07-ctf-history-production-handoff.md) — source parity, deployment evidence, remaining inventory and rollback.

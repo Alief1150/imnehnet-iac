@@ -1,8 +1,22 @@
 # Current Verified Status
 
-Last update: 2026-12-07 (CTF/History production checkpoint; older sections retain original observation dates)
+Last update: 2026-12-08 (Student Dashboard V4.3.2)
 
 This file records only facts that have been observed or explicitly confirmed. Planned architecture belongs in `architecture.md` or `networking.md`.
+
+
+## 2026-12-08 - Student Dashboard V4.3.2
+
+- Persistent active lab timer deployed.
+- Migration batch 23 passed.
+- Initial regression 10/10 and automated QA 29/29 passed.
+- Queue worker replacement and stability verified.
+- Browser QA passed according to operator.
+- Source snapshot: [72de1f3](https://github.com/Alief1150/imnehnet-iac/commit/72de1f391f070ee47c0e2535c44b5b1b8d32e927).
+- Dashboard documentation updated; screenshots pending recapture.
+- Historical timer duration may be partial or legacy.
+- No OpenTofu changes included.
+
 
 ## 2026-12-07 — CTF/History V41.1 and production source synchronization (operator evidence)
 
