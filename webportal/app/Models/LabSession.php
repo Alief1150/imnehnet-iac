@@ -38,6 +38,8 @@ class LabSession extends Model
             'active_duration_seconds' => 'integer',
             'active_started_at' => 'datetime',
             'active_duration_partial' => 'boolean',
+            'post_completion_active_seconds' => 'integer',
+            'post_completion_started_at' => 'datetime',
         ];
     }
 
@@ -214,6 +216,7 @@ class LabSession extends Model
     {
         static::saving(function (self $session): void {
             $session->syncActiveTimer();
+            $session->syncPostCompletionTimer();
         });
     }
 
@@ -309,6 +312,82 @@ class LabSession extends Model
         }
 
         return $seconds;
+    }
+
+    // IMNEHNET_POST_COMPLETION_TIMER_V433
+
+    public function syncPostCompletionTimer(
+        ?\Carbon\CarbonInterface $at = null
+    ): void {
+        $at ??= now();
+
+        $status = $this->status?->value;
+        $previous = $this->getRawOriginal('status');
+
+        if (
+            !$this->exists ||
+            ($previous === 'RESETTING' && $status === 'READY')
+        ) {
+            $this->post_completion_active_seconds = 0;
+            $this->post_completion_started_at = null;
+            return;
+        }
+
+        if (!$this->isDirty(['status', 'completed_at'])) {
+            return;
+        }
+
+        $running = $this->completed_at !== null
+            && in_array($status, ['READY', 'RUNNING'], true);
+
+        if (!$running && $this->post_completion_started_at) {
+            $this->post_completion_active_seconds =
+                (int) $this->post_completion_active_seconds
+                + max(
+                    0,
+                    $at->getTimestamp()
+                    - $this->post_completion_started_at->getTimestamp()
+                );
+
+            $this->post_completion_started_at = null;
+        }
+
+        if (
+            $running
+            && !$this->post_completion_started_at
+            && $this->isDirty('status')
+            && in_array($previous, ['STOPPED', 'COMPLETED'], true)
+        ) {
+            $this->post_completion_started_at = $at;
+        }
+    }
+
+    public function dashboardActiveDurationSeconds(
+        ?int $nowTimestamp = null
+    ): ?int {
+        $base = $this->activeDurationSeconds($nowTimestamp);
+        $extra = (int) $this->post_completion_active_seconds;
+
+        if (
+            $this->post_completion_started_at
+            && in_array(
+                $this->status?->value,
+                ['READY', 'RUNNING'],
+                true
+            )
+        ) {
+            $extra += max(
+                0,
+                ($nowTimestamp ?? now()->getTimestamp())
+                - $this->post_completion_started_at->getTimestamp()
+            );
+        }
+
+        if ($base === null && $extra === 0) {
+            return null;
+        }
+
+        return max(0, (int) $base) + $extra;
     }
 
     public function durationSeconds(): ?int

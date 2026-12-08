@@ -106,19 +106,23 @@ class StudentDashboard extends BaseDashboard
             ['READY', 'RUNNING', 'STOPPED', 'COMPLETED'],
             true
         )) {
-            $labTimeSeconds = $current->activeDurationSeconds($nowTs);
+            $labTimeSeconds = $current->dashboardActiveDurationSeconds($nowTs);
 
             $labTimeLabel = match (true) {
                 $labTimeSeconds === null
                     => 'Session duration unavailable',
+                $currentStatus === 'STOPPED'
+                    => 'Session paused',
+                $current->post_completion_started_at !== null
+                    => 'Active lab time after CTF',
+                (int) $current->post_completion_active_seconds > 0
+                    => 'Recorded lab usage after CTF',
                 (bool) $current->active_duration_partial
                     => 'Partial time since timer upgrade',
                 $current->active_duration_seconds === null
                     => 'Legacy recorded elapsed time',
                 $current->completed_at !== null
                     => 'CTF duration recorded',
-                $currentStatus === 'STOPPED'
-                    => 'Session paused',
                 default
                     => 'Current active lab time',
             };
