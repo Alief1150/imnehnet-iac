@@ -104,6 +104,7 @@
                 <article class="card im-v4-stat"><span class="im-v4-stat-icon teal">{!! $svg('server') !!}</span><p>Total Labs</p><strong>{{ $d['total'] }}</strong><small>Aktif &amp; sudah dihapus</small></article>
                 <article class="card im-v4-stat"><span class="im-v4-stat-icon blue">{!! $svg('activity') !!}</span><p>Active Lab</p><strong>{{ $d['active'] }}</strong><small>{{ $d['active'] > 0 ? 'Running / Ready' : 'No active labs' }}</small></article>
                 <article class="card im-v4-stat"><span class="im-v4-stat-icon violet">{!! $svg('circle-check') !!}</span><p>CTF Progress</p><strong>{{ $completed }} / {{ $objectives }}</strong><small>{{ $d['course_name'] }} · latest attempt</small></article>
+                {{-- Kartu timer menyinkronkan status server setiap tiga detik ketika terlihat; Alpine memperbarui detik secara lokal. --}}
                 <article class="card im-v4-stat" wire:poll.3s.visible>
                     <span class="im-v4-stat-icon amber">{!! $svg('clock') !!}</span>
                     <p>Total Lab Time</p>
@@ -167,6 +168,7 @@
                 </article>
             </section>
             <div class="im-v4-section-head"><h2>Usage Statistics</h2></div>
+            {{-- Grafik dikelola JavaScript; wire:ignore mencegah Livewire mengganti DOM grafik. --}}
             <section class="im-v4-charts" aria-label="Usage charts" wire:ignore>
                 <article class="card im-v4-chart">
                     <div class="im-v43-chart-head">

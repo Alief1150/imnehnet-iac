@@ -212,6 +212,7 @@ class LabSession extends Model
 
     // IMNEHNET_PERSISTENT_LAB_TIMER_V432
 
+    // Hook Eloquent menyinkronkan timer sebelum model disimpan.
     protected static function booted(): void
     {
         static::saving(function (self $session): void {
@@ -220,6 +221,7 @@ class LabSession extends Model
         });
     }
 
+    // Catat interval aktif sebelum CTF selesai dan akumulasikan durasi ketika status berhenti.
     public function syncActiveTimer(
         ?\Carbon\CarbonInterface $at = null
     ): void {
@@ -278,6 +280,7 @@ class LabSession extends Model
         }
     }
 
+    // Hitung durasi dasar dari akumulasi tersimpan dan interval aktif yang belum ditutup.
     public function activeDurationSeconds(
         ?int $nowTimestamp = null
     ): ?int {
@@ -316,6 +319,7 @@ class LabSession extends Model
 
     // IMNEHNET_POST_COMPLETION_TIMER_V433
 
+    // Pisahkan pencatatan penggunaan lab setelah CTF agar durasi hasil CTF tidak berubah.
     public function syncPostCompletionTimer(
         ?\Carbon\CarbonInterface $at = null
     ): void {
@@ -362,6 +366,7 @@ class LabSession extends Model
         }
     }
 
+    // Jumlahkan durasi dasar dan penggunaan pasca-CTF untuk kartu Total Lab Time.
     public function dashboardActiveDurationSeconds(
         ?int $nowTimestamp = null
     ): ?int {
@@ -390,6 +395,7 @@ class LabSession extends Model
         return max(0, (int) $base) + $extra;
     }
 
+    // Kembalikan durasi histori, atau null jika pencatatan hanya parsial.
     public function durationSeconds(): ?int
     {
         if ($this->active_duration_partial) {

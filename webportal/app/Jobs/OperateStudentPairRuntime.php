@@ -32,6 +32,7 @@ final class OperateStudentPairRuntime implements ShouldQueue
         public readonly string $operation
     ) {}
 
+    // Worker menjalankan permintaan perubahan daya pasangan lab Student yang diajukan Admin.
     public function handle(
         StudentPairRuntimeManager $manager
     ): void {
@@ -180,6 +181,7 @@ final class OperateStudentPairRuntime implements ShouldQueue
                     );
                 }
 
+                // Simpan status sesi setelah operasi runtime berhasil; hook model menyelaraskan timer.
                 $session->forceFill([
                     'status' => $desired === 'RUNNING'
                         ? LabSessionStatus::Ready

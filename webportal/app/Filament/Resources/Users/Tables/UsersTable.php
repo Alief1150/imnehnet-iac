@@ -17,6 +17,7 @@ use Illuminate\Support\HtmlString;
 
 class UsersTable
 {
+    // Konfigurasi kolom, filter, dan aksi pengelolaan pengguna Admin.
     public static function configure(Table $table): Table
     {
         return $table
@@ -149,7 +150,9 @@ class UsersTable
                     ]),
             ])
             ->recordActions([
+                // Aksi View membuka detail pengguna.
                 ViewAction::make(),
+                // Aksi Edit membuka formulir perubahan pengguna.
                 EditAction::make(),
                 // Two accounts are never offered a delete: the one being used, and
                 // the last active administrator. The first would lock you out
@@ -161,6 +164,7 @@ class UsersTable
                 // which runs OpenTofu, verifies the result and logs it. Removing
                 // infrastructure as a side effect of removing a login would be a
                 // quieter and less accountable path to the same outcome.
+                // Aksi Delete memulai alur penghapusan pengguna.
                 Action::make('delete')
                     ->label('Delete')
                     ->icon('heroicon-o-trash')

@@ -9,6 +9,7 @@ use Filament\Tables\Table;
 
 class ActivityLogsTable
 {
+    // Konfigurasi tampilan catatan aktivitas untuk audit Admin.
     public static function configure(Table $table): Table
     {
         return $table
@@ -79,6 +80,7 @@ class ActivityLogsTable
                     ->multiple(),
             ])
             ->recordActions([
+                // Aksi View membuka rincian catatan aktivitas.
                 ViewAction::make(),
             ])
             ->paginated([10, 25, 50]);

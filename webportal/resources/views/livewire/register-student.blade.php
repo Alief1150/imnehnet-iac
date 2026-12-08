@@ -23,6 +23,7 @@
         <p class="imnehnet-auth-lede">{{ \App\Support\Wordmark::tagline() }}</p>
     </div>
 
+    {{-- Submit Register memanggil handler pendaftaran Student; validasi dan penetapan role dilakukan di backend. --}}
     <form wire:submit="register">
         <div class="imnehnet-auth-field">
             <label for="name" class="imnehnet-auth-label">Name</label>

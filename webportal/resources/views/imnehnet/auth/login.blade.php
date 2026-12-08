@@ -32,6 +32,7 @@
                     </a>
                 </nav>
 
+                {{-- Submit Login diteruskan ke autentikasi bawaan Filament melalui Livewire. --}}
                 <form wire:submit="authenticate"
                       class="im-v5-form">
 

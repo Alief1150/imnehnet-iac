@@ -409,6 +409,7 @@ final class EnvironmentActions
         }
     }
 
+    // Definisikan aksi Start pada tabel environment.
     private static function start(): Action
     {
         return Action::make('start')
@@ -421,6 +422,7 @@ final class EnvironmentActions
             ->action(fn (LabEnvironment $record) => self::pairRuntimeAction($record, 'start'));
     }
 
+    // Definisikan aksi Stop pada tabel environment.
     private static function stop(): Action
     {
         return Action::make('stop')
@@ -433,6 +435,7 @@ final class EnvironmentActions
             ->action(fn (LabEnvironment $record) => self::pairRuntimeAction($record, 'stop'));
     }
 
+    // Definisikan aksi Reset pada tabel environment.
     private static function reset(): Action
     {
         return Action::make('reset')
@@ -456,6 +459,7 @@ final class EnvironmentActions
      * only the observed runtime, never the desired status, so a disagreement is
      * shown rather than quietly resolved in favour of one side.
      */
+    // Definisikan aksi Refresh status environment.
     private static function refresh(): Action
     {
         return Action::make('refresh')
@@ -649,6 +653,7 @@ final class EnvironmentActions
      */
     // IMNEHNET_UNIFIED_PAIR_DELETE_V10
     // Exactly one Delete action for independent and managed environments.
+    // Definisikan aksi Delete pada tabel environment.
     private static function delete(): Action
     {
         $linkedLab = static function (LabEnvironment $record): ?\App\Models\LabSession {
@@ -850,6 +855,7 @@ final class EnvironmentActions
             });
     }
 
+    // Evaluasi izin aksi untuk environment yang dipilih.
     private static function allows(LabEnvironment $record, string $action): bool
     {
         if (in_array($action, ['delete', 'reset'], true)
@@ -865,6 +871,7 @@ final class EnvironmentActions
      * The notification says the work started, never that it succeeded: at this
      * point nothing has happened to the infrastructure yet.
      */
+    // Teruskan aksi lifecycle yang dipilih ke mekanisme backend.
     private static function dispatch(string $action, LabEnvironment $record): void
     {
         try {

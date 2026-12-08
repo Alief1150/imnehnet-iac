@@ -30,6 +30,7 @@ final class ChangePairedLabPower implements ShouldQueue
 
     public function __construct(public readonly int $sessionId, public readonly bool $start) {}
 
+    // Worker menangani perubahan daya pasangan lab dengan koordinasi firewall dan terminal.
     public function handle(LabFirewall $firewall, TerminalService $terminals): void
     {
         Cache::lock('imnehnet:ctf:session-lifecycle:'.$this->sessionId, 1200)->block(10, function () use ($firewall, $terminals): void {
@@ -90,6 +91,7 @@ final class ChangePairedLabPower implements ShouldQueue
                         app(AttackerTools::class)->ensure($s);
                         $firewall->permit($s);
                     }
+                    // Perbarui status sesi setelah perubahan daya; penyimpanan model memicu sinkronisasi timer.
                     $s->forceFill(['status' => $this->start ? LabSessionStatus::Ready : LabSessionStatus::Stopped, 'last_error' => null])->save();
                 } catch (Throwable $error) {
                     // Record observed runtime independently; partial work is never called success.
