@@ -43,6 +43,7 @@ class StudentProfile extends Page
     public function getTitle(): string { return 'Profile'; }
     public function getHeading(): string { return ''; }
 
+    // Handler Save Profile: memproses perubahan identitas akun Student.
     public function saveProfile(): void
     {
         $user = auth()->user();
@@ -71,6 +72,7 @@ class StudentProfile extends Page
 
     // IMNEHNET_AVATAR_SECURE_FLYON_V2
     // IMNEHNET_STUDENT_PROFILE_V3: upload completes -> server validates and saves immediately.
+    // Menangani perubahan input unggahan avatar.
     public function updatedAvatarUpload(): void
     {
         if ($this->avatarUpload !== null) {
@@ -83,6 +85,7 @@ class StudentProfile extends Page
         $this->dispatch('imnehnet-profile-toast', message: $message, type: $type);
     }
 
+    // Memproses penyimpanan avatar.
     public function saveAvatar(): void
     {
         $user = auth()->user();
@@ -151,6 +154,7 @@ class StudentProfile extends Page
         $this->profileToast('Foto profil berhasil diperbarui.');
     }
 
+    // Memproses penghapusan avatar akun.
     public function removeAvatar(): void
     {
         $user = auth()->user();
@@ -166,6 +170,7 @@ class StudentProfile extends Page
         $this->profileToast('Foto profil dihapus.');
     }
 
+    // Handler Change Password: memproses perubahan password akun.
     public function changePassword(): void
     {
         $user = auth()->user();

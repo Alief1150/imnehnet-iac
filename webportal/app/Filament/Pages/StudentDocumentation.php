@@ -24,6 +24,7 @@ class StudentDocumentation extends Page
 
 
 
+    // Menentukan alamat halaman dokumentasi Student.
     public static function getSlug(?Panel $panel = null): string
 
     {
@@ -44,6 +45,7 @@ class StudentDocumentation extends Page
 
 
 
+    // Menentukan judul halaman panduan praktikum.
     public function getTitle(): string
 
     {
@@ -54,6 +56,7 @@ class StudentDocumentation extends Page
 
 
 
+    // Memeriksa akses ke halaman dokumentasi.
     public static function canAccess(): bool
 
     {

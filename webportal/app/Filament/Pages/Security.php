@@ -43,6 +43,7 @@ final class Security extends Page
 
 
 
+    // Handler pembukaan panel daftar alert keamanan.
     public function openAlerts(): void
 
     {
@@ -55,6 +56,7 @@ final class Security extends Page
 
 
 
+    // Menutup panel alert.
     public function closeAlerts(): void
 
     {
@@ -65,6 +67,7 @@ final class Security extends Page
 
 
 
+    // Mengubah halaman daftar alert.
     public function setAlertsPage(int $page): void
 
     {
@@ -75,6 +78,7 @@ final class Security extends Page
 
 
 
+    // Menyiapkan data alert untuk tampilan daftar.
     public function alertBrowser(): array
 
     {
@@ -130,6 +134,7 @@ final class Security extends Page
         }
     }
 
+    // Menentukan rentang waktu yang dipilih.
     public function selectedRange(): string
     {
         return array_key_exists($this->range, SecurityDashboard::RANGES)
@@ -140,6 +145,7 @@ final class Security extends Page
     /**
      * @return array<string, array<string, mixed>>
      */
+    // Menyiapkan indikator ringkas keamanan.
     public function kpis(): array
     {
         return app(SecurityDashboard::class)->kpis(
@@ -151,6 +157,7 @@ final class Security extends Page
     /**
      * @return array<string, mixed>
      */
+    // Menyiapkan tren alert berdasarkan periode.
     public function alertTrend(): array
     {
         $trend = $this->memoTelemetry()['trend'] ?? [];
@@ -175,6 +182,7 @@ final class Security extends Page
     /**
      * @return array{total: int, slices: list<array{label: string, count: int, share: float, color: string}>}
      */
+    // Menyiapkan distribusi alert berdasarkan severity.
     public function severityDonut(): array
     {
         $telemetry = $this->memoTelemetry();
@@ -189,6 +197,7 @@ final class Security extends Page
      */
     public array $openDetails = [];
 
+    // Mengubah visibilitas detail berdasarkan kunci.
     public function toggleDetail(string $key): void
     {
         if (! in_array($key, ['alerts', 'agents', 'failed', 'isolation'], true)) {
@@ -207,6 +216,7 @@ final class Security extends Page
         $this->openDetails[] = $key;
     }
 
+    // Menetapkan filter severity.
     public function setSev(string $sev): void
     {
         if (! in_array($sev, ['all', 'low', 'medium', 'high'], true)) {
@@ -216,6 +226,7 @@ final class Security extends Page
         $this->sev = $sev;
     }
 
+    // Mengubah filter severity ketika indikator dipilih.
     public function toggleSev(string $sev): void
     {
         if (! in_array($sev, ['low', 'medium', 'high'], true)) {
@@ -231,6 +242,7 @@ final class Security extends Page
      *
      * @return list<array<string, mixed>>
      */
+    // Menyiapkan daftar alert terbaru.
     public function recentAlerts(): array
     {
         $byAgent = $this->memoTelemetry()['alerts']['by_agent'] ?? null;
@@ -271,6 +283,7 @@ final class Security extends Page
      *
      * @return list<array<string, mixed>>
      */
+    // Menyiapkan informasi integrasi telemetry.
     public function integrations(): array
     {
         $wanted = ['grafana', 'wazuh_dashboard', 'wazuh_api'];
@@ -284,6 +297,7 @@ final class Security extends Page
     /**
      * @return array{at: int|null, stale: bool, errors: list<string>}
      */
+    // Menyiapkan indikator kesegaran data.
     public function freshness(): array
     {
         $telemetry = $this->memoTelemetry();
@@ -367,6 +381,7 @@ final class Security extends Page
     /**
      * @return array{ok: bool, rows: list<array<string, mixed>>}
      */
+    // Menyiapkan data cakupan monitoring keamanan.
     public function coverage(): array
     {
         return app(SecurityDashboard::class)->coverage(

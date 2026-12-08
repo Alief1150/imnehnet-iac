@@ -75,6 +75,7 @@ final class Terminal extends Page
      * that will not answer, a slot that is already in use. A stack trace for any of
      * those tells an operator nothing they can act on.
      */
+    // Handler pembukaan sesi terminal Admin.
     public function openAdminSession(): void
     {
         $this->openAdminSessionOn($this->selectedAdminTarget);
@@ -88,6 +89,7 @@ final class Terminal extends Page
      * the shell exists: if the open fails, the panel shows that node with no
      * session and the reason, rather than some other node.
      */
+    // Mengajukan koneksi terminal untuk node yang dipilih.
     public function openAdminSessionFor(string $node): void
     {
         $allowed = collect($this->adminTargets())->pluck('key');
@@ -111,6 +113,7 @@ final class Terminal extends Page
      * that will not answer, a slot that is already in use. A stack trace for any of
      * those tells an operator nothing they can act on.
      */
+    // Menangani pembukaan terminal berdasarkan identitas node.
     private function openAdminSessionOn(string $nodeKey): void
     {
         $user = auth()->user();
@@ -145,6 +148,7 @@ final class Terminal extends Page
     /**
      * Close this person's live shell on the selected node.
      */
+    // Handler penutupan sesi terminal Admin.
     public function closeAdminSession(): void
     {
         $session = $this->adminSession();
@@ -171,6 +175,7 @@ final class Terminal extends Page
      * on the selected node being the right one at click time. The selection
      * follows the node, so the panel shows what was just closed.
      */
+    // Menangani penutupan terminal untuk node tertentu.
     public function closeAdminSessionFor(string $node): void
     {
         $user = auth()->user();
@@ -335,6 +340,7 @@ final class Terminal extends Page
      * Path-limited to /embed/ so it is sent nowhere else. No Secure flag: this
      * deployment serves plain HTTP, and a Secure cookie would never be sent.
      */
+    // Menyimpan referensi tiket embed terminal.
     private function rememberEmbedTicket(AdminTerminalService|TerminalService $service, TerminalSession $session): void
     {
         if (! config('infrastructure.terminal.browser_access_enabled')) {
@@ -367,6 +373,7 @@ final class Terminal extends Page
      * nothing — but a dead secret lingering in the jar is how a later session
      * inherits confusion, so it goes with the session.
      */
+    // Menghapus referensi tiket embed sesi terminal.
     private function forgetEmbedTicket(TerminalSession $session): void
     {
         Cookie::queue(Cookie::forget(
@@ -498,6 +505,7 @@ final class Terminal extends Page
         }
     }
 
+    // Mengubah target terminal Admin yang dipilih.
     public function selectAdminTarget(mixed $target): void
     {
         if (! auth()->user()?->canOperateInfrastructure()) {
@@ -528,6 +536,7 @@ final class Terminal extends Page
         }
     }
 
+    // Mengubah environment yang dipilih pada antarmuka.
     public function selectEnvironment(int $environmentId): void
     {
         $environment = $this->environments()->firstWhere('id', $environmentId);
@@ -642,6 +651,7 @@ final class Terminal extends Page
     // IMNEHNET_DUAL_SANDBOX_V1
     // Bootstrap both independent Sandbox sessions on page initialization.
     // The service retains ownership, lab lifecycle and purpose checks.
+    // Menyiapkan terminal untuk workspace sandbox.
     public function bootSandboxTerminals(): void
     {
         $user = auth()->user();
@@ -682,6 +692,7 @@ final class Terminal extends Page
         }
     }
 
+    // Handler koneksi terminal untuk ID environment.
     public function openTerminal(int $environmentId): void
     {
         $environment = $this->environments()->firstWhere('id', $environmentId);
@@ -726,6 +737,7 @@ final class Terminal extends Page
         $url === null ? $notification->warning()->send() : $notification->success()->send();
     }
 
+    // Handler penutupan sesi terminal berdasarkan ID.
     public function closeSession(string $sessionId): void
     {
         $session = TerminalSession::query()->where('user_id', auth()->id())->where('purpose', 'sandbox')->whereKey($sessionId)->first();
@@ -761,6 +773,7 @@ final class Terminal extends Page
      *
      * @return array{code: string, label: string, tone: string, detail: string}
      */
+    // Menyiapkan status koneksi terminal environment.
     public function statusFor(LabEnvironment $environment): array
     {
         $service = app(TerminalService::class);
@@ -872,6 +885,7 @@ final class Terminal extends Page
         return compact('code', 'label', 'tone', 'detail');
     }
 
+    // Menangani permintaan terminal yang tidak diizinkan.
     private function deny(): void
     {
         Notification::make()

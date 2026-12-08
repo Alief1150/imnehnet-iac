@@ -56,11 +56,13 @@ final class CtfControlCenter extends Page
         return auth()->user()?->isAdmin() === true;
     }
 
+    // Memeriksa otorisasi Admin sebelum tindakan pengelolaan.
     private function ensureAdmin(): void
     {
         abort_unless(auth()->user()?->isAdmin() === true && auth()->user()?->isActive() === true, 403);
     }
 
+    // Membuka detail sesi CTF yang dipilih.
     public function inspect(int $sessionId): void
     {
         $this->ensureAdmin();
@@ -68,6 +70,7 @@ final class CtfControlCenter extends Page
         $this->inspectorTab = 'overview';
     }
 
+    // Memilih course untuk diedit.
     public function editCourse(int $id): void
     {
         $this->ensureAdmin();
@@ -79,6 +82,7 @@ final class CtfControlCenter extends Page
         $this->editingObjective = null;
     }
 
+    // Memproses penyimpanan perubahan course.
     public function saveCourse(): void
     {
         $this->ensureAdmin();
@@ -98,6 +102,7 @@ final class CtfControlCenter extends Page
         \Filament\Notifications\Notification::make()->title('Course updated')->success()->send();
     }
 
+    // Memilih objective untuk diedit.
     public function editObjective(int $id): void
     {
         $this->ensureAdmin();
@@ -110,6 +115,7 @@ final class CtfControlCenter extends Page
         $this->editingCourse = null;
     }
 
+    // Memproses penyimpanan perubahan objective.
     public function saveObjective(): void
     {
         $this->ensureAdmin();
@@ -130,6 +136,7 @@ final class CtfControlCenter extends Page
         \Filament\Notifications\Notification::make()->title('Challenge updated')->success()->send();
     }
 
+    // Membatalkan mode edit.
     public function cancelEdit(): void
     {
         $this->editingCourse = null;
@@ -163,6 +170,7 @@ final class CtfControlCenter extends Page
         }
     }
 
+    // Menghapus filter daftar sesi.
     public function clearSessionFilters(): void
     {
         $this->resetHistoryFiltersPage();
@@ -188,6 +196,7 @@ final class CtfControlCenter extends Page
         $this->resetHistoryFiltersPage();
     }
 
+    // Mengubah mode tampilan CTF Management.
     public function switchView(string $mode): void
     {
         $this->ensureAdmin();
@@ -201,6 +210,7 @@ final class CtfControlCenter extends Page
         $this->selectedSession = null;
     }
 
+    // Memilih tab detail sesi.
     public function selectInspectorTab(string $tab): void
     {
         $this->ensureAdmin();
@@ -208,11 +218,13 @@ final class CtfControlCenter extends Page
         $this->inspectorTab = $tab;
     }
 
+    // Menutup panel detail sesi.
     public function closeInspector(): void
     {
         $this->selectedSession = null;
     }
 
+    // Memperbarui data tampilan CTF Management.
     public function refreshDashboard(): void
     {
         $this->ensureAdmin();
@@ -242,6 +254,7 @@ final class CtfControlCenter extends Page
             ->send();
     }
 
+    // Memulai permintaan penghapusan permanen riwayat.
     public function requestPermanentDelete(int $id): void
     {
         $this->ensureAdmin();
@@ -324,6 +337,7 @@ final class CtfControlCenter extends Page
             ->send();
     }
 
+    // Memulai permintaan pemulihan riwayat.
     public function requestHistoryRestore(int $id): void
     {
         $this->requestHistoryChange($id, false);
@@ -346,12 +360,14 @@ final class CtfControlCenter extends Page
         $this->pendingHistoryId = $id;
     }
 
+    // Membatalkan perubahan riwayat.
     public function cancelHistoryChange(): void
     {
         $this->ensureAdmin();
         $this->pendingHistoryId = null;
     }
 
+    // Memproses konfirmasi perubahan riwayat.
     public function confirmHistoryChange(): void
     {
         $this->ensureAdmin();
@@ -393,12 +409,14 @@ final class CtfControlCenter extends Page
         $this->historyPage = 1;
     }
 
+    // Berpindah ke halaman riwayat berikutnya.
     public function nextHistoryPage(): void
     {
         $this->ensureAdmin();
         $this->historyPage = min(1000000, $this->historyPage + 1);
     }
 
+    // Berpindah ke halaman riwayat sebelumnya.
     public function previousHistoryPage(): void
     {
         $this->ensureAdmin();
@@ -406,6 +424,7 @@ final class CtfControlCenter extends Page
     }
 
     /** @return array<string, mixed> */
+    // Menyiapkan data sesi, course, objective dan progres untuk tampilan Admin.
     public function dashboard(): array
     {
         $this->ensureAdmin();

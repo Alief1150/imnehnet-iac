@@ -67,16 +67,19 @@ class StudentHistory extends Page
 
 
     // IMNEHNET_HISTORY_V40
+    // Handler Archive: mengajukan perubahan visibilitas riwayat milik Student.
     public function archiveHistory(int $id): void
     {
         $this->changeOwnHistory($id, true);
     }
 
+    // Handler Restore: mengembalikan riwayat yang diarsipkan.
     public function restoreHistory(int $id): void
     {
         $this->changeOwnHistory($id, false);
     }
 
+    // Menangani perubahan arsip berdasarkan ID riwayat dan arah perubahan.
     private function changeOwnHistory(int $id, bool $archive): void
     {
         $user = auth()->user();

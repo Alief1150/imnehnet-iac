@@ -19,11 +19,13 @@ final class Monitoring extends Page
     /**
      * @return array<string, array<string, mixed>>
      */
+    // Menyiapkan rincian host yang dimonitor.
     public function hostDetails(): array
     {
         return app(\App\Services\MonitoringHostDetailsService::class)->summary();
     }
 
+    // Menyiapkan informasi host fisik.
     public function physicalHost(): array
 
     {
@@ -34,6 +36,7 @@ final class Monitoring extends Page
 
 
 
+    // Menyiapkan metrik penggunaan sumber daya.
     public function resources(): array
     {
         return app(MonitoringService::class)->summary();
@@ -42,6 +45,7 @@ final class Monitoring extends Page
     /**
      * @return array<string, array<string, mixed>>
      */
+    // Menyiapkan data tren monitoring.
     public function trends(): array
     {
         return app(MonitoringService::class)->trend();
@@ -50,6 +54,7 @@ final class Monitoring extends Page
     /**
      * @return array<string, array<string, mixed>>
      */
+    // Menyiapkan indikator kesehatan infrastruktur.
     public function health(): array
     {
         return app(InfrastructureStatusService::class)->summary();
@@ -58,18 +63,21 @@ final class Monitoring extends Page
     /**
      * @return array<int, array<string, mixed>>
      */
+    // Menyiapkan informasi backend monitoring.
     public function backends(): array
     {
         return app(MonitoringService::class)->backends();
     }
 
     /** @return array<string, mixed> */
+    // Menyiapkan inventaris container untuk tabel monitoring.
     public function containerInventory(): array
     {
         return app(IncusInventoryMonitoringService::class)->summary();
     }
 
     /** @return array<string, mixed> */
+    // Menyiapkan deret waktu VM untuk grafik.
     public function vmSeries(): array
     {
         return app(MonitoringVmSeriesService::class)->series();
@@ -80,6 +88,7 @@ final class Monitoring extends Page
         return true;
     }
 
+    // Menentukan waktu pembaruan data yang ditampilkan.
     public function refreshedAt(): ?Carbon
     {
         try {

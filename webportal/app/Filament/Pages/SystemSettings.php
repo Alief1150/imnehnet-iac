@@ -67,6 +67,7 @@ final class SystemSettings extends Page
     public function getSubheading(): ?string { return 'Tentang platform, teknologi, dan pengaturan akun Anda.'; }
     public static function getNavigationIcon(): Htmlable|string|null { return Lucide::icon('settings'); }
 
+    // Handler pemilihan tab pengaturan.
     public function selectTab(string $tab): void
     {
         $this->account();
@@ -105,6 +106,7 @@ final class SystemSettings extends Page
         return $groups;
     }
 
+    // Mengaktifkan mode pengeditan overview.
     public function editOverview(): void
     {
         $this->requireAdmin();
@@ -113,6 +115,7 @@ final class SystemSettings extends Page
         $this->resetValidation();
     }
 
+    // Membatalkan perubahan overview.
     public function cancelOverviewChanges(): void
     {
         $this->editingOverview = false;
@@ -120,6 +123,7 @@ final class SystemSettings extends Page
         $this->resetValidation();
     }
 
+    // Menambahkan entri perangkat lunak pada formulir.
     public function addSoftware(): void
     {
         $this->requireAdmin();
@@ -127,6 +131,7 @@ final class SystemSettings extends Page
         $this->overviewDraft['software'][] = ['name' => '', 'group' => 'Portal', 'version' => '', 'purpose' => ''];
     }
 
+    // Menghapus entri perangkat lunak berdasarkan indeks.
     public function removeSoftware(int $index): void
     {
         $this->requireAdmin();
@@ -135,6 +140,7 @@ final class SystemSettings extends Page
         $this->resetValidation();
     }
 
+    // Memproses penyimpanan overview platform.
     public function saveOverview(): void
     {
         $user = $this->requireAdmin();
@@ -177,6 +183,7 @@ final class SystemSettings extends Page
         $this->validateOnly('photo', ['photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048']]);
     }
 
+    // Memproses perubahan profil akun.
     public function updateProfile(): void
     {
         $user = $this->account();
@@ -207,6 +214,7 @@ final class SystemSettings extends Page
         Notification::make()->title('Profil diperbarui')->success()->send();
     }
 
+    // Memproses penghapusan foto profil.
     public function removePhoto(): void
     {
         $user = $this->account();
@@ -219,6 +227,7 @@ final class SystemSettings extends Page
         Notification::make()->title('Foto profil dihapus')->success()->send();
     }
 
+    // Membatalkan perubahan password.
     public function cancelPasswordChanges(): void
     {
         $this->reset('current_password', 'new_password', 'new_password_confirmation');
@@ -353,6 +362,7 @@ public function changePassword(): void
     }
 
 
+    // Handler keluar dari sesi akun.
     public function logout(): mixed
     {
         $this->account();

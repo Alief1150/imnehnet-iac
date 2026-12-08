@@ -52,6 +52,7 @@ final class Infrastructure extends Page
      *
      * @return array<string, array<string, mixed>>
      */
+    // Menyiapkan ringkasan status infrastruktur untuk tampilan Admin.
     public function statusSummary(): array
     {
         return app(InfrastructureStatusService::class)->summary();
@@ -68,6 +69,7 @@ final class Infrastructure extends Page
      *
      * @return array<string, mixed>
      */
+    // Menyiapkan data hubungan komponen infrastruktur.
     public function topology(): array
     {
         return app(InfrastructureTopologyService::class)->topology();
@@ -108,6 +110,7 @@ public function getHeading(): string
      * somehow instantaneous — both wrong. It says what was checked and when, and it is
      * there to answer "how stale is this?" without opening anything.
      */
+    // Menentukan aksi pada header halaman Infrastructure.
     protected function getHeaderActions(): array
     {
         return [
@@ -135,6 +138,7 @@ public function getHeading(): string
      *
      * @return string
      */
+    // Memetakan kunci probe ke ikon indikator.
     public function probeIcon(string $key): string
     {
         return match ($key) {
