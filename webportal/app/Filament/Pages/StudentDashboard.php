@@ -51,10 +51,13 @@ class StudentDashboard extends BaseDashboard
     // IMNEHNET_DASHBOARD_ANALYTICS_V431
     public function dashboardData(): array
     {
+        // Identitas pengguna berasal dari sesi autentikasi, bukan parameter dari browser.
         $uid = auth()->id();
+        // Gunakan WIB untuk batas periode statistik; timestamp dipakai untuk perhitungan durasi.
         $now = now('Asia/Jakarta')->toImmutable();
         $nowTs = $now->getTimestamp();
 
+        // Ambil hanya riwayat lab milik Student yang sedang login, dengan attempt terbaru di urutan pertama.
         $sessions = $uid
             ? LabSession::query()
                 ->where('user_id', $uid)
@@ -63,6 +66,7 @@ class StudentDashboard extends BaseDashboard
                 ->get()
             : collect();
 
+        // Hitung lab yang berstatus READY atau RUNNING untuk kartu Active Lab.
         $active = $sessions->filter(
             fn ($s) => in_array(
                 $s->status?->value ?? $s->status,
@@ -77,12 +81,15 @@ class StudentDashboard extends BaseDashboard
                 ?? \App\Models\Course::webServerBreach())
             : null;
 
+        // Pilih attempt terakhir pada course terkait agar progres tidak tercampur dengan attempt lama.
         $latestAttempt = $course
             ? $sessions->where('course_id', $course->id)->first()
             : null;
 
+        // Hitung jumlah objective sebagai penyebut progres CTF.
         $objectives = $course?->objectives()->count() ?? 0;
 
+        // Hitung objective yang selesai pada attempt tersebut, dibatasi jumlah objective course.
         $completed = $latestAttempt
             ? min(
                 $objectives,
@@ -95,6 +102,7 @@ class StudentDashboard extends BaseDashboard
             : 0;
 
         // IMNEHNET_PERSISTENT_LAB_TIMER_V432
+        // Kartu Total Lab Time mengikuti sesi terbaru, bukan penjumlahan seluruh riwayat.
         $current = $sessions->first();
         $currentStatus = $current?->status?->value;
 
@@ -108,6 +116,7 @@ class StudentDashboard extends BaseDashboard
         )) {
             $labTimeSeconds = $current->dashboardActiveDurationSeconds($nowTs);
 
+            // Pilih label berdasarkan ketersediaan durasi, status daya, dan aktivitas setelah CTF.
             $labTimeLabel = match (true) {
                 $labTimeSeconds === null
                     => 'Session duration unavailable',
@@ -135,6 +144,7 @@ class StudentDashboard extends BaseDashboard
         }
 
         // Calendar buckets use WIB without changing database timezone.
+        // Week berisi tujuh hari terakhir, Month hari berjalan, dan Year bulan berjalan dalam tahun ini.
         $definitions = [
             'week' => [
                 $now->startOfDay()->subDays(6),
@@ -157,6 +167,7 @@ class StudentDashboard extends BaseDashboard
         $buckets = [];
         $earliest = $nowTs;
 
+        // Siapkan bucket kalender dan label grafik sesuai periode yang dipilih.
         foreach ($definitions as $key => [$first, $count, $monthly]) {
             $periods[$key] = [
                 'labels' => [],
@@ -256,6 +267,7 @@ class StudentDashboard extends BaseDashboard
                     $terminal->created_at->getTimestamp()
                 );
 
+                // Batasi interval terminal sampai waktu sekarang, kedaluwarsa, atau penutupan terminal.
                 $until = min(
                     $nowTs,
                     $terminal->expires_at->getTimestamp(),
@@ -313,6 +325,7 @@ class StudentDashboard extends BaseDashboard
             'lab_time_seconds' => $labTimeSeconds,
             'lab_time_label' => $labTimeLabel,
             // IMNEHNET_REALTIME_TIMER_V434
+            // Izinkan ticker browser hanya jika sesi aktif memiliki interval waktu yang sedang berjalan.
             'lab_time_live' => $current !== null
                 && in_array($currentStatus, ['READY', 'RUNNING'], true)
                 && $labTimeSeconds !== null

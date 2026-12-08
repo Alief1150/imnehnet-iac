@@ -105,6 +105,7 @@ class MyLabs extends Page
             ->activeSessionFor($user, $course);
     }
 
+    // Handler Start Lab: memulai permintaan pembuatan sesi dan provisioning melalui alur backend.
     public function startLab(): void
     {
         $user = auth()->user();
@@ -179,6 +180,7 @@ class MyLabs extends Page
         }
     }
 
+    // Membuka konfirmasi Delete sebelum tindakan penghapusan dijalankan.
     public function requestDelete(): void
     {
         if ($this->currentSession() === null) {
@@ -188,11 +190,13 @@ class MyLabs extends Page
         $this->showDeleteConfirmation = true;
     }
 
+    // Membatalkan dialog Delete tanpa menjalankan penghapusan.
     public function cancelDelete(): void
     {
         $this->showDeleteConfirmation = false;
     }
 
+    // Memproses konfirmasi penghapusan sesi lab melalui mekanisme lifecycle.
     public function confirmDelete(): void
     {
         $this->showDeleteConfirmation = false;
@@ -275,6 +279,7 @@ class MyLabs extends Page
         }
     }
 
+    // Membuka konfirmasi Stop untuk sesi yang sedang digunakan.
     public function requestStop(): void
     {
         $session = $this->currentSession();
@@ -287,22 +292,26 @@ class MyLabs extends Page
         }
     }
 
+    // Menutup konfirmasi Stop tanpa mengubah daya lab.
     public function cancelStop(): void
     {
         $this->showStopConfirmation = false;
     }
 
+    // Handler Stop: meminta penghentian daya lab melalui queuePower.
     public function stopLab(): void
     {
         $this->showStopConfirmation = false;
         $this->queuePower(false);
     }
 
+    // Handler Resume: meminta pengaktifan kembali lab melalui queuePower.
     public function resumeLab(): void
     {
         $this->queuePower(true);
     }
 
+    // Menangani permintaan perubahan daya berdasarkan nilai start; lifecycle dikerjakan oleh job.
     private function queuePower(bool $start): void
     {
         $lab = $this->currentSession();
@@ -319,6 +328,7 @@ class MyLabs extends Page
         }
     }
 
+    // Membuka konfirmasi Reset sebelum sesi diubah.
     public function requestReset(): void
     {
         $session = $this->currentSession();
@@ -332,11 +342,13 @@ class MyLabs extends Page
         }
     }
 
+    // Membatalkan dialog Reset.
     public function cancelReset(): void
     {
         $this->showResetConfirmation = false;
     }
 
+    // Memproses konfirmasi reset melalui alur lifecycle sesi.
     public function confirmReset(): void
     {
         $this->showResetConfirmation = false;
@@ -405,6 +417,7 @@ class MyLabs extends Page
     #[Locked]
     public array $dualTerminalErrors = [];
 
+    // Memulai alur koneksi terminal pada pasangan lab.
     public function connectLabTerminals(): void
     {
         $lab = $this->currentSession();
@@ -454,6 +467,7 @@ class MyLabs extends Page
         }
     }
 
+    // Membuka workspace praktikum untuk Student.
     public function openWorkspace(): void
     {
         $session = $this->currentSession();

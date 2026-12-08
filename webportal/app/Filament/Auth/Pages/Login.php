@@ -35,6 +35,7 @@ class Login extends BaseLogin
     /**
      * @return array<Action>
      */
+    // Pertahankan aksi autentikasi bawaan Filament dan tambahkan tautan pendaftaran Student.
     protected function getFormActions(): array
     {
         return [
@@ -48,6 +49,7 @@ class Login extends BaseLogin
         ];
     }
 
+    // Periksa hak akses akun terhadap panel yang sedang dibuka melalui kebijakan model User.
     protected function isUserAllowedToAccessPanel(Authenticatable $user): bool
     {
         return ($panel = \Filament\Facades\Filament::getCurrentPanel()) !== null && $user instanceof \App\Models\User && $user->canAccessPanel($panel);

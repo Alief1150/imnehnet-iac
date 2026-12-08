@@ -37,6 +37,7 @@ final class Dashboard extends BaseDashboard
     /**
      * @return array<class-string>
      */
+    // Daftarkan widget yang membentuk ringkasan pada Dashboard Admin.
     public function getWidgets(): array
     {
         if (auth()->user()?->isAdmin() === true) {
@@ -55,17 +56,20 @@ final class Dashboard extends BaseDashboard
     /**
      * @return array<Action>
      */
+    // Tentukan aksi yang tersedia pada bagian header Dashboard.
     protected function getHeaderActions(): array
     {
         // Paired labs are created exclusively through My Labs.
         return [];
     }
 
+    // Tentukan widget yang ditempatkan sebelum konten utama.
     protected function getHeaderWidgets(): array
     {
         return [];
     }
 
+    // Tentukan widget yang ditempatkan setelah konten utama.
     protected function getFooterWidgets(): array
     {
         return [];

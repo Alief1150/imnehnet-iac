@@ -59,6 +59,7 @@ final class RegisterStudent extends Component
      */
     public function register(ActivityLogService $activity): void
     {
+        // Normalisasi email sebelum menentukan kunci pembatasan percobaan pendaftaran.
         $email = Str::lower(trim($this->email));
         $key = $this->throttleKey($email);
 
@@ -80,6 +81,7 @@ final class RegisterStudent extends Component
 
         RateLimiter::hit($key, self::DECAY_SECONDS);
 
+        // Validasi identitas, keunikan email, konfirmasi dan kekuatan password di sisi server.
         $this->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
@@ -101,7 +103,9 @@ final class RegisterStudent extends Component
         $user = new User;
         $user->name = trim($this->name);
         $user->email = $email;
+        // Simpan hash password, bukan password dalam bentuk teks biasa.
         $user->password = Hash::make($this->password);
+        // Tetapkan role Student di backend agar formulir publik tidak dapat memilih role Admin.
         $user->role = UserRole::Student;
         $user->status = UserStatus::Active;
         $user->must_change_password = false;
@@ -122,6 +126,7 @@ final class RegisterStudent extends Component
             metadata: ['role' => UserRole::Student->value],
         );
 
+        // Autentikasi akun yang baru berhasil dibuat sebelum pengalihan ke panel Student.
         Auth::login($user);
 
         // Notify all administrators about the new student registration.

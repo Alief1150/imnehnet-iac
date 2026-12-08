@@ -67,6 +67,7 @@ class GuidedCtf extends Page
     // IMNEHNET_PENTEST_V12_SELECTION: navigasi tampilan saja; bukan progres.
     public ?int $viewObjective = null;
 
+    // Handler pemilihan objective: menerima nomor urut objective yang diminta.
     public function selectObjective(int $sequence): void
     {
         $rows = $this->objectiveList();
@@ -89,6 +90,7 @@ class GuidedCtf extends Page
     #[Locked]
     public ?string $embeddedTerminalError = null;
 
+    // Menyelaraskan terminal tertanam dengan sesi workspace.
     public function syncEmbeddedTerminal(): void
     {
         $lab = $this->session();
@@ -198,6 +200,7 @@ class GuidedCtf extends Page
     /**
      * Begin the lab.
      */
+    // Menangani permintaan Start Lab dari halaman Guided CTF.
     public function startLab(): void
     {
         $user = auth()->user();
@@ -256,11 +259,13 @@ class GuidedCtf extends Page
      * victim's logs from a request that has no other purpose, every few seconds, for
      * every open page; this reads them once, when there is a reason to.
      */
+    // Memeriksa progres objective pada sesi praktikum.
     public function checkProgress(): void
     {
         $this->pollWorkspace();
     }
 
+    // Memperbarui keadaan workspace melalui polling.
     public function pollWorkspace(): void
     {
         $this->syncEmbeddedTerminal();
@@ -291,6 +296,7 @@ class GuidedCtf extends Page
     /**
      * Compare a submitted flag against the copy inside the victim.
      */
+    // Handler Submit Flag: memproses flag yang dimasukkan pada objective aktif.
     public function submitFlag(): void
     {
         $session = $this->session();
@@ -342,6 +348,7 @@ class GuidedCtf extends Page
      * the victim does not lose the objectives they already earned, and the flag stays
      * the same one they already submitted.
      */
+    // Memproses permintaan reset lab pada Guided CTF.
     public function resetLab(): void
     {
         $lab = $this->session();
@@ -378,6 +385,7 @@ class GuidedCtf extends Page
     /**
      * Withdraw the pair and close the lab, keeping the record.
      */
+    // Memproses penyelesaian sesi praktikum.
     public function finishLab(): void
     {
         $lab = $this->session();
@@ -420,6 +428,7 @@ class GuidedCtf extends Page
      *
      * @return Collection<int, array{objective: Objective, status: ObjectiveStatus, payload: array<string, mixed>}>
      */
+    // Menyiapkan daftar objective untuk antarmuka praktikum.
     public function objectiveList(): Collection
     {
         $session = $this->session();
@@ -451,6 +460,7 @@ class GuidedCtf extends Page
      * in the view so that there is one place that knows a lab's address is disclosable —
      * and this one checks that first.
      */
+    // Menyiapkan petunjuk objective untuk ditampilkan pada workspace.
     public function hintFor(?string $hint): ?string
     {
         if ($hint === null || $hint === '') {
