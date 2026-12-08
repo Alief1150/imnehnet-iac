@@ -15,11 +15,13 @@ final class HistoryVisibility
     public const ADMIN_COLUMN = 'admin_history_hidden_at';
     public const STUDENT_COLUMN = 'student_history_hidden_at';
 
+    // Gunakan klasifikasi CtfCompletion sebagai sumber status pencapaian CTF.
     public static function classify(int $done, int $total, string $lab, mixed $recorded = null): string
     {
         return \App\Support\CtfCompletion::status($done, $total, $lab);
     }
 
+    // Normalisasi data baris Admin menjadi parameter klasifikasi CTF.
     public static function fromRow(array $row): string
     {
         $lab = $row['status'] ?? 'UNKNOWN';
@@ -31,6 +33,7 @@ final class HistoryVisibility
         );
     }
 
+    // Izinkan arsip hanya untuk sesi FAILED atau DELETED yang tidak lagi terhubung ke kedua environment.
     public static function eligible(LabSession $session): bool
     {
         return in_array($session->status?->value, self::ARCHIVABLE, true)
@@ -39,6 +42,7 @@ final class HistoryVisibility
     }
 
     /** Only eligible history can disappear from a list. Retried/active labs remain visible. */
+    // Terapkan kondisi query riwayat aktif atau arsip pada kolom visibilitas yang diizinkan.
     public static function scope($query, string $column, bool $archived): void
     {
         if (! in_array($column, [self::ADMIN_COLUMN, self::STUDENT_COLUMN], true)) {
@@ -54,6 +58,7 @@ final class HistoryVisibility
             ->orWhereNotNull('victim_environment_id')->orWhereNotNull('attacker_environment_id'));
     }
 
+    // Tentukan kolom visibilitas berdasarkan role akun aktif.
     private function actorColumn(User $actor): string
     {
         abort_unless($actor->isActive(), 403);
@@ -64,14 +69,17 @@ final class HistoryVisibility
         return self::STUDENT_COLUMN;
     }
 
+    // Temukan sesi sesuai otorisasi aktor, dengan penguncian baris jika diperlukan.
     private function target(User $actor, int $id, bool $lock = false): LabSession
     {
         $column = $this->actorColumn($actor);
         $query = LabSession::query()->whereKey($id);
         if ($column === self::STUDENT_COLUMN) {
+            // Pastikan Student hanya dapat mengubah riwayatnya sendiri.
             $query->where('user_id', $actor->getKey());
         }
         if ($lock) {
+            // Kunci baris selama transaksi agar perubahan simultan tidak saling menimpa.
             $query->lockForUpdate();
         }
         $session = $query->firstOrFail();
@@ -80,16 +88,20 @@ final class HistoryVisibility
         return $session;
     }
 
+    // Periksa sesi yang akan diubah tanpa melakukan perubahan data.
     public function preview(User $actor, int $id): LabSession
     {
         return $this->target($actor, $id);
     }
 
+    // Ubah timestamp arsip pada kolom yang sesuai role, tanpa mengubah lifecycle atau evidence.
     public function change(User $actor, int $id, bool $archive): void
     {
         $column = $this->actorColumn($actor);
+        // Jalankan pemeriksaan dan perubahan visibilitas dalam transaksi database sesi.
         $session = (new LabSession)->getConnection()->transaction(function () use ($actor, $id, $archive, $column) {
             $session = $this->target($actor, $id, true);
+            // Lewati perubahan jika keadaan arsip sudah sesuai permintaan.
             if (($session->getAttribute($column) !== null) === $archive) {
                 return null;
             }

@@ -54,27 +54,39 @@
 @php
     // IMNEHNET_HISTORY_V40
     $user = auth()->user();
+    // Baca filter visibilitas dari URL; default menampilkan riwayat biasa.
     $visibility = request()->query('visibility', 'visible');
+    // Validasi nilai visibilitas dengan daftar yang diizinkan.
     $visibility = in_array($visibility, ['visible', 'archived'], true) ? $visibility : 'visible';
+    // Baca filter status pencapaian CTF secara independen dari status lab.
     $filter = request()->query('ctf', 'all');
+    // Tolak nilai filter CTF yang tidak dikenal dengan kembali ke All.
     $filter = in_array($filter, array_merge(['all'], \App\Services\GuidedCtf\HistoryVisibility::CTF_STATUSES), true) ? $filter : 'all';
+    // Baca filter status lifecycle lab.
     $labFilter = request()->query('lab', 'all');
     // IMNEHNET_STUDENT_FILTER_V411
+    // Batasi pilihan status arsip ke FAILED dan DELETED; daftar biasa menggunakan enum lifecycle.
     $labStatuses = $visibility === 'archived'
         ? ['FAILED', 'DELETED']
         : array_map(fn ($status) => $status->value, \App\Enums\LabSessionStatus::cases());
     $labFilter = in_array($labFilter, array_merge(['all'], $labStatuses), true) ? $labFilter : 'all';
+    // Siapkan koleksi kosong agar tampilan tetap dapat dirender jika query gagal.
     $rows = collect();
     $error = null;
+    // Klasifikasikan pencapaian CTF dari jumlah objective selesai, total objective, dan status lab.
     $state = fn ($session) => \App\Services\GuidedCtf\HistoryVisibility::classify((int) $session->history_done, (int) ($session->course?->objectives_count ?? 0), $session->status?->value ?? 'UNKNOWN');
     $labels = array_combine(\App\Services\GuidedCtf\HistoryVisibility::CTF_STATUSES, \App\Services\GuidedCtf\HistoryVisibility::CTF_STATUSES);
     try {
+        // Periksa kembali akun aktif dan role Student sebelum membaca data.
         abort_unless($user?->isActive() === true && $user->role === \App\Enums\UserRole::Student, 403);
+        // Batasi query ke pemilik sesi; ambil course dan jumlah objective untuk menghindari query per baris.
         $query = \App\Models\LabSession::query()->where('user_id', $user->getKey())
             ->with(['course' => fn ($q) => $q->withCount('objectives')])
             ->withCount(['progress as history_done' => fn ($q) => $q->where('status', \App\Enums\ObjectiveStatus::Completed->value)]);
+        // Terapkan scope visibilitas khusus Student, terpisah dari daftar Admin.
         \App\Services\GuidedCtf\HistoryVisibility::scope($query, \App\Services\GuidedCtf\HistoryVisibility::STUDENT_COLUMN, $visibility === 'archived');
         if ($visibility === 'visible') {
+            // Cari status yang benar-benar tersedia tanpa mengubah query utama.
             $availableStatuses = (clone $query)
                 ->select('status')
                 ->distinct()
@@ -82,6 +94,7 @@
                 ->pluck('status')
                 ->all();
 
+            // Tampilkan pilihan status yang cocok dengan data pengguna.
             $labStatuses = array_values(
                 array_intersect($labStatuses, $availableStatuses)
             );
@@ -91,24 +104,34 @@
             $labFilter = 'all';
         }
 
+        // Tambahkan kondisi status lifecycle hanya jika filter tertentu dipilih.
         if ($labFilter !== 'all') {
             $query->where('status', $labFilter);
         }
+        // Urutkan riwayat berdasarkan waktu mulai dan ID terbaru.
         $rows = $query->orderByDesc('started_at')->orderByDesc('id')->get();
+        // Saring koleksi berdasarkan klasifikasi CTF jika diminta.
         if ($filter !== 'all') {
             $rows = $rows->filter(fn ($session) => $state($session) === $filter)->values();
         }
     } catch (\Throwable $e) {
+        // Berikan pesan aman tanpa membocorkan rincian exception kepada pengguna.
         $error = 'Riwayat belum dapat dimuat. Hubungi pengelola.';
         \Illuminate\Support\Facades\Log::warning('Student History V40 read failed', ['exception' => $e::class]);
     }
+    // Hitung jumlah hasil setelah seluruh filter diterapkan.
     $total = $rows->count();
+    // Batasi delapan sesi per halaman.
     $perPage = 8;
     $last = max(1, (int) ceil($total / $perPage));
+    // Validasi nomor halaman dari URL sebagai bilangan bulat.
     $requestedPage = filter_var(request()->query('page', 1), FILTER_VALIDATE_INT) ?: 1;
+    // Jaga nomor halaman tetap berada pada rentang yang tersedia.
     $current = min($last, max(1, $requestedPage));
+    // Ambil subset data sesuai halaman aktif.
     $items = $rows->slice(($current - 1) * $perPage, $perPage);
 
+    // Format durasi histori menjadi jam, menit, dan detik; gunakan tanda kosong jika tidak tersedia.
     $duration = function($s) {
 
         try {
