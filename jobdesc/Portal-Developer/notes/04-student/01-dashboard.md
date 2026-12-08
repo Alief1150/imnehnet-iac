@@ -689,3 +689,69 @@ Penggunaan terminal dihitung berdasarkan interval TerminalSession Guided CTF mil
 | Browser QA | PASS - konfirmasi operator |
 
 Pengujian otomatis tidak mengubah database atau container. Durasi historis dapat bersifat parsial atau legacy. Active Lab Timer berbeda dari TTL resource.
+
+## Integrasi Admin dan Student Stop/Resume
+
+Admin Stop dan Student Stop menggunakan shared lifecycle lock untuk mencegah operasi power berjalan bersamaan.
+
+Admin memperbarui status LabSession setelah kedua container dan kebijakan jaringan berhasil diverifikasi. Pemanggilan save() memicu syncActiveTimer() pada model LabSession.
+
+[Source OperateStudentPairRuntime.php L42-L48](https://github.com/Alief1150/imnehnet-iac/blob/dcc3a370fa1e865a9dfe0d8f73457ddf2b99dd5f/webportal/app/Jobs/OperateStudentPairRuntime.php#L42-L48)
+
+```php
+            // IMNEHNET_ADMIN_STUDENT_RUNTIME_SYNC_V1
+            // Shared lock with Student Stop/Resume worker.
+            Cache::lock(
+                'imnehnet:ctf:session-lifecycle:'.$this->sessionId,
+                1200
+            )->block(30, function () use ($manager): void {
+            $session = LabSession::find($this->sessionId);
+```
+
+[Source OperateStudentPairRuntime.php L169-L188](https://github.com/Alief1150/imnehnet-iac/blob/dcc3a370fa1e865a9dfe0d8f73457ddf2b99dd5f/webportal/app/Jobs/OperateStudentPairRuntime.php#L169-L188)
+
+```php
+                // Publish the Student session status only after BOTH
+                // Incus instances and the network policy are verified.
+                $session->refresh();
+                if (!in_array($session->status, [
+                    LabSessionStatus::Ready,
+                    LabSessionStatus::Running,
+                    LabSessionStatus::Stopped,
+                    LabSessionStatus::Completed,
+                ], true)) {
+                    throw new RuntimeException(
+                        'LabSession changed during power operation.'
+                    );
+                }
+
+                $session->forceFill([
+                    'status' => $desired === 'RUNNING'
+                        ? LabSessionStatus::Ready
+                        : LabSessionStatus::Stopped,
+                    'last_error' => null,
+                ])->save();
+```
+
+Student Stop/Resume juga menyimpan status LabSession melalui model Eloquent.
+
+[Source ChangePairedLabPower.php L89-L93](https://github.com/Alief1150/imnehnet-iac/blob/dcc3a370fa1e865a9dfe0d8f73457ddf2b99dd5f/webportal/app/Jobs/ChangePairedLabPower.php#L89-L93)
+
+```php
+                    if ($this->start) {
+                        app(AttackerTools::class)->ensure($s);
+                        $firewall->permit($s);
+                    }
+                    $s->forceFill(['status' => $this->start ? LabSessionStatus::Ready : LabSessionStatus::Stopped, 'last_error' => null])->save();
+```
+
+| Operasi | Perilaku timer |
+|---|---|
+| Admin Stop | Durasi dibekukan setelah operasi berhasil |
+| Admin Start | Melanjutkan durasi aktif sebelumnya |
+| Student Stop | Durasi dibekukan |
+| Student Resume | Melanjutkan durasi aktif sebelumnya |
+
+Sesi dengan completed_at tetap memiliki durasi akhir yang dibekukan oleh model timer.
+
+**Validasi:** source production dan PHP syntax diperiksa. Pengujian browser khusus Admin Stop/Start belum tercatat pada checkpoint ini.

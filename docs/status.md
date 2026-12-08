@@ -5,6 +5,16 @@ Last update: 2026-12-08 (Student Dashboard V4.3.2)
 This file records only facts that have been observed or explicitly confirmed. Planned architecture belongs in `architecture.md` or `networking.md`.
 
 
+
+## 2026-12-08 - Admin and Student timer integration
+
+- Existing production Admin runtime job already updates LabSession after verified pair power operations.
+- Admin and Student share the lifecycle lock.
+- No additional production patch was required.
+- Lifecycle source: [dcc3a37](https://github.com/Alief1150/imnehnet-iac/commit/dcc3a370fa1e865a9dfe0d8f73457ddf2b99dd5f).
+- Source inspection and PHP syntax validation completed.
+- Dedicated Admin browser lifecycle QA remains unverified.
+
 ## 2026-12-08 - Student Dashboard V4.3.2
 
 - Persistent active lab timer deployed.
