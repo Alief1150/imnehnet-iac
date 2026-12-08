@@ -4,6 +4,8 @@ Direktori ini adalah **handoff lintas chat** untuk proyek PBL IMNEHNET. Tujuanny
 
 ## Urutan baca wajib untuk chat baru
 
+**Checkpoint V4.3.4 (8 Desember 2026):** [Realtime timer](./2026-12-08-student-dashboard-v434-handoff.md)
+
 **Checkpoint terbaru (8 Desember 2026):** [Student Dashboard V4.3.3](./2026-12-08-student-dashboard-v433-handoff.md)
 
 **Checkpoint terbaru (8 Desember 2026):** [Student Dashboard V4.3.2](./2026-12-08-student-dashboard-v432-handoff.md)

@@ -1,10 +1,17 @@
 # Current Verified Status
 
-Last update: 2026-12-08 (Student Dashboard V4.3.3)
+Last update: 2026-12-08 (Student Dashboard V4.3.4)
 
 This file records only facts that have been observed or explicitly confirmed. Planned architecture belongs in `architecture.md` or `networking.md`.
 
 
+
+## 2026-12-08 - Student Dashboard V4.3.4
+
+- Realtime local ticker and 3-second visible polling deployed; PHP and Blade validation passed.
+- Browser QA PASS according to operator.
+- Source: [f6c960e](https://github.com/Alief1150/imnehnet-iac/commit/f6c960e6bc718d2e99be36a896952aee16945aaf); reconstructed from successful deployment patch, live byte parity not independently checked.
+- No additional migration or worker restart. Screenshot evidence remains pending.
 
 ## 2026-12-08 - Student Dashboard V4.3.3
 

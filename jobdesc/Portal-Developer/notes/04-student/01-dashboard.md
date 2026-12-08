@@ -2,9 +2,9 @@
 
 - **Proyek:** IMNEHNET - Lab as a Service
 - **PIC:** Septihadi Malik (Portal Developer)
-- **Versi:** V4.3.3
+- **Versi:** V4.3.4
 - **Tanggal:** 8 Desember 2026
-- **Source:** [bfecf26](https://github.com/Alief1150/imnehnet-iac/commit/bfecf260530a4a83c0f3caa082fd57cdeb55124d)
+- **Source:** [f6c960e](https://github.com/Alief1150/imnehnet-iac/commit/f6c960e6bc718d2e99be36a896952aee16945aaf)
 - **Rute:** `/student`
 
 ## 1. Fungsi dan alur
@@ -23,7 +23,7 @@ Dashboard menampilkan statistik personal, progress CTF, durasi aktif, grafik pen
 
 Dashboard mengambil statistik praktikum berdasarkan akun Student yang sedang login.
 
-**Cuplikan source: [StudentDashboard.php L52-L81](https://github.com/Alief1150/imnehnet-iac/blob/bfecf260530a4a83c0f3caa082fd57cdeb55124d/webportal/app/Filament/Pages/StudentDashboard.php#L52-L81)**
+**Cuplikan source: [StudentDashboard.php L52-L81](https://github.com/Alief1150/imnehnet-iac/blob/f6c960e6bc718d2e99be36a896952aee16945aaf/webportal/app/Filament/Pages/StudentDashboard.php#L52-L81)**
 
 ```php
     public function dashboardData(): array
@@ -58,16 +58,71 @@ Dashboard mengambil statistik praktikum berdasarkan akun Student yang sedang log
             ? $sessions->where('course_id', $course->id)->first()
 ```
 
-**Cuplikan source: [student-dashboard.blade.php L104-L115](https://github.com/Alief1150/imnehnet-iac/blob/72de1f391f070ee47c0e2535c44b5b1b8d32e927/webportal/resources/views/filament/pages/student-dashboard.blade.php#L104-L115)**
+**Cuplikan source: [student-dashboard.blade.php L104-L170](https://github.com/Alief1150/imnehnet-iac/blob/f6c960e6bc718d2e99be36a896952aee16945aaf/webportal/resources/views/filament/pages/student-dashboard.blade.php#L104-L170)**
 
 ```blade
                 <article class="card im-v4-stat"><span class="im-v4-stat-icon teal">{!! $svg('server') !!}</span><p>Total Labs</p><strong>{{ $d['total'] }}</strong><small>Aktif &amp; sudah dihapus</small></article>
                 <article class="card im-v4-stat"><span class="im-v4-stat-icon blue">{!! $svg('activity') !!}</span><p>Active Lab</p><strong>{{ $d['active'] }}</strong><small>{{ $d['active'] > 0 ? 'Running / Ready' : 'No active labs' }}</small></article>
                 <article class="card im-v4-stat"><span class="im-v4-stat-icon violet">{!! $svg('circle-check') !!}</span><p>CTF Progress</p><strong>{{ $completed }} / {{ $objectives }}</strong><small>{{ $d['course_name'] }} · latest attempt</small></article>
-                <article class="card im-v4-stat" wire:poll.10s.visible>
+                <article class="card im-v4-stat" wire:poll.3s.visible>
                     <span class="im-v4-stat-icon amber">{!! $svg('clock') !!}</span>
                     <p>Total Lab Time</p>
-                    <strong id="imnehnet-lab-time-v43">{{ $labTimeDisplay }}</strong>
+                    <strong
+                        id="imnehnet-lab-time-v43"
+                        x-data="{
+                            seconds: 0,
+                            running: false,
+                            available: true,
+                            started: 0,
+                            interval: null,
+                            observer: null,
+                            sync() {
+                                this.available = this.$el.dataset.available === '1';
+                                this.seconds = Number(this.$el.dataset.seconds) || 0;
+                                this.running = this.$el.dataset.live === '1';
+                                this.started = performance.now();
+                            },
+                            display() {
+                                if (!this.available) return 'Unavailable';
+                                const elapsed = this.running
+                                    ? Math.floor((performance.now() - this.started) / 1000)
+                                    : 0;
+                                const total = Math.max(0, this.seconds + elapsed);
+                                const h = Math.floor(total / 3600);
+                                const m = Math.floor(total / 60) % 60;
+                                const s = total % 60;
+                                const pad = n => String(n).padStart(2, '0');
+                                return (h ? h + 'h ' : '') + pad(m) + 'm ' + pad(s) + 's';
+                            },
+                            init() {
+                                this.sync();
+                                this.interval = setInterval(() => {
+                                    this.$el.textContent = this.display();
+                                }, 200);
+                                this.observer = new MutationObserver(() => {
+                                    this.sync();
+                                    this.$el.textContent = this.display();
+                                });
+                                this.observer.observe(this.$el, {
+                                    attributes: true,
+                                    attributeFilter: [
+                                        'data-seconds',
+                                        'data-live',
+                                        'data-available',
+                                        'data-sync'
+                                    ]
+                                });
+                            },
+                            destroy() {
+                                clearInterval(this.interval);
+                                this.observer?.disconnect();
+                            }
+                        }"
+                        data-seconds="{{ $labSeconds ?? 0 }}"
+                        data-live="{{ $d['lab_time_live'] ? 1 : 0 }}"
+                        data-available="{{ $labSeconds !== null ? 1 : 0 }}"
+                        data-sync="{{ now()->getTimestamp() }}"
+                    >{{ $labTimeDisplay }}</strong>
                     <small>{{ $d['lab_time_label'] }}</small>
                 </article>
             </section>
@@ -81,9 +136,9 @@ Dashboard mengambil statistik praktikum berdasarkan akun Student yang sedang log
 
 **Fungsi dan mekanisme implementasi**
 
-Total Labs dan Active Lab dihitung dari sesi pengguna. CTF Progress menggunakan attempt terbaru. Total Lab Time menggunakan durasi aktif sesi terbaru, bukan akumulasi seluruh attempt. Timer berhenti saat Stopped dan dilanjutkan saat Resume. V4.3.3 memisahkan durasi sebelum penyelesaian CTF dari penggunaan lab setelah CTF; keduanya dijumlahkan pada Dashboard, sedangkan durasi hasil CTF tetap dibekukan. Tampilan diperbarui melalui polling setiap 10 detik.
+Total Labs dan Active Lab dihitung dari sesi pengguna. CTF Progress menggunakan attempt terbaru. Total Lab Time menggunakan durasi aktif sesi terbaru, bukan akumulasi seluruh attempt. Timer berhenti saat Stopped dan dilanjutkan saat Resume. V4.3.3 memisahkan durasi sebelum penyelesaian CTF dari penggunaan lab setelah CTF; keduanya dijumlahkan pada Dashboard, sedangkan durasi hasil CTF tetap dibekukan. Tampilan diperbarui melalui ticker lokal setiap detik dan polling backend setiap 3 detik.
 
-**Cuplikan source: [StudentDashboard.php L97-L139](https://github.com/Alief1150/imnehnet-iac/blob/bfecf260530a4a83c0f3caa082fd57cdeb55124d/webportal/app/Filament/Pages/StudentDashboard.php#L97-L139)**
+**Cuplikan source: [StudentDashboard.php L97-L139](https://github.com/Alief1150/imnehnet-iac/blob/f6c960e6bc718d2e99be36a896952aee16945aaf/webportal/app/Filament/Pages/StudentDashboard.php#L97-L139)**
 
 ```php
         // IMNEHNET_PERSISTENT_LAB_TIMER_V432
@@ -235,13 +290,68 @@ Total Labs dan Active Lab dihitung dari sesi pengguna. CTF Progress menggunakan 
 
 ```
 
-**Cuplikan source: [student-dashboard.blade.php L107-L113](https://github.com/Alief1150/imnehnet-iac/blob/72de1f391f070ee47c0e2535c44b5b1b8d32e927/webportal/resources/views/filament/pages/student-dashboard.blade.php#L107-L113)**
+**Cuplikan source: [student-dashboard.blade.php L107-L168](https://github.com/Alief1150/imnehnet-iac/blob/f6c960e6bc718d2e99be36a896952aee16945aaf/webportal/resources/views/filament/pages/student-dashboard.blade.php#L107-L168)**
 
 ```blade
-                <article class="card im-v4-stat" wire:poll.10s.visible>
+                <article class="card im-v4-stat" wire:poll.3s.visible>
                     <span class="im-v4-stat-icon amber">{!! $svg('clock') !!}</span>
                     <p>Total Lab Time</p>
-                    <strong id="imnehnet-lab-time-v43">{{ $labTimeDisplay }}</strong>
+                    <strong
+                        id="imnehnet-lab-time-v43"
+                        x-data="{
+                            seconds: 0,
+                            running: false,
+                            available: true,
+                            started: 0,
+                            interval: null,
+                            observer: null,
+                            sync() {
+                                this.available = this.$el.dataset.available === '1';
+                                this.seconds = Number(this.$el.dataset.seconds) || 0;
+                                this.running = this.$el.dataset.live === '1';
+                                this.started = performance.now();
+                            },
+                            display() {
+                                if (!this.available) return 'Unavailable';
+                                const elapsed = this.running
+                                    ? Math.floor((performance.now() - this.started) / 1000)
+                                    : 0;
+                                const total = Math.max(0, this.seconds + elapsed);
+                                const h = Math.floor(total / 3600);
+                                const m = Math.floor(total / 60) % 60;
+                                const s = total % 60;
+                                const pad = n => String(n).padStart(2, '0');
+                                return (h ? h + 'h ' : '') + pad(m) + 'm ' + pad(s) + 's';
+                            },
+                            init() {
+                                this.sync();
+                                this.interval = setInterval(() => {
+                                    this.$el.textContent = this.display();
+                                }, 200);
+                                this.observer = new MutationObserver(() => {
+                                    this.sync();
+                                    this.$el.textContent = this.display();
+                                });
+                                this.observer.observe(this.$el, {
+                                    attributes: true,
+                                    attributeFilter: [
+                                        'data-seconds',
+                                        'data-live',
+                                        'data-available',
+                                        'data-sync'
+                                    ]
+                                });
+                            },
+                            destroy() {
+                                clearInterval(this.interval);
+                                this.observer?.disconnect();
+                            }
+                        }"
+                        data-seconds="{{ $labSeconds ?? 0 }}"
+                        data-live="{{ $d['lab_time_live'] ? 1 : 0 }}"
+                        data-available="{{ $labSeconds !== null ? 1 : 0 }}"
+                        data-sync="{{ now()->getTimestamp() }}"
+                    >{{ $labTimeDisplay }}</strong>
                     <small>{{ $d['lab_time_label'] }}</small>
                 </article>
             </section>
@@ -255,7 +365,7 @@ Total Labs dan Active Lab dihitung dari sesi pengguna. CTF Progress menggunakan 
 
 Tautan Lihat Semua mengarahkan Student ke halaman History melalui route /student/history.
 
-**Cuplikan source: [student-dashboard.blade.php L140](https://github.com/Alief1150/imnehnet-iac/blob/084a477b2964085c0182e5a1659d07561bceeb8f/webportal/resources/views/filament/pages/student-dashboard.blade.php#L140)**
+**Cuplikan source: [student-dashboard.blade.php L195-L195](https://github.com/Alief1150/imnehnet-iac/blob/f6c960e6bc718d2e99be36a896952aee16945aaf/webportal/resources/views/filament/pages/student-dashboard.blade.php#L195-L195)**
 
 ```blade
             <section class="im-v4-history" id="im-v4-history"><div class="im-v4-section-head"><div><h2>History</h2><p class="im-v4-history-sub">Tiga sesi lab terbaru</p></div><a href="{{ url('/student/history') }}" class="im-v4-see-all">Lihat Semua {!! $svg('arrow-right') !!}</a></div>
@@ -269,7 +379,7 @@ Tautan Lihat Semua mengarahkan Student ke halaman History melalui route /student
 
 Riwayat menampilkan course, status, waktu mulai dan durasi. Durasi historis yang tidak lengkap tidak dianggap sebagai durasi aktif penuh.
 
-**Cuplikan source: [student-dashboard.blade.php L140-L149](https://github.com/Alief1150/imnehnet-iac/blob/72de1f391f070ee47c0e2535c44b5b1b8d32e927/webportal/resources/views/filament/pages/student-dashboard.blade.php#L140-L149)**
+**Cuplikan source: [student-dashboard.blade.php L195-L204](https://github.com/Alief1150/imnehnet-iac/blob/f6c960e6bc718d2e99be36a896952aee16945aaf/webportal/resources/views/filament/pages/student-dashboard.blade.php#L195-L204)**
 
 ```blade
             <section class="im-v4-history" id="im-v4-history"><div class="im-v4-section-head"><div><h2>History</h2><p class="im-v4-history-sub">Tiga sesi lab terbaru</p></div><a href="{{ url('/student/history') }}" class="im-v4-see-all">Lihat Semua {!! $svg('arrow-right') !!}</a></div>
@@ -306,7 +416,7 @@ Riwayat menampilkan course, status, waktu mulai dan durasi. Durasi historis yang
 
 Statistik terdiri atas grafik aktivitas lab, objective progress dan penggunaan terminal. Perhitungan periode menggunakan zona waktu Asia/Jakarta.
 
-**Cuplikan source: [StudentDashboard.php L137-L193](https://github.com/Alief1150/imnehnet-iac/blob/bfecf260530a4a83c0f3caa082fd57cdeb55124d/webportal/app/Filament/Pages/StudentDashboard.php#L137-L193)**
+**Cuplikan source: [StudentDashboard.php L137-L193](https://github.com/Alief1150/imnehnet-iac/blob/f6c960e6bc718d2e99be36a896952aee16945aaf/webportal/app/Filament/Pages/StudentDashboard.php#L137-L193)**
 
 ```php
         // Calendar buckets use WIB without changing database timezone.
@@ -368,7 +478,7 @@ Statistik terdiri atas grafik aktivitas lab, objective progress dan penggunaan t
             }
 ```
 
-**Cuplikan source: [student-dashboard.blade.php L114-L140](https://github.com/Alief1150/imnehnet-iac/blob/72de1f391f070ee47c0e2535c44b5b1b8d32e927/webportal/resources/views/filament/pages/student-dashboard.blade.php#L114-L140)**
+**Cuplikan source: [student-dashboard.blade.php L169-L195](https://github.com/Alief1150/imnehnet-iac/blob/f6c960e6bc718d2e99be36a896952aee16945aaf/webportal/resources/views/filament/pages/student-dashboard.blade.php#L169-L195)**
 
 ```blade
             <div class="im-v4-section-head"><h2>Usage Statistics</h2></div>
@@ -408,7 +518,7 @@ Statistik terdiri atas grafik aktivitas lab, objective progress dan penggunaan t
 
 Week menampilkan tujuh hari terakhir, Month menampilkan tanggal pada bulan berjalan, dan Year menggunakan periode bulanan sejak Januari. Aktivitas dihitung sebagai jumlah sesi berdasarkan started_at.
 
-**Cuplikan source: [StudentDashboard.php L196-L220](https://github.com/Alief1150/imnehnet-iac/blob/bfecf260530a4a83c0f3caa082fd57cdeb55124d/webportal/app/Filament/Pages/StudentDashboard.php#L196-L220)**
+**Cuplikan source: [StudentDashboard.php L196-L220](https://github.com/Alief1150/imnehnet-iac/blob/f6c960e6bc718d2e99be36a896952aee16945aaf/webportal/app/Filament/Pages/StudentDashboard.php#L196-L220)**
 
 ```php
         // Count starts as discrete sessions, not fractional values.
@@ -438,7 +548,7 @@ Week menampilkan tujuh hari terakhir, Month menampilkan tanggal pada bulan berja
         $intervals = [];
 ```
 
-**Cuplikan source: [student-dashboard.blade.php L119-L125](https://github.com/Alief1150/imnehnet-iac/blob/72de1f391f070ee47c0e2535c44b5b1b8d32e927/webportal/resources/views/filament/pages/student-dashboard.blade.php#L119-L125)**
+**Cuplikan source: [student-dashboard.blade.php L174-L180](https://github.com/Alief1150/imnehnet-iac/blob/f6c960e6bc718d2e99be36a896952aee16945aaf/webportal/resources/views/filament/pages/student-dashboard.blade.php#L174-L180)**
 
 ```blade
                         <select class="im-v43-period" id="im-v43-activity-period" aria-label="Lab session activity period">
@@ -458,7 +568,7 @@ Week menampilkan tujuh hari terakhir, Month menampilkan tanggal pada bulan berja
 
 Progress objective dihitung berdasarkan objective Completed pada attempt terbaru dibandingkan total objective course.
 
-**Cuplikan source: [StudentDashboard.php L80-L98](https://github.com/Alief1150/imnehnet-iac/blob/bfecf260530a4a83c0f3caa082fd57cdeb55124d/webportal/app/Filament/Pages/StudentDashboard.php#L80-L98)**
+**Cuplikan source: [StudentDashboard.php L80-L98](https://github.com/Alief1150/imnehnet-iac/blob/f6c960e6bc718d2e99be36a896952aee16945aaf/webportal/app/Filament/Pages/StudentDashboard.php#L80-L98)**
 
 ```php
         $latestAttempt = $course
@@ -482,7 +592,7 @@ Progress objective dihitung berdasarkan objective Completed pada attempt terbaru
         $current = $sessions->first();
 ```
 
-**Cuplikan source: [student-dashboard.blade.php L127-L127](https://github.com/Alief1150/imnehnet-iac/blob/72de1f391f070ee47c0e2535c44b5b1b8d32e927/webportal/resources/views/filament/pages/student-dashboard.blade.php#L127-L127)**
+**Cuplikan source: [student-dashboard.blade.php L182-L182](https://github.com/Alief1150/imnehnet-iac/blob/f6c960e6bc718d2e99be36a896952aee16945aaf/webportal/resources/views/filament/pages/student-dashboard.blade.php#L182-L182)**
 
 ```blade
                 <article class="card im-v4-chart"><h3>Pentest Objective Progress</h3><div class="im-v4-chart-area" id="im-v4-completion" aria-label="Completed objectives"></div><p class="im-v4-chart-caption">{{ $completed }} / {{ $objectives }} objectives</p></article>
@@ -496,7 +606,7 @@ Progress objective dihitung berdasarkan objective Completed pada attempt terbaru
 
 Penggunaan terminal dihitung berdasarkan interval TerminalSession Guided CTF milik pengguna. Interval yang bertumpang tindih digabung untuk menghindari double counting. Nilai mentah berupa detik.
 
-**Cuplikan source: [StudentDashboard.php L218-L283](https://github.com/Alief1150/imnehnet-iac/blob/bfecf260530a4a83c0f3caa082fd57cdeb55124d/webportal/app/Filament/Pages/StudentDashboard.php#L218-L283)**
+**Cuplikan source: [StudentDashboard.php L218-L283](https://github.com/Alief1150/imnehnet-iac/blob/f6c960e6bc718d2e99be36a896952aee16945aaf/webportal/app/Filament/Pages/StudentDashboard.php#L218-L283)**
 
 ```php
         // Historical Guided CTF terminal grants.
@@ -567,7 +677,7 @@ Penggunaan terminal dihitung berdasarkan interval TerminalSession Guided CTF mil
                 $merged[$last][1] = max(
 ```
 
-**Cuplikan source: [StudentDashboard.php L271-L308](https://github.com/Alief1150/imnehnet-iac/blob/bfecf260530a4a83c0f3caa082fd57cdeb55124d/webportal/app/Filament/Pages/StudentDashboard.php#L271-L308)**
+**Cuplikan source: [StudentDashboard.php L271-L308](https://github.com/Alief1150/imnehnet-iac/blob/f6c960e6bc718d2e99be36a896952aee16945aaf/webportal/app/Filament/Pages/StudentDashboard.php#L271-L308)**
 
 ```php
         // Merge overlapping grants to avoid double-counting time.
@@ -610,7 +720,7 @@ Penggunaan terminal dihitung berdasarkan interval TerminalSession Guided CTF mil
             'total' => $sessions->count(),
 ```
 
-**Cuplikan source: [student-dashboard.blade.php L131-L137](https://github.com/Alief1150/imnehnet-iac/blob/72de1f391f070ee47c0e2535c44b5b1b8d32e927/webportal/resources/views/filament/pages/student-dashboard.blade.php#L131-L137)**
+**Cuplikan source: [student-dashboard.blade.php L186-L192](https://github.com/Alief1150/imnehnet-iac/blob/f6c960e6bc718d2e99be36a896952aee16945aaf/webportal/resources/views/filament/pages/student-dashboard.blade.php#L186-L192)**
 
 ```blade
                         <select class="im-v43-period" id="im-v43-usage-period" aria-label="Pentest terminal usage period">
@@ -757,7 +867,7 @@ Student Stop/Resume juga menyimpan status LabSession melalui model Eloquent.
 | Student Stop | Durasi dibekukan |
 | Student Resume | Melanjutkan durasi aktif sebelumnya, termasuk setelah CTF selesai |
 
-Untuk sesi dengan `completed_at`, durasi hasil CTF tetap dibekukan. V4.3.3 menambahkan pencatatan terpisah setelah Admin atau Student menyalakan kembali lab. Tampilan Dashboard diperbarui melalui polling 10 detik ketika kartu terlihat.
+Untuk sesi dengan `completed_at`, durasi hasil CTF tetap dibekukan. V4.3.3 menambahkan pencatatan terpisah setelah Admin atau Student menyalakan kembali lab. Tampilan Dashboard diperbarui melalui ticker lokal setiap detik dan polling backend 3 detik ketika kartu terlihat.
 
 **Validasi V4.3.3:** operator mengonfirmasi browser Admin Stop/Start PASS. Worker baru PID 3492394; migration berhasil dan regresi tambahan 10/10 PASS.
 
@@ -913,3 +1023,24 @@ Setelah CTF selesai, durasi hasil CTF tidak berubah. Jika lab dinyalakan kembali
 - Queue worker 3473878 diganti 3492394; supervisor tetap 190697.
 - Browser Admin Stop/Start: PASS menurut operator; screenshot menunjukkan 53m 10s, Active lab time after CTF dan CTF 6/6.
 - Pengujian ini bukan verifikasi seluruh portal atau pengukuran ulang durasi historis.
+
+## Pembaruan V4.3.4 - Realtime timer
+
+Alpine.js memperbarui tampilan detik secara lokal berdasarkan waktu monotonik `performance.now()`. Livewire melakukan polling setiap 3 detik ketika kartu terlihat; atribut data membawa durasi dan status otoritatif dari backend. MutationObserver menyinkronkan ticker saat atribut berubah; cleanup menghentikan interval ketika komponen dilepas. Stop/Start lintas browser mengikuti polling berikutnya, bukan push WebSocket instan. Durasi CTF dan database tidak diubah.
+
+**Cuplikan source: [StudentDashboard.php L315-L324](https://github.com/Alief1150/imnehnet-iac/blob/f6c960e6bc718d2e99be36a896952aee16945aaf/webportal/app/Filament/Pages/StudentDashboard.php#L315-L324)**
+
+```php
+            // IMNEHNET_REALTIME_TIMER_V434
+            'lab_time_live' => $current !== null
+                && in_array($currentStatus, ['READY', 'RUNNING'], true)
+                && $labTimeSeconds !== null
+                && (
+                    ($current->completed_at === null
+                        && $current->active_started_at !== null)
+                    || $current->post_completion_started_at !== null
+                ),
+
+```
+
+Validasi operator: PHP syntax, Blade compilation, view cache clear dan browser realtime timer PASS. Tidak ada migration atau restart queue tambahan.
