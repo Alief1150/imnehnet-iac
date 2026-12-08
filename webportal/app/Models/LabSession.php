@@ -35,6 +35,9 @@ class LabSession extends Model
             'current_objective' => 'integer',
             'started_at' => 'datetime',
             'completed_at' => 'datetime',
+            'active_duration_seconds' => 'integer',
+            'active_started_at' => 'datetime',
+            'active_duration_partial' => 'boolean',
         ];
     }
 
@@ -204,14 +207,117 @@ class LabSession extends Model
      * Null before the session has a start, and equal to the whole run rather than
      * growing without limit once it has a finish.
      */
+
+    // IMNEHNET_PERSISTENT_LAB_TIMER_V432
+
+    protected static function booted(): void
+    {
+        static::saving(function (self $session): void {
+            $session->syncActiveTimer();
+        });
+    }
+
+    public function syncActiveTimer(
+        ?\Carbon\CarbonInterface $at = null
+    ): void {
+        $at ??= now();
+
+        $status = $this->status?->value;
+        $previous = $this->getRawOriginal('status');
+
+        $running = in_array(
+            $status, ['READY', 'RUNNING'], true
+        ) && $this->completed_at === null;
+
+        if (
+            !$this->exists ||
+            ($previous === 'RESETTING' && $status === 'READY')
+        ) {
+            $this->active_duration_seconds = 0;
+            $this->active_duration_partial = false;
+            $this->active_started_at = $running ? $at : null;
+            return;
+        }
+
+        if (!$this->isDirty(['status', 'completed_at'])) {
+            return;
+        }
+
+        if ($this->active_duration_seconds === null) {
+            if ($running) {
+                $this->active_duration_seconds = 0;
+                $this->active_duration_partial = true;
+                $this->active_started_at = $at;
+            }
+            return;
+        }
+
+        if (!$running && $this->active_started_at) {
+            $end = $at->getTimestamp();
+
+            if ($this->completed_at) {
+                $end = min(
+                    $end,
+                    $this->completed_at->getTimestamp()
+                );
+            }
+
+            $this->active_duration_seconds += max(
+                0,
+                $end - $this->active_started_at->getTimestamp()
+            );
+
+            $this->active_started_at = null;
+        }
+
+        if ($running && !$this->active_started_at) {
+            $this->active_started_at = $at;
+        }
+    }
+
+    public function activeDurationSeconds(
+        ?int $nowTimestamp = null
+    ): ?int {
+        if ($this->active_duration_seconds === null) {
+            if (!$this->started_at || !$this->completed_at) {
+                return null;
+            }
+
+            return max(
+                0,
+                $this->completed_at->getTimestamp()
+                - $this->started_at->getTimestamp()
+            );
+        }
+
+        $seconds = max(0, (int) $this->active_duration_seconds);
+
+        if (
+            $this->active_started_at &&
+            !$this->completed_at &&
+            in_array(
+                $this->status?->value,
+                ['READY', 'RUNNING'],
+                true
+            )
+        ) {
+            $seconds += max(
+                0,
+                ($nowTimestamp ?? now()->getTimestamp())
+                - $this->active_started_at->getTimestamp()
+            );
+        }
+
+        return $seconds;
+    }
+
     public function durationSeconds(): ?int
     {
-        if ($this->started_at === null) {
+        if ($this->active_duration_partial) {
             return null;
         }
 
-        $end = $this->completed_at ?? now();
-
-        return max(0, $this->started_at->diffInSeconds($end));
+        return $this->activeDurationSeconds();
     }
+
 }

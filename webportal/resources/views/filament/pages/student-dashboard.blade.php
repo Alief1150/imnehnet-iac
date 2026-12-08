@@ -39,10 +39,60 @@
         $path = $map[$name] ?? $map['box'];
         return '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . $path . '</svg>';
     };
-    $chartPayload = ['days' => $d['days'] ?? [], 'activity' => $d['activity'] ?? [], 'usage' => $d['usage'] ?? [], 'completed' => $completed, 'objectives' => $objectives];
+    $labSeconds = $d['lab_time_seconds'];
+    $labTimeDisplay = $labSeconds === null
+        ? 'Unavailable'
+        : ($labSeconds >= 3600
+            ? sprintf(
+                '%dh %02dm %02ds',
+                intdiv($labSeconds, 3600),
+                intdiv($labSeconds % 3600, 60),
+                $labSeconds % 60
+            )
+            : sprintf(
+                '%02dm %02ds',
+                intdiv($labSeconds, 60),
+                $labSeconds % 60
+            ));
+    $chartPayload = ['days' => $d['days'] ?? [], 'activity' => $d['activity'] ?? [], 'usage' => $d['usage'] ?? [], 'completed' => $completed, 'objectives' => $objectives, 'periods' => $d['periods'] ?? []];
 @endphp
 <link rel="stylesheet" href="{{ asset('imnehnet-v4-assets/assets/imnehnet-dashboard-v4-DB3fqm2y.css') }}">
-<script type="module" src="{{ asset('imnehnet-v4-assets/assets/imnehnet-dashboard-v4-DgQKp-cH.js') }}" defer></script>
+<script type="module" src="{{ asset('imnehnet-v4-assets/assets/imnehnet-dashboard-v43.js') }}" defer></script>
+
+<style>
+#im-v4 .im-v43-chart-head {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+    flex-wrap:wrap;
+}
+#im-v4 .im-v43-chart-head h3 {
+    margin:0;
+}
+#im-v4 .im-v43-period {
+    padding:5px 9px;
+    border:1px solid rgba(173,190,217,.22);
+    border-radius:8px;
+    background:#1b2942;
+    color:#d9e4f7;
+    font-size:11px;
+    line-height:1.4;
+    cursor:pointer;
+}
+#im-v4 .im-v43-period:focus-visible {
+    outline:2px solid #56d9ce;
+    outline-offset:2px;
+}
+#im-v4[data-theme="light"] .im-v43-period {
+    background:#f4f6ff;
+    color:#273953;
+    border-color:#cad5e7;
+}
+#im-v4 #imnehnet-lab-time-v43 {
+    font-variant-numeric:tabular-nums;
+}
+</style>
 <div id="im-v4" class="im-v4" data-theme="dark" data-im-v4-root wire:ignore.self>
     <div class="im-v4-ambient" aria-hidden="true"></div>
     @include('filament.pages.partials.student-shell-sidebar')
@@ -54,13 +104,38 @@
                 <article class="card im-v4-stat"><span class="im-v4-stat-icon teal">{!! $svg('server') !!}</span><p>Total Labs</p><strong>{{ $d['total'] }}</strong><small>Aktif &amp; sudah dihapus</small></article>
                 <article class="card im-v4-stat"><span class="im-v4-stat-icon blue">{!! $svg('activity') !!}</span><p>Active Lab</p><strong>{{ $d['active'] }}</strong><small>{{ $d['active'] > 0 ? 'Running / Ready' : 'No active labs' }}</small></article>
                 <article class="card im-v4-stat"><span class="im-v4-stat-icon violet">{!! $svg('circle-check') !!}</span><p>CTF Progress</p><strong>{{ $completed }} / {{ $objectives }}</strong><small>{{ $d['course_name'] }} · latest attempt</small></article>
-                <article class="card im-v4-stat"><span class="im-v4-stat-icon amber">{!! $svg('clock') !!}</span><p>Total Lab Time</p><strong id="imnehnet-lab-time-v3" data-seconds="{{ (int) ($d['lab_time_seconds'] ?? 0) }}" data-live="{{ (int) ($d['lab_time_active_count'] ?? 0) }}">{{ intdiv(max(0, (int) ($d['lab_time_seconds'] ?? 0)), 60) }}</strong><small>Akumulasi waktu lab</small></article>
+                <article class="card im-v4-stat" wire:poll.10s.visible>
+                    <span class="im-v4-stat-icon amber">{!! $svg('clock') !!}</span>
+                    <p>Total Lab Time</p>
+                    <strong id="imnehnet-lab-time-v43">{{ $labTimeDisplay }}</strong>
+                    <small>{{ $d['lab_time_label'] }}</small>
+                </article>
             </section>
-            <div class="im-v4-section-head"><h2>Usage Statistics</h2><span class="im-v4-period badge">Last 7 Days</span></div>
-            <section class="im-v4-charts" aria-label="Usage charts">
-                <article class="card im-v4-chart"><h3>Lab Session Activity (Daily)</h3><div class="im-v4-chart-area" id="im-v4-activity" aria-label="Activity in the last 7 days"></div></article>
+            <div class="im-v4-section-head"><h2>Usage Statistics</h2></div>
+            <section class="im-v4-charts" aria-label="Usage charts" wire:ignore>
+                <article class="card im-v4-chart">
+                    <div class="im-v43-chart-head">
+                        <h3>Lab Session Activity</h3>
+                        <select class="im-v43-period" id="im-v43-activity-period" aria-label="Lab session activity period">
+                            <option value="week">Week</option>
+                            <option value="month">Month</option>
+                            <option value="year">Year</option>
+                        </select>
+                    </div>
+                    <div class="im-v4-chart-area" id="im-v4-activity" aria-label="Lab session activity"></div>
+                </article>
                 <article class="card im-v4-chart"><h3>Pentest Objective Progress</h3><div class="im-v4-chart-area" id="im-v4-completion" aria-label="Completed objectives"></div><p class="im-v4-chart-caption">{{ $completed }} / {{ $objectives }} objectives</p></article>
-                <article class="card im-v4-chart"><h3>Pentest Terminal Usage (Hours)</h3><div class="im-v4-chart-area" id="im-v4-usage" aria-label="Usage hours in the last 7 days"></div></article>
+                <article class="card im-v4-chart">
+                    <div class="im-v43-chart-head">
+                        <h3>Pentest Terminal Usage</h3>
+                        <select class="im-v43-period" id="im-v43-usage-period" aria-label="Pentest terminal usage period">
+                            <option value="week">Week</option>
+                            <option value="month">Month</option>
+                            <option value="year">Year</option>
+                        </select>
+                    </div>
+                    <div class="im-v4-chart-area" id="im-v4-usage" aria-label="Guided CTF terminal usage"></div>
+                </article>
             </section>
             <section class="im-v4-history" id="im-v4-history"><div class="im-v4-section-head"><div><h2>History</h2><p class="im-v4-history-sub">Tiga sesi lab terbaru</p></div><a href="{{ url('/student/history') }}" class="im-v4-see-all">Lihat Semua {!! $svg('arrow-right') !!}</a></div>
                 <div class="im-v4-table-wrap"><table class="table im-v4-table"><thead><tr><th>Course</th><th>Status</th><th>Started At</th><th>Duration</th></tr></thead><tbody>
@@ -86,21 +161,8 @@
         @endforeach
     </nav>
     <div class="im-v4-search-dialog" data-im-v4-search-dialog hidden role="dialog" aria-modal="true" aria-label="Search IMNEHNET"><div class="im-v4-search-panel card"><div class="im-v4-search-input-row">{!! $svg('search') !!}<input class="input" type="search" placeholder="Search pages..." data-im-v4-search-input><button class="btn btn-square" type="button" data-im-v4-search-close aria-label="Close">{!! $svg('x') !!}</button></div><nav class="im-v4-search-links">@foreach($links as $link)<a href="{{ $link[1] }}" data-im-v4-search-item>{!! $svg($link[2]) !!}{{ $link[0] }}</a>@endforeach</nav><p class="im-v4-search-hint">Quick navigation · Esc to close</p></div></div>
-    <script type="application/json" id="im-v4-chart-data">{!! json_encode($chartPayload, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
+    <script type="application/json" id="im-v4-chart-data" wire:ignore>{!! json_encode($chartPayload, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
 </div>
-    <!-- IMNEHNET_LAB_TIME_V3: only visual ticker; duration calculation stays server-side. -->
-    <script data-imnehnet-lab-time-v3>
-(function(){
- function mount(){const el=document.getElementById('imnehnet-lab-time-v3');if(!el||el.dataset.minuteMounted==='1')return;
-   el.dataset.minuteMounted='1';const base=Math.max(0,Number(el.dataset.seconds)||0),active=Math.max(0,Number(el.dataset.live)||0),start=performance.now();
-   function update(){if(!el.isConnected){clearInterval(t);return}const seconds=Math.floor(base+active*(performance.now()-start)/1000);
-     const minutes=Math.floor(seconds/60);el.textContent=minutes===0?'0':minutes>=60?(Math.floor(minutes/60)+' jam'):(minutes+' menit');}
-   const t=setInterval(update,5000);update();
- }
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();
- document.addEventListener('livewire:navigated',mount);
-})();
-</script>
 @include('filament.pages.partials.student-shell-global')
 </x-filament-panels::page>
 

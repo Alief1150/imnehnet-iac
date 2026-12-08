@@ -190,10 +190,16 @@ final class AdminPairedLabDeletionService
                             ->update(['status' => $oldStatus->value]);
                     }
 
-                    LabSession::query()
+                    $restoredLab = LabSession::query()
                         ->whereKey($labId)
                         ->where('status', LabSessionStatus::Deleting->value)
-                        ->update(['status' => $previousStatus->value]);
+                        ->first();
+
+                    if ($restoredLab !== null) {
+                        $restoredLab->forceFill([
+                            'status' => $previousStatus,
+                        ])->save();
+                    }
 
                     foreach ([
                         [$attacker, $originalAttackerOwner],

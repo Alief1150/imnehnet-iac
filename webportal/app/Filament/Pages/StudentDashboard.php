@@ -48,125 +48,280 @@ class StudentDashboard extends BaseDashboard
         return null;
     }
 
+    // IMNEHNET_DASHBOARD_ANALYTICS_V431
     public function dashboardData(): array
     {
         $uid = auth()->id();
-        $days = collect(range(6, 0))->map(fn ($i) => now()->startOfDay()->subDays($i));
-        $empty = [
-            'total' => 0, 'active' => 0, 'completed' => 0, 'objectives' => 0,
-            'hours' => 0, 'activity' => array_fill(0, 7, 0),
-            'usage' => array_fill(0, 7, 0), 'history' => collect(),
-            'days' => $days->map(fn ($day) => $day->format('D'))->all(),
-            'course_name' => 'Web Server Breach',
-        ];
-        if (! $uid) {
-            return $empty;
-        }
+        $now = now('Asia/Jakarta')->toImmutable();
+        $nowTs = $now->getTimestamp();
 
-        $sessions = LabSession::query()->where('user_id', $uid)
-            ->with('course')->orderByDesc('id')->get();
-        $active = $sessions->filter(fn ($s) => in_array(
-            $s->status?->value ?? $s->status, ['READY', 'RUNNING'], true
-        ))->count();
-
-        // The course is identified by its persisted slug, not by session count.
-        // Prefer the student's most recent course, otherwise use the MVP course.
-        $course = $sessions->first()?->course
-            ?? \App\Models\Course::webServerBreach();
-        $courseSessions = $course
-            ? $sessions->where('course_id', $course->id)
+        $sessions = $uid
+            ? LabSession::query()
+                ->where('user_id', $uid)
+                ->with('course')
+                ->orderByDesc('id')
+                ->get()
             : collect();
-        $latestAttempt = $courseSessions->first();
+
+        $active = $sessions->filter(
+            fn ($s) => in_array(
+                $s->status?->value ?? $s->status,
+                ['READY', 'RUNNING'],
+                true
+            )
+        )->count();
+
+        // Preserve existing latest-attempt objective semantics.
+        $course = $uid
+            ? ($sessions->first()?->course
+                ?? \App\Models\Course::webServerBreach())
+            : null;
+
+        $latestAttempt = $course
+            ? $sessions->where('course_id', $course->id)->first()
+            : null;
+
         $objectives = $course?->objectives()->count() ?? 0;
+
         $completed = $latestAttempt
-            ? min($objectives, $latestAttempt->progress()
-                ->where('status', \App\Enums\ObjectiveStatus::Completed->value)
-                ->count())
+            ? min(
+                $objectives,
+                $latestAttempt->progress()
+                    ->where(
+                        'status',
+                        \App\Enums\ObjectiveStatus::Completed->value
+                    )->count()
+            )
             : 0;
 
-        // Daily session activity counts only actual starts on that date.
-        $activity = array_fill(0, 7, 0);
-        foreach ($sessions as $session) {
-            if (! $session->started_at) {
-                continue;
-            }
-            foreach ($days as $i => $day) {
-                if ($session->started_at->isSameDay($day)) {
-                    $activity[$i]++;
-                    break;
-                }
+        // IMNEHNET_PERSISTENT_LAB_TIMER_V432
+        $current = $sessions->first();
+        $currentStatus = $current?->status?->value;
+
+        $labTimeSeconds = 0;
+        $labTimeLabel = 'No current lab';
+
+        if (in_array(
+            $currentStatus,
+            ['READY', 'RUNNING', 'STOPPED', 'COMPLETED'],
+            true
+        )) {
+            $labTimeSeconds = $current->activeDurationSeconds($nowTs);
+
+            $labTimeLabel = match (true) {
+                $labTimeSeconds === null
+                    => 'Session duration unavailable',
+                (bool) $current->active_duration_partial
+                    => 'Partial time since timer upgrade',
+                $current->active_duration_seconds === null
+                    => 'Legacy recorded elapsed time',
+                $current->completed_at !== null
+                    => 'CTF duration recorded',
+                $currentStatus === 'STOPPED'
+                    => 'Session paused',
+                default
+                    => 'Current active lab time',
+            };
+        } elseif (in_array(
+            $currentStatus,
+            ['CREATING', 'PROVISIONING', 'CONFIGURING', 'RESETTING'],
+            true
+        )) {
+            $labTimeLabel = 'Preparing lab session';
+        }
+
+        // Calendar buckets use WIB without changing database timezone.
+        $definitions = [
+            'week' => [
+                $now->startOfDay()->subDays(6),
+                7,
+                false,
+            ],
+            'month' => [
+                $now->startOfMonth(),
+                (int) $now->day,
+                false,
+            ],
+            'year' => [
+                $now->startOfYear(),
+                (int) $now->month,
+                true,
+            ],
+        ];
+
+        $periods = [];
+        $buckets = [];
+        $earliest = $nowTs;
+
+        foreach ($definitions as $key => [$first, $count, $monthly]) {
+            $periods[$key] = [
+                'labels' => [],
+                'activity' => array_fill(0, $count, 0),
+                'usage' => array_fill(0, $count, 0),
+            ];
+
+            $buckets[$key] = [];
+
+            for ($i = 0; $i < $count; $i++) {
+                $from = $monthly
+                    ? $first->addMonths($i)
+                    : $first->addDays($i);
+
+                $until = $monthly
+                    ? $from->addMonth()
+                    : $from->addDay();
+
+                $buckets[$key][] = [
+                    $from->getTimestamp(),
+                    $until->getTimestamp(),
+                ];
+
+                $periods[$key]['labels'][] = $from->format(
+                    $key === 'week'
+                        ? 'D'
+                        : ($monthly ? 'M' : 'j M')
+                );
+
+                $earliest = min(
+                    $earliest,
+                    $from->getTimestamp()
+                );
             }
         }
 
-        // Terminal activity is the closest existing evidence of active pentesting.
-        // Do not treat a provisioned but idle VM as hours of usage.
-        $usageSeconds = array_fill(0, 7, 0);
-        $totalSeconds = 0;
-        $environmentIds = $sessions->pluck('attacker_environment_id')
-            ->filter()->unique()->values()->all();
-        if ($environmentIds) {
-            $terminals = \App\Models\TerminalSession::query()
-                ->where('user_id', $uid)
-                ->whereIn('lab_environment_id', $environmentIds)
-                ->get(['created_at', 'closed_at', 'expires_at']);
-            foreach ($terminals as $terminal) {
-                $start = $terminal->created_at;
-                if (! $start) {
-                    continue;
-                }
-                $end = $terminal->closed_at ?? $terminal->expires_at;
-                if (! $end) {
-                    continue;
-                }
-                if ($end->isFuture()) {
-                    $end = now();
-                }
-                if ($end->lessThanOrEqualTo($start)) {
-                    continue;
-                }
-                $totalSeconds += $start->diffInSeconds($end);
-                foreach ($days as $i => $day) {
-                    $dayEnd = $day->copy()->addDay();
-                    $from = $start->greaterThan($day) ? $start : $day;
-                    $until = $end->lessThan($dayEnd) ? $end : $dayEnd;
-                    if ($until->greaterThan($from)) {
-                        $usageSeconds[$i] += $from->diffInSeconds($until);
+        // Count starts as discrete sessions, not fractional values.
+        foreach ($sessions as $session) {
+            if (!$session->started_at) {
+                continue;
+            }
+
+            $timestamp = $session->started_at->getTimestamp();
+
+            if ($timestamp > $nowTs) {
+                continue;
+            }
+
+            foreach ($buckets as $key => $ranges) {
+                foreach ($ranges as $i => [$from, $until]) {
+                    if ($timestamp >= $from && $timestamp < $until) {
+                        $periods[$key]['activity'][$i]++;
+                        break;
                     }
                 }
             }
         }
 
-                // IMNEHNET_LAB_TIME_V3: authoritative aggregate for dashboard display.
-        // CLOSED sessions without completed_at are excluded (no reliable end time).
-        $labTimeSeconds = 0;
-        $labTimeActiveCount = 0;
-        foreach ($sessions as $timeSession) {
-            if (! $timeSession->started_at) {
-                continue;
-            }
-            $timeStatus = $timeSession->status?->value ?? (string) $timeSession->status;
-            if ($timeSession->completed_at) {
-                $labTimeSeconds += max(0, (int) $timeSession->started_at->diffInSeconds($timeSession->completed_at));
-            } elseif (in_array($timeStatus, ['READY', 'RUNNING'], true)) {
-                $labTimeSeconds += max(0, (int) $timeSession->started_at->diffInSeconds(now()));
-                $labTimeActiveCount++;
+        // Historical Guided CTF terminal grants.
+        // Only the authenticated student's own lab IDs are included.
+        $intervals = [];
+
+        if ($uid && $sessions->isNotEmpty()) {
+            $terminals = \App\Models\TerminalSession::query()
+                ->where('user_id', $uid)
+                ->where('purpose', 'guided_ctf')
+                ->whereIn(
+                    'lab_session_id',
+                    $sessions->pluck('id')->all()
+                )
+                ->where(
+                    'created_at',
+                    '<',
+                    $now->utc()
+                )
+                ->where(
+                    'expires_at',
+                    '>',
+                    \Carbon\CarbonImmutable::createFromTimestamp(
+                        $earliest,
+                        'UTC'
+                    )
+                )
+                ->get([
+                    'created_at',
+                    'closed_at',
+                    'expires_at',
+                ]);
+
+            foreach ($terminals as $terminal) {
+                if (!$terminal->created_at || !$terminal->expires_at) {
+                    continue;
+                }
+
+                $from = max(
+                    $earliest,
+                    $terminal->created_at->getTimestamp()
+                );
+
+                $until = min(
+                    $nowTs,
+                    $terminal->expires_at->getTimestamp(),
+                    $terminal->closed_at?->getTimestamp() ?? $nowTs
+                );
+
+                if ($until > $from) {
+                    $intervals[] = [$from, $until];
+                }
             }
         }
 
-return [
+        // Merge overlapping grants to avoid double-counting time.
+        usort(
+            $intervals,
+            fn ($a, $b) => $a[0] <=> $b[0]
+        );
+
+        $merged = [];
+
+        foreach ($intervals as [$from, $until]) {
+            $last = count($merged) - 1;
+
+            if ($last >= 0 && $from <= $merged[$last][1]) {
+                $merged[$last][1] = max(
+                    $merged[$last][1],
+                    $until
+                );
+            } else {
+                $merged[] = [$from, $until];
+            }
+        }
+
+        // Keep raw seconds until frontend formatting.
+        foreach ($merged as [$from, $until]) {
+            foreach ($buckets as $key => $ranges) {
+                foreach ($ranges as $i => [$bucketFrom, $bucketUntil]) {
+                    $seconds = max(
+                        0,
+                        min($until, $bucketUntil)
+                        - max($from, $bucketFrom)
+                    );
+
+                    $periods[$key]['usage'][$i] += $seconds;
+                }
+            }
+        }
+
+        return [
             'total' => $sessions->count(),
+            'active' => $active,
+            'completed' => $completed,
+            'objectives' => $objectives,
+
             'lab_time_seconds' => $labTimeSeconds,
-            'lab_time_active_count' => $labTimeActiveCount, 'active' => $active,
-            'completed' => $completed, 'objectives' => $objectives,
-            'hours' => round($totalSeconds / 3600, 1),
-            'activity' => $activity,
-            'usage' => array_map(fn ($seconds) => round($seconds / 3600, 2), $usageSeconds),
+            'lab_time_label' => $labTimeLabel,
+
+            'periods' => $periods,
+            'days' => $periods['week']['labels'],
+            'activity' => $periods['week']['activity'],
+            'usage' => $periods['week']['usage'],
+            'hours' => round(
+                array_sum($periods['week']['usage']) / 3600,
+                2
+            ),
+
             'history' => $sessions->take(10),
-            'days' => $empty['days'],
             'course_name' => $course?->title ?? 'Web Server Breach',
         ];
     }
-
 
     public static function canAccess(): bool
 
