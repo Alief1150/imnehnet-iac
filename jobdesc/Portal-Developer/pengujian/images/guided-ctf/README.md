@@ -1,3 +1,3 @@
-# Bukti pengujian ulang Guided CTF
+# Bukti pengujian Guided CTF
 
-Unggah 13 PNG sesuai nama pada [dokumen pengujian](../../P3-Guided-CTF-Real-Terminal.md). Folder ini disiapkan untuk bukti aktual, bukan gambar contoh. Jangan unggah flag, token, password atau data pribadi peserta lain.
+Tersedia 13 screenshot pengujian internal 10 Desember 2026 pada portal V4.3.5. Lihat [prosedur, hasil dan pemetaan bukti](../../P3-Guided-CTF-Real-Terminal.md). Status PASS berdasarkan konfirmasi pelaksana.

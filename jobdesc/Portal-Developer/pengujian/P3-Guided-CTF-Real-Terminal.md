@@ -4,8 +4,9 @@
 **Jenis pengujian:** internal, black-box dan end-to-end pada lingkungan aktual  
 **Keterlacakan laporan:** TC-05 / FR-05 dan TC-06 / FR-06; BAB V §5.3, §5.4.3 dan Lampiran C  
 **Skenario:** IMNEHNET Web Server Breach  
-**Tanggal penyusunan:** 10 Desember 2026 (bukan tanggal pelaksanaan ulang)  
-**Tanggal pelaksanaan ulang / ID sesi:** diisi operator saat pengambilan bukti.
+**Tanggal pengujian:** 10 Desember 2026 (berdasarkan konfirmasi operator)  
+**Versi portal:** V4.3.5 — [commit 76a2c7f](https://github.com/Alief1150/imnehnet-iac/commit/76a2c7f9833b3e82110c61ebae88b79635619e5b)  
+**ID sesi:** tidak dicatat dalam metadata pengujian.
 
 ## 1. Tujuan dan ruang lingkup
 
@@ -20,7 +21,7 @@ Memverifikasi konektivitas terminal berbasis web pada pasangan container milik m
 
 ## 3. Metode dan prosedur
 
-Jalankan langkah sesuai urutan di bawah pada sesi yang sama. Cek hasil aktual setelah setiap langkah sebelum melanjutkan. Untuk objective yang terverifikasi otomatis, tunggu pembaruan tampilan; source polling menggunakan interval 5 detik. Jangan memaksa progres melalui basis data, console browser atau perubahan source. Jika progress melompat karena validator otomatis, catat keadaan yang benar-benar terlihat; jangan membuat screenshot rekayasa. Gunakan hanya petunjuk di portal dan target latihan sendiri.
+Jalankan langkah sesuai urutan di bawah pada sesi yang sama. Cek hasil aktual setelah setiap langkah sebelum melanjutkan. Untuk objective yang terverifikasi otomatis, tunggu pembaruan tampilan; source polling menggunakan interval 5 detik. Jangan memaksa progres melalui basis data, console browser atau perubahan source. Jika progres melompat karena validator otomatis, catat keadaan yang benar-benar terlihat; jangan membuat screenshot rekayasa. Gunakan hanya petunjuk di portal dan target latihan sendiri.
 
 | ID internal | TC laporan | Skenario | Prosedur | Kriteria penerimaan | Nama bukti |
 |---|---|---|---|---|---|
@@ -28,7 +29,7 @@ Jalankan langkah sesuai urutan di bawah pada sesi yang sama. Cek hasil aktual se
 | CTF-02 | TC-05 | Terminal Attacker | Buka terminal Attacker pada My Labs, jalankan `hostname` dan `whoami`. Cocokkan identitas dengan environment milik akun uji. | Terminal menampilkan hasil perintah dari container Attacker. | 02-terminal-attacker.png |
 | CTF-03 | TC-05 | Terminal Victim | Buka terminal Victim yang disediakan My Labs; jalankan `hostname` dan `whoami` apabila terminal mengizinkan input; jika read-only, dokumentasikan keluaran yang tersedia dan catat batasnya. | Terminal Victim terhubung ke pasangan yang benar; keluaran tampil sesuai kemampuan terminal. | 03-terminal-victim.png |
 | CTF-04 | TC-06 | Kondisi awal course | Buka menu Pentest, pilih IMNEHNET Web Server Breach; pastikan sesi yang sama, progres 0/6 dan objective pertama aktif. | Course tersedia, progres awal 0/6; objective berikutnya terkunci sesuai aturan. | 04-ctf-initial-0-of-6.png |
-| CTF-05 | TC-06 | Validasi syarat belum terpenuhi | Sebelum menyelesaikan objective pertama, gunakan tombol pemeriksaan jika tersedia atau tunggu polling tanpa menjalankan aktivitas yang dipersyaratkan. Amati progres dan status objective. | Progres tidak bertambah; objective belum selesai. Tidak harus muncul pesan error. | 05-validation-incomplete.png |
+| CTF-05 | TC-06 | Validasi syarat belum terpenuhi | Sebelum memenuhi persyaratan objective aktif, buka tab Validasi dan klik Periksa progres. Amati notifikasi, status objective dan jumlah progres. | Notifikasi menampilkan objective aktif dan progres aktual; progres tidak bertambah. | 05-validation-incomplete.png |
 | CTF-06 | TC-06 | Host Discovery | Ikuti petunjuk objective aktif di portal, hanya terhadap pasangan lab sendiri; tunggu verifikasi bukti. | Objective 1 selesai; progres 1/6. | 06-objective-01-host-discovery.png |
 | CTF-07 | TC-06 | Port & Service Reconnaissance | Ikuti petunjuk objective aktif pada target lab sendiri; tunggu validasi. | Objective 2 selesai; progres 2/6. | 07-objective-02-port-service.png |
 | CTF-08 | TC-06 | Web Reconnaissance | Ikuti petunjuk objective aktif; tunggu validasi. | Objective 3 selesai; progres 3/6. | 08-objective-03-web-reconnaissance.png |
@@ -38,134 +39,125 @@ Jalankan langkah sesuai urutan di bawah pada sesi yang sama. Cek hasil aktual se
 | CTF-12 | TC-06 | Exploit & Capture Flag / penyelesaian | Selesaikan objective terakhir sesuai petunjuk resmi skenario pada target sendiri; masukkan flag yang diperoleh dari lab melalui UI. Jangan memotret nilai flag. | Progres 6/6 dan COURSE COMPLETED. | 12-course-completed-6-of-6.png |
 | CTF-13 | TC-06 | Persistensi hasil | Muat ulang halaman setelah course selesai; buka History dan periksa record sesi yang sama. Jangan reset atau delete sebelum bukti dicatat. | Progres 6/6 tetap tercatat; History menampilkan hasil sesuai sesi. | 13-history-completed.png |
 
-## 4. Hasil aktual dan status
+## 4. Hasil aktual pengujian
 
-Uji end-to-end historis pada 19 Oktober 2026 tercatat PASS untuk course IMNEHNET Web Server Breach, dengan progres 2/6 hingga 6/6 dan status COURSE COMPLETED. Operator Portal Developer juga mengonfirmasi pengujian langsung bahwa penyelesaian yang belum memenuhi persyaratan tidak diterima dan progres tidak bertambah. Bukti baru per langkah di bawah belum diunggah pada saat dokumen ini disusun. Jangan menyamakan hasil historis atau konfirmasi operator dengan pengujian ulang tanggal 10 Desember.
+Pengujian internal pada 10 Desember 2026 menggunakan portal IMNEHNET V4.3.5. Berdasarkan konfirmasi langsung Septihadi Malik sebagai pelaksana pengujian, seluruh 13 skenario memenuhi kriteria penerimaan. Sebanyak 13 berkas screenshot tersedia di direktori bukti. Status PASS merupakan hasil yang dilaporkan operator; pemeriksaan repository memastikan keberadaan berkas, bukan pengujian ulang independen atau inspeksi visual setiap screenshot.
 
-| ID laporan | Hasil aktual yang telah dilaporkan | Status laporan | Bukti |
+| ID | Hasil aktual (konfirmasi operator) | Status | Bukti |
 |---|---|---|---|
-| TC-05 / FR-05 | Terminal lab aktif dapat diakses dan menjalankan perintah; pasangan terminal Connected tercatat pada uji fungsional P1-02. | PASS (uji terdokumentasi) | [Uji fungsional P1](../../Cloud-Architect/pengujian/PENGUJIAN-01-FUNGSIONAL-LAAS.md) |
-| TC-06 / FR-06 | Course mencapai 6/6 dan COURSE COMPLETED; operator mengonfirmasi validasi syarat yang belum terpenuhi tidak menambah progres. | PASS (uji historis dan konfirmasi operator) | [Milestone 19 Oktober](../../../docs/history/2026-10-19-guided-ctf-end-to-end-smoke-test.md) |
+| CTF-01 | Lab mencapai status Ready dan pasangan Attacker/Victim tersedia. | PASS | [Gambar 1](images/guided-ctf/01-lab-ready.png) |
+| CTF-02 | Terminal Attacker terhubung dan menampilkan hasil perintah. | PASS | [Gambar 2](images/guided-ctf/02-terminal-attacker.png) |
+| CTF-03 | Terminal Victim terhubung dan menampilkan keluaran lingkungan praktikum. | PASS | [Gambar 3](images/guided-ctf/03-terminal-victim.png) |
+| CTF-04 | Progres awal 0/6; objective pertama aktif dan objective berikutnya terkunci. | PASS | [Gambar 4](images/guided-ctf/04-ctf-initial-0-of-6.png) |
+| CTF-05 | Pemeriksaan manual menampilkan notifikasi objective belum terpenuhi beserta progres aktual; progres tidak bertambah. | PASS | [Gambar 5](images/guided-ctf/05-validation-incomplete.png) |
+| CTF-06 | Host Discovery selesai; progres 1/6. | PASS | [Gambar 6](images/guided-ctf/06-objective-01-host-discovery.png) |
+| CTF-07 | Port & Service Reconnaissance selesai; progres 2/6. | PASS | [Gambar 7](images/guided-ctf/07-objective-02-port-service.png) |
+| CTF-08 | Web Reconnaissance selesai; progres 3/6. | PASS | [Gambar 8](images/guided-ctf/08-objective-03-web-reconnaissance.png) |
+| CTF-09 | Hidden Directory Discovery selesai; progres 4/6. | PASS | [Gambar 9](images/guided-ctf/09-objective-04-hidden-directory.png) |
+| CTF-10 | Vulnerability Discovery selesai; progres 5/6. | PASS | [Gambar 10](images/guided-ctf/10-objective-05-vulnerability.png) |
+| CTF-11 | Flag tidak valid tidak diterima; progres tidak bertambah dari 5/6. | PASS | [Gambar 11](images/guided-ctf/11-invalid-flag-rejected.png) |
+| CTF-12 | Seluruh enam objective selesai; progres 6/6 dan Course Completed. | PASS | [Gambar 12](images/guided-ctf/12-course-completed-6-of-6.png) |
+| CTF-13 | Hasil penyelesaian tersimpan dan tersedia melalui History. | PASS | [Gambar 13](images/guided-ctf/13-history-completed.png) |
 
-### Lembar pencatatan pengujian ulang
+### Rekapitulasi ketercapaian
 
-PASS jika hasil aktual memenuhi kriteria pada tabel prosedur; FAIL jika tidak; BELUM DIUJI jika langkah belum dijalankan. Apabila bukti tidak lengkap, catat kondisi sebenarnya. Hasil langkah tambahan seperti penolakan flag salah dan persistensi History dicatat terpisah, tidak dianggap sudah lulus hanya dari hasil historis.
+| Test ID / Req ID | Cakupan | Lulus | Status |
+|---|---|---:|---|
+| TC-05 / FR-05 | Kesiapan lab dan terminal berbasis web | 3/3 | PASS |
+| TC-06 / FR-06 | Guided CTF, validasi positif dan negatif, persistensi hasil | 10/10 | PASS |
+| **Total** | **Skenario internal Guided CTF dan terminal** | **13/13 (100%)** | **PASS** |
 
-| ID | Hasil aktual pengujian ulang | Status ulang | Bukti |
-|---|---|---|---|
-| CTF-01 | — | BELUM DIUJI | [Bukti](images/guided-ctf/01-lab-ready.png) |
-| CTF-02 | — | BELUM DIUJI | [Bukti](images/guided-ctf/02-terminal-attacker.png) |
-| CTF-03 | — | BELUM DIUJI | [Bukti](images/guided-ctf/03-terminal-victim.png) |
-| CTF-04 | — | BELUM DIUJI | [Bukti](images/guided-ctf/04-ctf-initial-0-of-6.png) |
-| CTF-05 | — | BELUM DIUJI | [Bukti](images/guided-ctf/05-validation-incomplete.png) |
-| CTF-06 | — | BELUM DIUJI | [Bukti](images/guided-ctf/06-objective-01-host-discovery.png) |
-| CTF-07 | — | BELUM DIUJI | [Bukti](images/guided-ctf/07-objective-02-port-service.png) |
-| CTF-08 | — | BELUM DIUJI | [Bukti](images/guided-ctf/08-objective-03-web-reconnaissance.png) |
-| CTF-09 | — | BELUM DIUJI | [Bukti](images/guided-ctf/09-objective-04-hidden-directory.png) |
-| CTF-10 | — | BELUM DIUJI | [Bukti](images/guided-ctf/10-objective-05-vulnerability.png) |
-| CTF-11 | — | BELUM DIUJI | [Bukti](images/guided-ctf/11-invalid-flag-rejected.png) |
-| CTF-12 | — | BELUM DIUJI | [Bukti](images/guided-ctf/12-course-completed-6-of-6.png) |
-| CTF-13 | — | BELUM DIUJI | [Bukti](images/guided-ctf/13-history-completed.png) |
+Persentase tersebut hanya berlaku untuk 13 skenario dalam dokumen ini, bukan seluruh pengujian sistem LaaS atau kapasitas pengguna.
 
-## 5. Bukti historis yang tersedia
+## 5. Dokumentasi bukti pengujian
 
-![Progres 2/6](../../../documents/evidence/guided-ctf/2026-10-19-guided-ctf-progress-2-of-6.jpg)
+Bukti menggunakan screenshot portal terbaru yang diunggah oleh Portal Developer. Uraian setiap gambar merujuk pada hasil yang dikonfirmasi operator.
 
-*Gambar 1. Bukti historis Guided CTF mencapai progres 2/6.*
+### Gambar 1. Kesiapan lab
 
-![Course completed 6/6](../../../documents/evidence/guided-ctf/2026-10-19-guided-ctf-course-completed.jpg)
+![CTF-01 — Kesiapan lab](images/guided-ctf/01-lab-ready.png)
 
-*Gambar 2. Bukti historis penyelesaian course 6/6, 19 Oktober 2026.*
+*CTF-01 — Lab mencapai status Ready dan pasangan Attacker/Victim tersedia. Status: PASS.*
 
-## 6. Bukti pengujian ulang
+### Gambar 2. Terminal Attacker
 
-Unggah PNG dengan nama persis sesuai tabel, ke `jobdesc/Portal-Developer/pengujian/images/guided-ctf/`. Tautan di bawah baru akan menampilkan bukti setelah file diunggah. Ambil gambar pada sesi yang sama, gunakan resolusi asli, dan pertahankan status/progres yang terlihat. Redaksi informasi sensitif tanpa mengubah hasil pengujian.
+![CTF-02 — Terminal Attacker](images/guided-ctf/02-terminal-attacker.png)
 
-### Gambar 3. Kesiapan lab
+*CTF-02 — Terminal Attacker terhubung dan menampilkan hasil perintah. Status: PASS.*
 
-![Bukti CTF-01: Kesiapan lab](images/guided-ctf/01-lab-ready.png)
+### Gambar 3. Terminal Victim
 
-*CTF-01 — Lab Ready, pasangan Attacker/Victim tersedia. (kriteria, bukan klaim hasil ulang sebelum bukti tersedia).*
+![CTF-03 — Terminal Victim](images/guided-ctf/03-terminal-victim.png)
 
-### Gambar 4. Terminal Attacker
+*CTF-03 — Terminal Victim terhubung dan menampilkan keluaran lingkungan praktikum. Status: PASS.*
 
-![Bukti CTF-02: Terminal Attacker](images/guided-ctf/02-terminal-attacker.png)
+### Gambar 4. Kondisi awal course
 
-*CTF-02 — Terminal menampilkan hasil perintah dari container Attacker. (kriteria, bukan klaim hasil ulang sebelum bukti tersedia).*
+![CTF-04 — Kondisi awal course](images/guided-ctf/04-ctf-initial-0-of-6.png)
 
-### Gambar 5. Terminal Victim
+*CTF-04 — Progres awal 0/6; objective pertama aktif dan objective berikutnya terkunci. Status: PASS.*
 
-![Bukti CTF-03: Terminal Victim](images/guided-ctf/03-terminal-victim.png)
+### Gambar 5. Validasi syarat belum terpenuhi
 
-*CTF-03 — Terminal Victim terhubung ke pasangan yang benar; keluaran tampil sesuai kemampuan terminal. (kriteria, bukan klaim hasil ulang sebelum bukti tersedia).*
+![CTF-05 — Validasi syarat belum terpenuhi](images/guided-ctf/05-validation-incomplete.png)
 
-### Gambar 6. Kondisi awal course
+*CTF-05 — Pemeriksaan manual menampilkan notifikasi objective belum terpenuhi beserta progres aktual; progres tidak bertambah. Status: PASS.*
 
-![Bukti CTF-04: Kondisi awal course](images/guided-ctf/04-ctf-initial-0-of-6.png)
+### Gambar 6. Host Discovery
 
-*CTF-04 — Course tersedia, progres awal 0/6; objective berikutnya terkunci sesuai aturan. (kriteria, bukan klaim hasil ulang sebelum bukti tersedia).*
+![CTF-06 — Host Discovery](images/guided-ctf/06-objective-01-host-discovery.png)
 
-### Gambar 7. Validasi syarat belum terpenuhi
+*CTF-06 — Host Discovery selesai; progres 1/6. Status: PASS.*
 
-![Bukti CTF-05: Validasi syarat belum terpenuhi](images/guided-ctf/05-validation-incomplete.png)
+### Gambar 7. Port & Service Reconnaissance
 
-*CTF-05 — Progres tidak bertambah; objective belum selesai. Tidak harus muncul pesan error. (kriteria, bukan klaim hasil ulang sebelum bukti tersedia).*
+![CTF-07 — Port & Service Reconnaissance](images/guided-ctf/07-objective-02-port-service.png)
 
-### Gambar 8. Host Discovery
+*CTF-07 — Port & Service Reconnaissance selesai; progres 2/6. Status: PASS.*
 
-![Bukti CTF-06: Host Discovery](images/guided-ctf/06-objective-01-host-discovery.png)
+### Gambar 8. Web Reconnaissance
 
-*CTF-06 — Objective 1 selesai; progres 1/6. (kriteria, bukan klaim hasil ulang sebelum bukti tersedia).*
+![CTF-08 — Web Reconnaissance](images/guided-ctf/08-objective-03-web-reconnaissance.png)
 
-### Gambar 9. Port & Service Reconnaissance
+*CTF-08 — Web Reconnaissance selesai; progres 3/6. Status: PASS.*
 
-![Bukti CTF-07: Port & Service Reconnaissance](images/guided-ctf/07-objective-02-port-service.png)
+### Gambar 9. Hidden Directory Discovery
 
-*CTF-07 — Objective 2 selesai; progres 2/6. (kriteria, bukan klaim hasil ulang sebelum bukti tersedia).*
+![CTF-09 — Hidden Directory Discovery](images/guided-ctf/09-objective-04-hidden-directory.png)
 
-### Gambar 10. Web Reconnaissance
+*CTF-09 — Hidden Directory Discovery selesai; progres 4/6. Status: PASS.*
 
-![Bukti CTF-08: Web Reconnaissance](images/guided-ctf/08-objective-03-web-reconnaissance.png)
+### Gambar 10. Vulnerability Discovery
 
-*CTF-08 — Objective 3 selesai; progres 3/6. (kriteria, bukan klaim hasil ulang sebelum bukti tersedia).*
+![CTF-10 — Vulnerability Discovery](images/guided-ctf/10-objective-05-vulnerability.png)
 
-### Gambar 11. Hidden Directory Discovery
+*CTF-10 — Vulnerability Discovery selesai; progres 5/6. Status: PASS.*
 
-![Bukti CTF-09: Hidden Directory Discovery](images/guided-ctf/09-objective-04-hidden-directory.png)
+### Gambar 11. Penolakan flag tidak valid
 
-*CTF-09 — Objective 4 selesai; progres 4/6. (kriteria, bukan klaim hasil ulang sebelum bukti tersedia).*
+![CTF-11 — Penolakan flag tidak valid](images/guided-ctf/11-invalid-flag-rejected.png)
 
-### Gambar 12. Vulnerability Discovery
+*CTF-11 — Flag tidak valid tidak diterima; progres tidak bertambah dari 5/6. Status: PASS.*
 
-![Bukti CTF-10: Vulnerability Discovery](images/guided-ctf/10-objective-05-vulnerability.png)
+### Gambar 12. Exploit & Capture Flag / penyelesaian
 
-*CTF-10 — Objective 5 selesai; progres 5/6. (kriteria, bukan klaim hasil ulang sebelum bukti tersedia).*
+![CTF-12 — Exploit & Capture Flag / penyelesaian](images/guided-ctf/12-course-completed-6-of-6.png)
 
-### Gambar 13. Penolakan flag tidak valid
+*CTF-12 — Seluruh enam objective selesai; progres 6/6 dan Course Completed. Status: PASS.*
 
-![Bukti CTF-11: Penolakan flag tidak valid](images/guided-ctf/11-invalid-flag-rejected.png)
+### Gambar 13. Persistensi hasil
 
-*CTF-11 — Flag salah ditolak atau pengiriman dicegah; progres tetap 5/6. Catat perilaku aktual. (kriteria, bukan klaim hasil ulang sebelum bukti tersedia).*
+![CTF-13 — Persistensi hasil](images/guided-ctf/13-history-completed.png)
 
-### Gambar 14. Exploit & Capture Flag / penyelesaian
+*CTF-13 — Hasil penyelesaian tersimpan dan tersedia melalui History. Status: PASS.*
 
-![Bukti CTF-12: Exploit & Capture Flag / penyelesaian](images/guided-ctf/12-course-completed-6-of-6.png)
-
-*CTF-12 — Progres 6/6 dan COURSE COMPLETED. (kriteria, bukan klaim hasil ulang sebelum bukti tersedia).*
-
-### Gambar 15. Persistensi hasil
-
-![Bukti CTF-13: Persistensi hasil](images/guided-ctf/13-history-completed.png)
-
-*CTF-13 — Progres 6/6 tetap tercatat; History menampilkan hasil sesuai sesi. (kriteria, bukan klaim hasil ulang sebelum bukti tersedia).*
-
-## 7. Referensi implementasi
+## 6. Referensi implementasi
 
 - [Dokumentasi Student Pentest](../notes/04-student/03-pentest.md)
-- [GuidedCtf.php — source pada snapshot sebelum penyusunan](https://github.com/Alief1150/imnehnet-iac/blob/8cf1fbca56edca1d7a9cca50485c768df0e3cc28/webportal/app/Filament/Pages/GuidedCtf.php): pemilihan sesi milik akun, polling validator, submitFlag, objectiveList.
-- [My Labs](../notes/04-student/02-my-labs.md) dan [History](../notes/04-student/04-history.md).
-- [Status proyek](../../../docs/status.md).
+- [GuidedCtf.php — V4.3.5](https://github.com/Alief1150/imnehnet-iac/blob/76a2c7f9833b3e82110c61ebae88b79635619e5b/webportal/app/Filament/Pages/GuidedCtf.php): pemilihan sesi pengguna, polling validator, pemeriksaan manual, submitFlag dan objectiveList.
+- [Commit V4.3.5 — Manual Guided CTF Validation Feedback](https://github.com/Alief1150/imnehnet-iac/commit/76a2c7f9833b3e82110c61ebae88b79635619e5b).
+- [Direktori bukti pengujian](images/guided-ctf/).
 
-## 8. Kesimpulan
+## 7. Kesimpulan
 
-Bukti historis mendukung keberhasilan fungsi terminal dan penyelesaian enam objective pada skenario yang diuji. Konfirmasi operator mendukung perilaku validasi syarat yang belum terpenuhi. Pengujian ulang dengan bukti per langkah akan memperkuat keterlacakan TC-05 dan TC-06 pada laporan akhir. Tidak ada klaim pengujian ulang atau perubahan server dalam penyusunan dokumen ini.
+Berdasarkan hasil pengujian yang dikonfirmasi pelaksana, terminal berbasis web dapat digunakan pada pasangan lingkungan praktikum, enam objective Guided CTF dapat diselesaikan secara berurutan, dan hasil penyelesaian tersimpan dalam riwayat praktikum. Validasi negatif menunjukkan bahwa persyaratan yang belum terpenuhi dan flag yang tidak valid tidak menambah progres. Pembaruan V4.3.5 memberikan umpan balik pada pemeriksaan manual berupa informasi objective aktif dan progres aktual tanpa mengubah kriteria validator. Dengan demikian, TC-05 dan TC-06 dinyatakan PASS dalam lingkup pengujian internal ini. Hasil tersebut tidak membuktikan kapasitas layanan untuk seluruh kelas atau keamanan sistem secara menyeluruh.
