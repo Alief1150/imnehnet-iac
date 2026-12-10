@@ -262,7 +262,104 @@ class GuidedCtf extends Page
     // Memeriksa progres objective pada sesi praktikum.
     public function checkProgress(): void
     {
+        // Ambil sesi praktikum milik pengguna yang sedang login.
+        $session = $this->session();
+
+        if (! $session || ! auth()->user()?->isActive()) {
+            Notification::make()
+                ->title('Sesi praktikum tidak tersedia')
+                ->body('Pastikan kamu memiliki sesi praktikum yang aktif.')
+                ->warning()
+                ->send();
+
+            return;
+        }
+
+        // Pastikan lingkungan praktikum dapat digunakan.
+        if (! $this->canWork($session)) {
+            Notification::make()
+                ->title('Lab belum siap')
+                ->body('Aktifkan lingkungan praktikum sebelum memeriksa progres.')
+                ->warning()
+                ->send();
+
+            return;
+        }
+
+        // Simpan progres sebelum validator dijalankan.
+        $before = $session->progressCount();
+
+        // Jalankan validator yang sudah tersedia tanpa mengubah kriterianya.
         $this->pollWorkspace();
+
+        // Baca ulang sesi untuk mendapatkan progres aktual dari database.
+        $session->refresh();
+        $after = $session->progressCount();
+
+        // Siapkan informasi progres untuk ditampilkan kepada mahasiswa.
+        $completed = (int) $after['completed'];
+        $total = (int) $after['total'];
+
+        $percentage = $total > 0
+            ? (int) round(($completed / $total) * 100)
+            : 0;
+
+        $progressText = sprintf(
+            'Progres saat ini: %d/%d (%d%%).',
+            $completed,
+            $total,
+            $percentage
+        );
+
+        // Pertahankan notifikasi keberhasilan bawaan validator.
+        if ($completed > (int) $before['completed']) {
+            return;
+        }
+
+        // Informasikan apabila seluruh objective telah selesai.
+        if ($total > 0 && $completed >= $total) {
+            Notification::make()
+                ->title('Seluruh objective telah selesai')
+                ->body($progressText)
+                ->success()
+                ->send();
+
+            return;
+        }
+
+        // Bedakan gangguan pemeriksaan dari objective yang belum terpenuhi.
+        if ($this->embeddedTerminalError || ! $this->canWork($session)) {
+            Notification::make()
+                ->title('Validasi belum tersedia')
+                ->body($progressText.' Pastikan lab dan terminal tersedia, kemudian coba kembali.')
+                ->warning()
+                ->send();
+
+            return;
+        }
+
+        // Identifikasi objective aktif tanpa membuka objective yang terkunci.
+        $active = $this->objectiveList()->first(
+            fn (array $row): bool =>
+                $row['status'] === ObjectiveStatus::Active
+        );
+
+        $objectiveTitle = $active
+            ? $active['objective']->numberedTitle()
+            : 'Objective aktif';
+
+        // Berikan umpan balik hanya ketika tombol diperiksa secara manual.
+        // Polling otomatis tetap berjalan tanpa notifikasi peringatan berulang.
+        Notification::make()
+            ->title('Objective belum terpenuhi')
+            ->body(
+                $objectiveTitle.'. '.$progressText.
+                ' Bukti aktivitas belum memenuhi kriteria validasi.'.
+                ' Selesaikan objective aktif, kemudian periksa kembali.'
+            )
+            ->warning()
+            ->duration(8000)
+            ->send();
     }
 
     // Memperbarui keadaan workspace melalui polling.
